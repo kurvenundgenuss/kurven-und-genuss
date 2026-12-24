@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#061426">
+<title>Kurven und Genuss</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#061426;color:white;font-family:Arial,sans-serif}
+header{height:54px;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;background:#081a30}
+.logo{font-size:21px;font-weight:bold;color:#fff}
+.logo span{color:#39aaff}
+main{max-width:520px;margin:auto;padding:14px 15px 90px}
+.hero{height:245px;border-radius:18px;background:linear-gradient(0deg,#061426 0%,rgba(4,17,34,.2) 75%),url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1000') center/cover;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:18px}
+.emblem{width:100px;height:100px;border-radius:50%;border:3px solid #168cff;background:#f8fbff;color:#0752a7;display:flex;align-items:center;justify-content:center;font-size:43px;margin-bottom:12px}
+h1{font-size:25px;margin:4px 0;letter-spacing:1px}
+.tagline{font-size:12px;letter-spacing:4px;color:#cbd9ed;margin-top:8px}
+.section-title{font-size:19px;margin:22px 2px 12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{min-height:112px;border:1px solid #168bff;border-radius:15px;background:linear-gradient(145deg,#0755a0,#09213e 75%);box-shadow:0 3px 12px #00152b;padding:15px 9px;text-align:center;cursor:pointer}
+.tile .symbol{font-size:29px}
+.tile strong{display:block;font-size:17px;margin:5px 0}
+.tile small{font-size:12px;line-height:1.4;color:#d9eaff}
+.next{margin-top:14px;border:2px solid #168bff;border-radius:17px;overflow:hidden;background:#0b2440;cursor:pointer}
+.next img{width:100%;height:125px;object-fit:cover;display:block}
+.next-info{padding:12px}
+.tag{display:inline-block;background:#0876ed;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+.next h2{margin:8px 0;font-size:20px}
+.meta{font-size:13px;color:#d8e6f8}
+.page{display:none}
+.page.active{display:block}
+.back{color:#7dc5ff;margin:8px 0 16px;cursor:pointer}
+.tour-image{width:100%;height:190px;object-fit:cover;border-radius:14px}
+.tour-title{font-size:25px;margin:14px 0}
+.details{line-height:1.9;color:#e0eafa;font-size:14px}
+.description{line-height:1.55;color:#dce7f5}
+.notice{padding:13px;background:#0d3154;border:1px solid #168bff;border-radius:12px;font-size:13px;margin:15px 0}
+.primary{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(90deg,#0877ed,#0752d5);color:white;font-size:17px;font-weight:bold;cursor:pointer}
+.list-card{padding:15px;background:#0c2440;border:1px solid #24577f;border-radius:12px;margin:10px 0;line-height:1.5}
+input,textarea{width:100%;padding:13px;margin:8px 0;background:#102640;border:1px solid #41617e;border-radius:9px;color:white;font:inherit}
+nav{position:fixed;bottom:0;left:0;right:0;background:#041324;border-top:1px solid #23415d;display:flex;justify-content:space-around;padding:9px 2px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:#dce8f7;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav button span{font-size:23px}
+nav button.active{color:#28a0ff}
+footer{text-align:center;color:#7890a9;font-size:11px;margin-top:28px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🏍️ KURVEN <span>&</span> GENUSS</div>
+<div>🔔</div>
+</header>
+<main>
+<section id="home" class="page active">
+<div class="hero">
+<div class="emblem">🏍️</div>
+<h1>KURVEN UND GENUSS</h1>
+<div class="tagline">DEINE MOTORRADGRUPPE</div>
+</div>
+<div class="section-title">Willkommen in unserer Community!</div>
+<div class="tiles">
+<div class="tile" onclick="showPage('tours')"><div class="symbol">🗓️</div><strong>Touren</strong><small>Geplante Ausfahrten und Veranstaltungen</small></div>
+<div class="tile" onclick="showPage('suggestions')"><div class="symbol">📍</div><strong>Tourenvorschläge</strong><small>Deine Ideen ans Orga-Team</small></div>
+<div class="tile" onclick="showPage('news')"><div class="symbol">📰</div><strong>News</strong><small>Aktuelles aus unserer Community</small></div>
+<div class="tile" onclick="showPage('wishes')"><div class="symbol">💬</div><strong>Wünsche</strong><small>Anregungen und Feedback</small></div>
+<div class="tile" onclick="showPage('gallery')"><div class="symbol">📸</div><strong>Galerie</strong><small>Bilder und Eindrücke unserer Touren</small></div>
+<div class="tile" onclick="showPage('about')"><div class="symbol">👥</div><strong>Über uns</strong><small>Kurven und Genuss – wer wir sind</small></div>
+</div>
+<div class="section-title">🏁 Nächste Tour</div>
+<div class="next" onclick="showPage('tourdetail')">
+<img src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1000" alt="Motorradtour">
+<div class="next-info">
+<span class="tag">Nächste Ausfahrt</span>
+<h2>Saisoneröffnung – gemeinsam unterwegs</h2>
+<div class="meta">📅 Tourtermin folgt · 🏍️ Kurven und Genuss</div>
+</div>
+</div>
+</section>
+
+<section id="tours" class="page">
+<div class="back" onclick="showPage('home')">← Zurück</div>
+<h1>Unsere Touren</h1>
+<div class="list-card" onclick="showPage('tourdetail')">🏍️ <strong>Saisoneröffnung</strong><br>Termin und Details ansehen →</div>
+<p class="description">Hier findet ihr unsere geplanten Ausfahrten und Veranstaltungen.</p>
+</section>
+
+<section id="tourdetail" class="page">
+<div class="back" onclick="showPage('tours')">← Zurück zu den Touren</div>
+<img class="tour-image" src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1000" alt="Motorrad auf Tour">
+<span class="tag">Gemeinsame Ausfahrt</span>
+<h1 class="tour-title">Saisoneröffnung</h1>
+<div class="details">📅 Termin: Wird bekannt gegeben<br>🕙 Start: Wird bekannt gegeben<br>📍 Treffpunkt: Wird bekannt gegeben<br>🏍️ Veranstalter: Kurven und Genuss</div>
+<h3>Tourbeschreibung</h3>
+<p class="description">Wir starten gemeinsam in die neue Motorradsaison. Freut euch auf schöne Strecken, gute Gesellschaft und natürlich jede Menge Kurven und Genuss!</p>
+<div class="notice">ℹ️ Weitere Informationen und Anmeldung folgen.</div>
+<button class="primary" onclick="alert('Die Online-Anmeldung wird im nächsten Entwicklungsschritt eingerichtet.')">✓ Zur Tour anmelden</button>
+</section>
+
+<section id="suggestions" class="page">
+<div class="back" onclick="showPage('home')">← Zurück</div>
+<h1>Tourenvorschläge</h1>
+<p>Du hast eine schöne Route entdeckt? Teile deine Idee mit dem Orga-Team!</p>
+<input placeholder="Name">
+<input placeholder="Vorschlag für eine Tour">
+<textarea rows="4" placeholder="Beschreibe deine Idee ..."></textarea>
+<button class="primary" onclick="alert('Das Einsenden wird später mit dem Mitgliederbereich verbunden.')">Vorschlag senden</button>
+</section>
+
+<section id="news" class="page">
+<div class="back" onclick="showPage('home')">← Zurück</div>
+<h1>News</h1>
+<div class="list-card"><strong>🏍️ Willkommen bei Kurven und Genuss!</strong><p>Hier erscheinen künftig Neuigkeiten, wichtige Informationen und Ankündigungen unserer Community.</p></div>
+</section>
+
+<section id="wishes" class="page">
+<div class="back" onclick="showPage('home')">← Zurück</div>
+<h1>Wünsche & Feedback</h1>
+<p>Was können wir besser machen? Wir freuen uns auf deine Ideen.</p>
+<textarea rows="5" placeholder="Deine Nachricht ..."></textarea>
+<button class="primary" onclick="alert('Die Feedback-Funktion wird später eingerichtet.')">Nachricht senden</button>
+</section>
+
+<section id="gallery" class="page">
+<div class="back" onclick="showPage('home')">← Zurück</div>
+<h1>Unsere Galerie</h1>
+<p class="description">Hier sammeln wir künftig die schönsten Momente unserer gemeinsamen Touren.</p>
+<div class="list-card">📸 Fotos und Videos folgen!</div>
+</section>
+
+<section id="about" class="page">
+<div class="back" onclick="showPage('home')">← Zurück</div>
+<h1>Über uns</h1>
+<p class="description">Wir sind Kurven und Genuss – eine Gemeinschaft von Motorradbegeisterten, die gerne gemeinsam unterwegs ist.</p>
+<p class="description">Unsere Devise: Motorrad fahren und genießen. Egal ob Österreich, Italien, Slowenien, Tschechien oder Deutschland – gemeinsam erleben wir schöne Touren und besondere Momente.</p>
+<div class="notice">🏍️ Safety before speed – gemeinsam sicher unterwegs!</div>
+</section>
+</main>
+
+<nav>
+<button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>Startseite</button>
+<button data-page="tours" onclick="showPage('tours')"><span>▦</span>Touren</button>
+<button data-page="suggestions" onclick="showPage('suggestions')"><span>⊕</span>Vorschlag</button>
+<button data-page="news" onclick="showPage('news')"><span>▤</span>News</button>
+<button data-page="about" onclick="showPage('about')"><span>♙</span>Mein Bereich</button>
+</nav>
+<script>
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
