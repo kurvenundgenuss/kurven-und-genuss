@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07172b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Kurven &amp; Genuss">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>Kurven und Genuss | Deine Motorradgruppe</title>
 <style> 
 :root{color-scheme:dark;--bg:#06121e;--panel:#071f36;--text:#f6f9ff;--muted:#b9c9dc;--blue:#36b9ff;--frame:min(100vw,720px);--nav-height:clamp(64px,10.5vw,99px);--gutter:clamp(12px,3.8vw,27px);--gap:clamp(8px,2.1vw,16px)}
@@ -127,6 +134,8 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 .notification-card{padding:15px 14px;overflow-wrap:anywhere}.notification-card.unread{border-color:#3aade9;background:#11334c}.notification-card h2{font-size:17px;margin:0 0 6px}.notification-card p{margin:8px 0;white-space:pre-line}.notification-card .notification-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.notification-card .notification-actions button{width:auto;margin:0;flex:1;min-width:120px}.notification-header{display:flex;align-items:center;justify-content:space-between;gap:8px}.notification-header h1{margin:0}.notification-header button{width:auto;margin:0;flex:none}.notification-state{margin:12px 0;color:#b9c9dc}.notification-card .pill{margin-left:7px}
 /* Sichere Mitgliederverwaltung */
 #adminMembers .member-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#adminMembers .member-controls button{margin:0;min-height:44px;flex:0 1 auto}#adminMembers .member-delete{background:#572632;color:#ffe4e4;border:1px solid #bd626b;font-weight:650}#memberAdminMsg:empty{display:none}.archived-ride-row{color:#c7e4f6}
+/* Installation is only promoted when the browser provides a real installation prompt. */
+.home-install{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 2*var(--gutter));margin:0 var(--gutter) 12px;min-height:44px;padding:10px;border:1px solid #3279a6;border-radius:12px;background:#0c263d;color:#d5efff;font-weight:650;font-size:14px}.home-install svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body class="home-view">
@@ -139,6 +148,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
   <button class="hero-hotspot bell-hotspot" aria-label="Benachrichtigungen" onclick="showNotifications()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg><span class="unread-count" hidden></span></button>
  </div>
  <button type="button" class="home-login" id="homeLogin" onclick="showPage('profile')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Anmelden / Registrieren</button>
+ <button id="homeInstall" class="home-install" type="button" onclick="installApp()" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 7v7m-3-3 3 3 3-3M11 18h2"/></svg>App installieren</button>
  <div class="design-grid clean-grid">
   <button class="design-tile clean-tile" onclick="showPage('tours')">
     <span class="clean-tile-content">
@@ -194,6 +204,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
   <button onclick="showPage('gallery')">📸 Galerie</button>
   <button onclick="showPage('partners')">🤝 Partner</button>
   <button onclick="showPage('about')">ℹ️ Über uns</button>
+  <button id="menuInstall" type="button" onclick="installApp()">📲 App installieren</button>
  </div>
 </section>
 <section id="tours" class="page">
@@ -761,6 +772,27 @@ async function loadAdminStats(){
  }catch(e){if(tick===adminStatsRevision)message('adminStatsMsg',e,'Statistik konnte nicht geladen werden.');}
 }
 function exportAdminStats(){if(!isAdmin||!statsRows.length)return;const field=v=>{let s=String(v??'');if(/^[=+\-@\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};const csv='\ufeffName;Bestätigte Teilnahmen\r\n'+statsRows.map(r=>field(r.display_name)+';'+field(r.rides)).join('\r\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='kurven-genuss-statistik-'+el('adminYear').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);}
+// Installable web app with a manifest and an online-only service worker.
+let deferredInstall=null, appInstalled=false;
+function runningStandalone(){return appInstalled||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
+function refreshInstallButtons(){const installed=runningStandalone();el('homeInstall').hidden=installed||!deferredInstall;el('menuInstall').hidden=installed;}
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstall=event;refreshInstallButtons();});
+window.addEventListener('appinstalled',()=>{appInstalled=true;deferredInstall=null;refreshInstallButtons();});
+async function installApp(){
+ el('quickMenu').hidden=true;if(runningStandalone())return;
+ if(deferredInstall){
+  const event=deferredInstall;deferredInstall=null;refreshInstallButtons();
+  try{await event.prompt();await event.userChoice;}catch(e){console.warn('Installation nicht gestartet',e);}
+  return;
+ }
+ const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(ios)alert('Öffne die App in Safari. Über Teilen → Zum Home-Bildschirm hinzufügen kannst du sie installieren.');
+ else alert('Öffne die App in Chrome. Tippe auf die drei Punkte → Installieren und Verknüpfung erstellen → Installieren. Falls die Option noch fehlt, lade die Seite neu und warte kurz.');
+}
+refreshInstallButtons();
+if('serviceWorker' in navigator&&window.isSecureContext){
+ navigator.serviceWorker.register('./service-worker.js',{scope:'./',updateViaCache:'none'}).catch(err=>console.warn('Service Worker konnte nicht gestartet werden',err));
+}
 renderTours();renderDetail();if(db){db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){revision++;resetSession();renderTours();renderDetail();authMsg('Du bist abgemeldet.');}else if(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='USER_UPDATED')setTimeout(refreshMember,0);});}else ready();
 </script>
 </body></html>
