@@ -81,11 +81,20 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 .member-header{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:8px}.pill{display:inline-block;font-size:12px;color:#b9dfff;border:1px solid #356f99;padding:4px 8px;border-radius:6px;max-width:100%;overflow-wrap:anywhere}.pill.ok{color:#a7e8d0;border-color:#308866}.pill.wait{color:#f6d29b;border-color:#9c7943}
 .member-entry{border-top:1px solid #284965;padding:12px 0;overflow-wrap:anywhere}.member-entry:last-child{padding-bottom:0}.member-entry strong{display:block}.member-entry .meta{display:block;margin-top:3px}.member-entry button{width:auto;margin:8px 0 0;padding:9px 13px}.member-entry .checkrow{margin-bottom:0}
 .stat-number{font-size:38px;font-weight:800;line-height:1.1;color:#92d9ff;margin:8px 0}.stats-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #284965}.stats-row:last-child{border-bottom:0}.stats-row span:first-child{min-width:0;overflow-wrap:anywhere}.stats-row strong{flex:none;color:#b4e6ff}.admin-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.admin-actions button{margin:0}.two-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two-fields input{min-width:0}.list-card h2{font-size:19px;margin:0 0 12px}.list-card h3{font-size:16px;margin:16px 0 8px}.list-card p{overflow-wrap:anywhere}#tourList button{width:100%;text-align:left;color:inherit;display:block}.form-note{overflow-wrap:anywhere}button.secondary{min-height:44px}.auth-status:empty{display:none}
-/* iOS Safari: native date controls must not overflow their grid cells. */
-.two-fields>div{min-width:0;max-width:100%}
-.two-fields input[type=date]{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0}
-.two-fields input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
+/* Tourenverwaltung und iOS-kompatible Datums- und Zeitfelder. */
+.two-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.two-fields>div,#tourForm{min-width:0;max-width:100%}
+#tourForm input:not([type=checkbox]),#tourForm textarea,#adminTourSelect{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+#tourForm input[type=date],#tourForm input[type=time]{-webkit-appearance:none;appearance:none;min-height:48px;display:block}
+#tourForm input[type=date]::-webkit-date-and-time-value,#tourForm input[type=time]::-webkit-date-and-time-value{text-align:left;min-width:0}
+#newTourBtn{margin:0 0 12px}
+#tourFormHeading{color:#d8eaff}
+#tourForm textarea{min-height:120px}
+#detailDates,#detailDescription{white-space:pre-line;overflow-wrap:anywhere}
+#detailRoute{display:block;text-decoration:none;text-align:center;color:#e5f4ff;box-sizing:border-box}
+.tour-card-image{display:block;width:100%;max-height:160px;aspect-ratio:16/7;object-fit:cover;border-radius:8px;margin-bottom:10px}
 @media(max-width:600px){.two-fields{grid-template-columns:minmax(0,1fr);gap:4px}}
+
 @media(max-width:370px){.admin-actions{grid-template-columns:1fr}}
 </style>
 </head>
@@ -162,10 +171,11 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 </section>
 <section id="tourdetail" class="page">
  <button class="back" type="button" onclick="showPage('tours')">← Zurück zu den Touren</button>
- <img class="tour-image" src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1100" alt="Motorrad auf Tour">
+ <img id="detailImage" class="tour-image" src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1100" alt="Motorrad auf Tour" referrerpolicy="no-referrer">
  <span class="tag">Gemeinsame Ausfahrt</span><h1 id="detailTitle" class="tour-title">Frühjahrstour – Slowenien</h1>
  <div class="details" id="detailDates"></div>
  <p class="description" id="detailDescription"></p>
+ <a id="detailRoute" class="secondary" target="_blank" rel="noopener noreferrer" hidden>Route ansehen ↗</a>
  <div class="notice" id="tourStatus" role="status">Anmeldung nur für freigeschaltete Mitglieder. Der Termin ist vorläufig.</div>
  <button class="primary" id="joinTour" disabled onclick="changeRegistration(true)">✓ Zur Tour anmelden</button><button class="secondary" id="leaveTour" onclick="changeRegistration(false)" hidden>Anmeldung zurückziehen</button>
 </section>
@@ -207,7 +217,29 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
  <button class="back" type="button" onclick="showPage('profile')">← Mein Bereich</button><h1>Orga-Bereich</h1><p id="adminStatus" class="auth-status" role="status"></p>
  <div id="adminContent" hidden>
  <div class="list-card"><h2>Mitglieder verwalten</h2><div class="admin-actions"><button class="secondary" onclick="setMemberFilter('pending')">Offene Freigaben</button><button class="secondary" onclick="setMemberFilter('all')">Alle Mitglieder</button></div><div id="adminMembers"></div></div>
- <div class="list-card"><h2>Touren verwalten</h2><label class="field" for="adminTourSelect">Tour auswählen</label><select id="adminTourSelect" onchange="chooseAdminTour()"></select><form id="tourForm"><label class="field" for="tourName">Tourname</label><input id="tourName" required maxlength="140"><div class="two-fields"><div><label class="field" for="tourStart">Beginn</label><input type="date" id="tourStart" required></div><div><label class="field" for="tourEnd">Ende</label><input type="date" id="tourEnd" required></div></div><label class="field" for="tourCapacity">Max. Teilnehmer</label><input id="tourCapacity" type="number" min="1" max="10000" step="1" required><label class="checkrow"><input type="checkbox" id="tourOpen">Online-Anmeldung geöffnet</label><button class="primary">Tour speichern</button><p id="tourAdminMsg" class="form-note" role="status"></p></form></div>
+ <div class="list-card"><h2>Touren verwalten</h2>
+  <button type="button" class="primary" id="newTourBtn" onclick="newAdminTour()">＋ Neue Tour erstellen</button>
+  <label class="field" for="adminTourSelect">Tour auswählen</label><select id="adminTourSelect" onchange="chooseAdminTour()"></select>
+  <form id="tourForm">
+   <h3 id="tourFormHeading">Tour bearbeiten</h3>
+   <label class="field" for="tourName">Tourname *</label><input id="tourName" required maxlength="140" placeholder="z. B. Saisoneröffnung – Mariazell">
+   <label class="field" for="tourDescription">Tourbeschreibung</label><textarea id="tourDescription" maxlength="4000" placeholder="Route, Programm, wichtige Informationen"></textarea>
+   <label class="field" for="tourImageUrl">Titelbild (Bildlink)</label><input type="url" id="tourImageUrl" maxlength="2048" placeholder="https://…" inputmode="url" autocapitalize="off" spellcheck="false">
+   <p class="form-note">Direkter HTTPS-Link zu einem Bild. Ohne Link wird das Standardbild verwendet.</p>
+   <div class="two-fields">
+    <div><label class="field" for="tourStart">Beginn *</label><input type="date" id="tourStart" required></div>
+    <div><label class="field" for="tourEnd">Ende *</label><input type="date" id="tourEnd" required></div>
+   </div>
+   <label class="field" for="tourMeetingPoint">Treffpunkt</label><input id="tourMeetingPoint" maxlength="240" placeholder="Adresse oder Treffpunkt">
+   <label class="field" for="tourDepartureTime">Abfahrtszeit</label><input type="time" id="tourDepartureTime">
+   <label class="field" for="tourCapacity">Max. Teilnehmer *</label><input id="tourCapacity" type="number" min="1" max="10000" step="1" required>
+   <label class="field" for="tourDeadline">Anmeldeschluss</label><input type="date" id="tourDeadline">
+   <p class="form-note">Anmeldung bis einschließlich dieses Tages, spätestens am Tag vor Tourbeginn. Ohne Datum gilt die bisherige Regel.</p>
+   <label class="field" for="tourRouteUrl">Routenlink</label><input type="url" id="tourRouteUrl" maxlength="2048" placeholder="https://…" inputmode="url" autocapitalize="off" spellcheck="false">
+   <label class="checkrow"><input type="checkbox" id="tourOpen">Online-Anmeldung geöffnet</label>
+   <button class="primary" type="submit" id="tourSaveBtn">Tour speichern</button><p id="tourAdminMsg" class="form-note" role="status"></p>
+  </form>
+ </div>
  <div class="list-card"><h2>Teilnehmer & Warteliste</h2><p id="adminRegSummary" class="description"></p><div id="adminRegistrations"></div><p class="form-note">Teilnahme kann frühestens am letzten Tourtag bestätigt werden. Wartelistenplätze zählen nicht.</p></div>
  <div class="list-card"><h2>Jahresstatistik aller Mitglieder</h2><label class="field" for="adminYear">Jahr</label><select id="adminYear" onchange="loadAdminStats()"></select><div id="adminStats"></div><button id="exportStats" class="secondary" disabled onclick="exportAdminStats()">Statistik als CSV herunterladen</button><p id="adminStatsMsg" class="form-note" role="status"></p></div>
  </div>
@@ -247,6 +279,15 @@ const PUBLIC_KEY = 'sb_publishable_kC5faO3YzDjSQA2jnAvCEw_koBpUQaq';
 const db = window.supabase ? window.supabase.createClient(PROJECT_URL,PUBLIC_KEY) : null;
 const el = id => document.getElementById(id);
 const fallback = {id:'slowenien-2027',title:'Frühjahrstour – Slowenien',starts_on:'2027-04-16',ends_on:'2027-04-19',capacity:10,open:false};
+const defaultTourImage='https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1100';
+function safeHttps(value){try{const u=new URL(String(value||'').trim());return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}}
+function registrationAvailable(t){const d=today();return liveTours&&!!t?.open&&t.starts_on>d&&(!t.registration_deadline||t.registration_deadline>=d);}
+function deadlineExpired(t){return !!t.registration_deadline&&t.registration_deadline<today();}
+function previousDay(s){const d=new Date(s+'T12:00:00Z');if(Number.isNaN(d.getTime()))return '';d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10);}
+function updateDateLimits(){const start=el('tourStart').value;el('tourEnd').min=start;el('tourDeadline').max=previousDay(start);}
+function setDetailImage(t){const img=el('detailImage'),url=safeHttps(t?.image_url)||defaultTourImage;if(img.dataset.requested===url){if(img.complete&&img.naturalWidth>0)img.hidden=false;return;}img.dataset.requested=url;img.hidden=false;img.onerror=()=>{img.onerror=null;if(img.src!==defaultTourImage){img.src=defaultTourImage;img.onerror=()=>{img.hidden=true;};}else img.hidden=true;};img.src=url;}
+function tourListImage(t){const url=safeHttps(t.image_url);if(!url)return null;const img=document.createElement('img');img.className='tour-card-image';img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=url;return img;}
+
 let member=null, profile=null, approved=false, isAdmin=false, tours=[fallback], myRegs=[], selectedTourId=fallback.id,nextTourId=fallback.id, liveTours=false;
 let revision=0, statsRevision=0, adminRevision=0, regRevision=0, adminStatsRevision=0, directory=[], memberFilter='pending', statsRows=[];
 const authMsg=t=>el('authStatus').textContent=t;
@@ -276,23 +317,29 @@ async function refreshMember(){if(!db){ready();renderTours();renderDetail();retu
  if(!session){resetSession();authMsg('Bitte melde dich an.');renderTours();renderDetail();return;}
  const u=checked(await db.auth.getUser()).user;if(!epochOk(token))return;if(!u)throw Error('Keine gültige Sitzung');
  if(member?.id!==u.id)clearPrivate();member=u;
- const [p,ts,rs]=await Promise.all([db.from('members').select('approved,is_admin,display_name,show_in_ranking').eq('id',u.id).maybeSingle(),db.from('tours').select('id,title,starts_on,ends_on,capacity,open').order('starts_on'),db.from('registrations').select('tour_id,status,attended,created_at').eq('user_id',u.id)]);
+ const [p,ts,rs]=await Promise.all([db.from('members').select('approved,is_admin,display_name,show_in_ranking').eq('id',u.id).maybeSingle(),db.from('tours').select('id,title,starts_on,ends_on,capacity,open,description,image_url,meeting_point,departure_time,registration_deadline,route_url').order('starts_on'),db.from('registrations').select('tour_id,status,attended,created_at').eq('user_id',u.id)]);
  if(!epochOk(token))return;profile=checked(p);tours=checked(ts)||[];myRegs=checked(rs)||[];liveTours=true;approved=!!profile?.approved;isAdmin=approved&&!!profile?.is_admin;authVisible();
  el('memberIdentity').textContent=profile?.display_name||u.email||'Mitglied';el('memberApproval').textContent=approved?'Mitgliedschaft freigeschaltet':'Deine Mitgliedschaft wartet auf Freigabe durch das Orga-Team.';el('memberApproval').className=approved?'pill ok':'pill wait';
  el('displayName').value=profile?.display_name||'';el('rankingOptIn').checked=!!profile?.show_in_ranking;authMsg('Du bist eingeloggt.');
  renderTours();renderDetail();if(approved&&el('profile').classList.contains('active'))loadStats();if(isAdmin&&el('admin').classList.contains('active'))loadAdmin();if(!isAdmin&&el('admin').classList.contains('active'))showPage('profile');
  }catch(e){if(!epochOk(token))return;resetSession();message('authStatus',e,'Mitgliedsdaten konnten nicht geladen werden.');renderTours();renderDetail();}}
-function renderTours(){const list=el('tourList');list.replaceChildren();const sorted=[...tours].sort((a,b)=>a.starts_on.localeCompare(b.starts_on));const upcoming=sorted.filter(t=>t.ends_on>=today());const next=upcoming[0];el('homeTour').hidden=!next;if(next){nextTourId=next.id;el('homeTourTitle').textContent=next.title;el('homeTourDates').textContent=dates(next);el('homeTourInfo').textContent=next.id===fallback.id?'Soča-Tal · Bled · Vršičpass':next.open?'Online-Anmeldung geöffnet':'Anmeldung geschlossen';}
- for(const t of [...upcoming,...sorted.filter(t=>t.ends_on<today()).reverse()]){const n=textNode('button','', 'list-card');n.type='button';n.onclick=()=>openTour(t.id);n.append(textNode('strong',t.title),textNode('div',dates(t),'meta'),textNode('div',t.ends_on<today()?'Vergangene Tour':liveTours&&t.open&&t.starts_on>today()?'Anmeldung geöffnet':'Anmeldung geschlossen','meta'));list.append(n);}el('tourListStatus').textContent=liveTours?(tours.length?'':'Noch keine Touren angelegt.'): 'Melde dich an, um die aktuelle Tourenliste zu laden.';}
+function renderTours(){const list=el('tourList');list.replaceChildren();const sorted=[...tours].sort((a,b)=>a.starts_on.localeCompare(b.starts_on));const upcoming=sorted.filter(t=>t.ends_on>=today());const next=upcoming[0];el('homeTour').hidden=!next;if(next){nextTourId=next.id;el('homeTourTitle').textContent=next.title;el('homeTourDates').textContent=dates(next);el('homeTourInfo').textContent=next.meeting_point||(!liveTours&&next.id===fallback.id?'Soča-Tal · Bled · Vršičpass':registrationAvailable(next)?'Online-Anmeldung geöffnet':'Anmeldung geschlossen');}
+ for(const t of [...upcoming,...sorted.filter(t=>t.ends_on<today()).reverse()]){const n=textNode('button','', 'list-card');n.type='button';n.onclick=()=>openTour(t.id);const img=tourListImage(t);if(img)n.append(img);n.append(textNode('strong',t.title),textNode('div',dates(t),'meta'),textNode('div',t.ends_on<today()?'Vergangene Tour':registrationAvailable(t)?'Anmeldung geöffnet':deadlineExpired(t)?'Anmeldeschluss vorbei':'Anmeldung geschlossen','meta'));list.append(n);}el('tourListStatus').textContent=liveTours?(tours.length?'':'Noch keine Touren angelegt.'): 'Melde dich an, um die aktuelle Tourenliste zu laden.';}
 function openTour(id){selectedTourId=id;renderDetail();showPage('tourdetail');}
 function renderDetail(){const t=tours.find(x=>x.id===selectedTourId);const r=myRegs.find(x=>x.tour_id===selectedTourId);const join=el('joinTour'),leave=el('leaveTour');join.hidden=false;join.disabled=true;leave.hidden=true;leave.disabled=true;
- if(!t){el('detailTitle').textContent='Tour nicht verfügbar';el('detailDates').textContent='';el('detailDescription').textContent='';el('tourStatus').textContent='Bitte kehre zur Tourenübersicht zurück.';return;}
- el('detailTitle').textContent=t.title;el('detailDates').textContent='📅 '+dates(t)+' · Maximal '+t.capacity+' Teilnehmer';el('detailDescription').textContent=t.id===fallback.id?'Gemeinsam unterwegs im Soča-Tal, in Bled und am Vršičpass.':'Eine gemeinsame Ausfahrt von Kurven & Genuss.';
+ const route=el('detailRoute');route.hidden=true;route.removeAttribute('href');
+ if(!t){el('detailTitle').textContent='Tour nicht verfügbar';el('detailDates').textContent='';el('detailDescription').textContent='';el('detailImage').hidden=true;el('tourStatus').textContent='Bitte kehre zur Tourenübersicht zurück.';return;}
+ setDetailImage(t);const lines=['📅 '+dates(t),'👥 Maximal '+t.capacity+' Teilnehmer'];
+ if(t.meeting_point)lines.push('📍 Treffpunkt: '+t.meeting_point);
+ if(t.departure_time)lines.push('🕒 Abfahrt: '+String(t.departure_time).slice(0,5)+' Uhr');
+ if(t.registration_deadline)lines.push('📝 Anmeldeschluss: '+dateLabel(t.registration_deadline));
+ el('detailTitle').textContent=t.title;el('detailDates').textContent=lines.join('\n');el('detailDescription').textContent=t.description||(t.id===fallback.id?'Gemeinsam unterwegs im Soča-Tal, in Bled und am Vršičpass.':'Eine gemeinsame Ausfahrt von Kurven & Genuss.');
+ const href=safeHttps(t.route_url);if(href){route.href=href;route.hidden=false;}
  if(r){join.hidden=true;leave.hidden=!!r.attended||t.starts_on<=today();leave.disabled=leave.hidden;el('tourStatus').textContent=r.status==='waitlist'?'Du stehst auf der Warteliste. Bei einem freien Platz kannst du automatisch nachrücken.':r.attended?'Deine Teilnahme wurde bestätigt.':'Du hast einen festen Teilnehmerplatz.';return;}
  if(!member){join.disabled=false;join.textContent='Einloggen zur Anmeldung';el('tourStatus').textContent='Bitte melde dich zuerst im Mitgliederbereich an.';return;}
  join.textContent='Zur Tour anmelden';if(!approved){el('tourStatus').textContent='Anmeldung erst nach Mitgliederfreischaltung möglich.';return;}
- if(!liveTours||!t.open||t.starts_on<=today()){el('tourStatus').textContent='Die Anmeldung ist geschlossen.';return;}join.disabled=false;el('tourStatus').textContent='Die Anmeldung ist geöffnet. Sind alle Plätze belegt, kommst du auf die Warteliste.';}
-async function changeRegistration(join){if(!member){showPage('profile');return;}if(!db||!liveTours||!approved&&join)return;const id=selectedTourId,u=member.id;el('joinTour').disabled=el('leaveTour').disabled=true;try{const q=join?db.from('registrations').insert({tour_id:id,user_id:u}):db.from('registrations').delete().eq('tour_id',id).eq('user_id',u).select('tour_id');const data=checked(await q);await refreshMember();if(!join&&!data?.length)el('tourStatus').textContent='Abmeldung nicht möglich. Bitte wende dich an das Orga-Team.';}catch(e){renderDetail();message('tourStatus',e,'Anmeldung konnte nicht geändert werden.');}}
+ if(!registrationAvailable(t)){el('tourStatus').textContent=deadlineExpired(t)?'Der Anmeldeschluss ist vorbei.':'Die Anmeldung ist geschlossen.';return;}join.disabled=false;el('tourStatus').textContent='Die Anmeldung ist geöffnet. Sind alle Plätze belegt, kommst du auf die Warteliste.';}
+async function changeRegistration(join){if(!member){showPage('profile');return;}if(!db||!liveTours||join&&(!approved||!registrationAvailable(tours.find(t=>t.id===selectedTourId))))return;const id=selectedTourId,u=member.id;el('joinTour').disabled=el('leaveTour').disabled=true;try{const q=join?db.from('registrations').insert({tour_id:id,user_id:u}):db.from('registrations').delete().eq('tour_id',id).eq('user_id',u).select('tour_id');const data=checked(await q);await refreshMember();if(!join&&!data?.length)el('tourStatus').textContent='Abmeldung nicht möglich. Bitte wende dich an das Orga-Team.';}catch(e){renderDetail();message('tourStatus',e,'Anmeldung konnte nicht geändert werden.');}}
 el('profileForm').addEventListener('submit',async e=>{e.preventDefault();if(!member)return;const name=el('displayName').value.trim();if(!name){el('profileMsg').textContent='Bitte gib einen Anzeigenamen ein.';return;}try{checked(await db.from('members').update({display_name:name,show_in_ranking:el('rankingOptIn').checked}).eq('id',member.id).select('id').single());await refreshMember();el('profileMsg').textContent='Profil gespeichert.';}catch(e){message('profileMsg',e,'Profil konnte nicht gespeichert werden.');}});
 function renderStatsRows(id,rows,empty){const root=el(id);root.replaceChildren();if(!rows.length){root.append(textNode('p',empty,'meta'));return;}for(const [i,r] of rows.entries()){const n=textNode('div','','stats-row');n.append(textNode('span',(id==='topFive'?(i+1)+'. ':'')+(r.display_name||'Unbenannt')),textNode('strong',String(r.rides)));root.append(n);}}
 async function loadStats(){if(!approved||!member)return;const tick=++statsRevision,u=member.id,y=Number(el('statsYear').value);el('myRideCount').textContent='–';el('statsMsg').textContent='Lade Statistik …';blank('topFive','Lade …');const list=el('myTours');list.replaceChildren();const filtered=myRegs.map(r=>({...r,t:tours.find(t=>t.id===r.tour_id)})).filter(r=>r.t&&Number(r.t.starts_on.slice(0,4))===y).sort((a,b)=>b.t.starts_on.localeCompare(a.t.starts_on));for(const r of filtered){const n=textNode('div','','member-entry');n.append(textNode('strong',r.t.title),textNode('span',dates(r.t)+' · '+statusLabel(r),'meta'));list.append(n);}if(!filtered.length)blank('myTours','Keine Touren in diesem Jahr.');try{const [cnt,top]=await Promise.all([db.rpc('my_year_stats',{p_year:y}),db.rpc('top_five',{p_year:y})]);if(tick!==statsRevision||member?.id!==u||!approved)return;el('myRideCount').textContent=String(checked(cnt));renderStatsRows('topFive',checked(top)||[],'Noch keine bestätigten Teilnahmen mit Freigabe für die Rangliste.');el('statsMsg').textContent='';}catch(e){if(tick===statsRevision)message('statsMsg',e,'Statistik konnte nicht geladen werden.');}}
@@ -301,9 +348,31 @@ function setMemberFilter(value){memberFilter=value;renderMembers();}
 function renderMembers(){const root=el('adminMembers');root.replaceChildren();const rows=directory.filter(m=>memberFilter==='all'||!m.approved);if(!rows.length){blank('adminMembers',memberFilter==='pending'?'Keine offenen Freigaben.':'Keine Mitglieder gefunden.');return;}for(const m of rows){const n=textNode('div','','member-entry');n.append(textNode('strong',m.display_name||m.email||'Unbenannt'),textNode('span',m.email||'','meta'),textNode('span',m.is_admin?'Orga-Team':m.approved?'Freigeschaltet':'Wartet auf Freigabe','meta'));if(!m.is_admin)n.append(button(m.approved?'Freigabe entziehen':'Freischalten',async()=>{if(m.approved&&!confirm('Freigabe entziehen? Zukünftige Tourenanmeldungen werden dabei gelöscht.'))return;await adminAction('admin_set_member',{p_user:m.member_id,p_approved:!m.approved});}));root.append(n);}}
 async function adminAction(name,args){if(!isAdmin)return;try{checked(await db.rpc(name,args));await refreshMember();el('adminStatus').textContent='Änderung gespeichert.';}catch(e){message('adminStatus',e,'Änderung fehlgeschlagen.');}}
 function syncAdminTours(){const n=el('adminTourSelect'),old=n.value;n.replaceChildren(new Option('Neue Tour anlegen',''));for(const t of tours)n.add(new Option(t.title,t.id));if(tours.some(t=>t.id===old))n.value=old;else if(old===''&&n.dataset.loaded==='yes')n.value='';else n.value=tours[0]?.id||'';n.dataset.loaded='yes';fillTourForm();}
-function fillTourForm(){const t=tours.find(x=>x.id===el('adminTourSelect').value);el('tourName').value=t?.title||'';el('tourStart').value=t?.starts_on||today();el('tourEnd').value=t?.ends_on||today();el('tourCapacity').value=t?.capacity||10;el('tourOpen').checked=!!t?.open;}
+function fillTourForm(){
+ const t=tours.find(x=>x.id===el('adminTourSelect').value);
+ el('tourFormHeading').textContent=t?'Tour bearbeiten':'Neue Tour anlegen';
+ el('tourName').value=t?.title||'';el('tourDescription').value=t?.description||'';el('tourImageUrl').value=t?.image_url||'';
+ el('tourStart').value=t?.starts_on||today();el('tourEnd').value=t?.ends_on||today();el('tourMeetingPoint').value=t?.meeting_point||'';
+ el('tourDepartureTime').value=t?.departure_time?String(t.departure_time).slice(0,5):'';
+ el('tourCapacity').value=t?.capacity||10;el('tourDeadline').value=t?.registration_deadline||'';el('tourRouteUrl').value=t?.route_url||'';el('tourOpen').checked=!!t?.open;updateDateLimits();
+}
 function chooseAdminTour(){fillTourForm();el('tourAdminMsg').textContent='';loadAdminRegistrations();}
-el('tourForm').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin)return;const select=el('adminTourSelect'),name=el('tourName').value.trim(),start=el('tourStart').value,end=el('tourEnd').value,cap=Number(el('tourCapacity').value),id=select.value||'tour-'+crypto.randomUUID();if(!name||end<start||!Number.isInteger(cap)||cap<1){el('tourAdminMsg').textContent='Bitte prüfe Name, Datum und Teilnehmerlimit.';return;}try{checked(await db.rpc('admin_save_tour',{p_id:id,p_title:name,p_start:start,p_end:end,p_capacity:cap,p_open:el('tourOpen').checked}));if(!select.value)select.add(new Option(name,id));select.value=id;await refreshMember();el('tourAdminMsg').textContent='Tour gespeichert.';}catch(e){message('tourAdminMsg',e,'Tour konnte nicht gespeichert werden.');}});
+function newAdminTour(){if(!isAdmin||el('tourSaveBtn').disabled)return;el('adminTourSelect').value='';chooseAdminTour();el('tourName').focus();}
+el('tourStart').addEventListener('change',()=>{updateDateLimits();if(el('tourEnd').value<el('tourStart').value)el('tourEnd').value=el('tourStart').value;});
+el('tourForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!isAdmin||el('tourSaveBtn').disabled)return;
+ const select=el('adminTourSelect'),name=el('tourName').value.trim(),start=el('tourStart').value,end=el('tourEnd').value,cap=Number(el('tourCapacity').value),deadline=el('tourDeadline').value;
+ const rawImage=el('tourImageUrl').value.trim(),rawRoute=el('tourRouteUrl').value.trim(),image=safeHttps(rawImage),route=safeHttps(rawRoute);
+ if(!name||!start||!end||end<start||!Number.isInteger(cap)||cap<1||cap>10000){el('tourAdminMsg').textContent='Bitte prüfe Name, Datum und Teilnehmerlimit.';return;}
+ if(deadline&&deadline>=start){el('tourAdminMsg').textContent='Der Anmeldeschluss muss vor Tourbeginn liegen.';return;}
+ if((rawImage&&!image)||(rawRoute&&!route)){el('tourAdminMsg').textContent='Bitte verwende gültige HTTPS-Links.';return;}
+ const id=select.value||'tour-'+crypto.randomUUID();
+ const args={p_id:id,p_title:name,p_start:start,p_end:end,p_capacity:cap,p_open:el('tourOpen').checked,p_description:el('tourDescription').value.trim()||null,p_image_url:image||null,p_meeting_point:el('tourMeetingPoint').value.trim()||null,p_departure_time:el('tourDepartureTime').value||null,p_registration_deadline:deadline||null,p_route_url:route||null};
+ el('tourSaveBtn').disabled=el('newTourBtn').disabled=select.disabled=true;el('tourAdminMsg').textContent='Tour wird gespeichert …';
+ try{checked(await db.rpc('admin_save_tour_details',args));if(!select.value)select.add(new Option(name,id));select.value=id;await refreshMember();if(isAdmin)el('tourAdminMsg').textContent='Tour gespeichert.';}
+ catch(e){message('tourAdminMsg',e,'Tour konnte nicht gespeichert werden.');}
+ finally{el('tourSaveBtn').disabled=el('newTourBtn').disabled=select.disabled=false;}
+});
 async function loadAdminRegistrations(){if(!isAdmin)return;const id=el('adminTourSelect').value,t=tours.find(x=>x.id===id),tick=++regRevision;if(!t){el('adminRegSummary').textContent='Bitte zuerst eine Tour auswählen.';el('adminRegistrations').replaceChildren();return;}blank('adminRegistrations','Lade Teilnehmer …');try{const rows=checked(await db.from('registrations').select('user_id,status,attended,queue_no').eq('tour_id',id).order('queue_no'))||[];if(tick!==regRevision||!isAdmin)return;const registered=rows.filter(r=>r.status==='registered'),waiting=rows.filter(r=>r.status==='waitlist');el('adminRegSummary').textContent=registered.length+' / '+t.capacity+' feste Plätze · '+waiting.length+' Warteliste';const root=el('adminRegistrations');root.replaceChildren();for(const r of [...registered,...waiting]){const m=directory.find(m=>m.member_id===r.user_id);const n=textNode('div','','member-entry');n.append(textNode('strong',m?.display_name||m?.email||'Mitglied'),textNode('span',statusLabel(r),'meta'));if(r.status==='registered'&&t.ends_on<=today())n.append(button(r.attended?'Teilnahme zurücknehmen':'Teilnahme bestätigen',()=>adminAction('admin_confirm_attendance',{p_tour:id,p_user:r.user_id,p_attended:!r.attended})));root.append(n);}if(!rows.length)blank('adminRegistrations','Noch keine Anmeldungen.');}catch(e){if(tick===regRevision)message('adminRegistrations',e,'Teilnehmer konnten nicht geladen werden.');}}
 async function loadAdminStats(){if(!isAdmin)return;const tick=++adminStatsRevision,y=Number(el('adminYear').value);statsRows=[];el('exportStats').disabled=true;blank('adminStats','Lade Statistik …');el('adminStatsMsg').textContent='';try{const data=checked(await db.rpc('admin_year_stats',{p_year:y}));if(tick!==adminStatsRevision||!isAdmin)return;statsRows=data||[];renderStatsRows('adminStats',statsRows,'Keine Mitglieder gefunden.');el('exportStats').disabled=!statsRows.length;}catch(e){if(tick===adminStatsRevision)message('adminStatsMsg',e,'Statistik konnte nicht geladen werden.');}}
 function exportAdminStats(){if(!isAdmin||!statsRows.length)return;const field=v=>{let s=String(v??'');if(/^[=+\-@\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};const csv='\ufeffName;Bestätigte Teilnahmen\r\n'+statsRows.map(r=>field(r.display_name)+';'+field(r.rides)).join('\r\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='kurven-genuss-statistik-'+el('adminYear').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);}
