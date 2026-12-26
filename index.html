@@ -153,6 +153,24 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 .roster-section{font-size:14px;color:#c5dbea;margin:12px 0 2px}
 .roster-empty{color:#aabed2;font-size:14px;margin:4px 0 6px}
 #tourRosterStatus:empty{display:none}
+/* Startseite: freie Bildschirmhöhe auf Kacheln und nächste Tour verteilen. */
+#home.active{min-height:calc(100vh - var(--nav-height) - env(safe-area-inset-bottom) - 10px);min-height:calc(100dvh - var(--nav-height) - env(safe-area-inset-bottom) - 10px);justify-content:flex-start;padding-bottom:0}
+#home.active>.design-hero,#home.active>.home-login,#home.active>.home-install{flex:0 0 auto}
+#home.active>.design-grid{flex:2 0 auto;grid-auto-rows:1fr}
+#home.active>.simple-tour{flex:1 0 auto}
+#home.active .tour-row>div{min-width:0;overflow-wrap:anywhere}
+#homeTour{--availability-color:#2c9ddb;--availability-glow:#0e92de22;border:2px solid var(--availability-color);box-shadow:0 0 11px var(--availability-glow)}
+#homeTour[data-availability="green"]{--availability-color:#48d796;--availability-glow:#48d79645}
+#homeTour[data-availability="yellow"]{--availability-color:#f5ca45;--availability-glow:#f5ca4545}
+#homeTour[data-availability="red"]{--availability-color:#ff6975;--availability-glow:#ff697545}
+#homeTour[data-availability="green"] .tour-eyebrow,#homeTour[data-availability="green"] .tour-arrow{background:#0b4b37;border-color:var(--availability-color)}
+#homeTour[data-availability="yellow"] .tour-eyebrow,#homeTour[data-availability="yellow"] .tour-arrow{background:#574510;border-color:var(--availability-color)}
+#homeTour[data-availability="red"] .tour-eyebrow,#homeTour[data-availability="red"] .tour-arrow{background:#5b252e;border-color:var(--availability-color)}
+#homeTourAvailability{display:flex;gap:6px;align-items:flex-start;margin-top:8px;font-size:clamp(11px,3vw,16px);font-weight:750;color:#e5f4ff;line-height:1.35;overflow-wrap:anywhere}
+#homeTourAvailability::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--availability-color);margin-top:.34em}
+#homeTour[data-availability="green"] #homeTourAvailability{color:#a7f2ce}
+#homeTour[data-availability="yellow"] #homeTourAvailability{color:#ffe28d}
+#homeTour[data-availability="red"] #homeTourAvailability{color:#ffb5bd}
 </style>
 </head>
 <body class="home-view">
@@ -212,7 +230,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
  </div>
  <button id="homeTour" class="next-design simple-tour" onclick="openTour(nextTourId)" aria-label="Nächste Tour ansehen">
  <div class="tour-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Nächste Tour</div>
- <div class="tour-row"><div><strong id="homeTourTitle">Frühjahrstour – Slowenien</strong><small><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span id="homeTourDates">16.–19. April 2027</span></small><small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2"/></svg><span id="homeTourInfo">Soča-Tal · Bled · Vršičpass</span></small></div><span class="tour-arrow">›</span></div>
+ <div class="tour-row"><div><strong id="homeTourTitle">Frühjahrstour – Slowenien</strong><small><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span id="homeTourDates">16.–19. April 2027</span></small><small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2"/></svg><span id="homeTourInfo">Soča-Tal · Bled · Vršičpass</span></small><span id="homeTourAvailability" hidden role="status"></span></div><span class="tour-arrow">›</span></div>
  </button>
  <div id="quickMenu" class="quick-menu" hidden>
   <button onclick="showPage('tours')">🏍️ Touren</button>
@@ -382,7 +400,7 @@ function showPage(id){
  document.querySelectorAll('nav button').forEach(b=>{const selected=b.dataset.page===(id==='tourdetail'?'tours':id==='admin'?'profile':id); b.classList.toggle('active',selected); if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  document.body.classList.toggle('home-view',id==='home');
  const menu=document.getElementById('quickMenu'); if(menu) menu.hidden=true;
- window.scrollTo({top:0,behavior:'smooth'}); if(id==='profile'||id==='tourdetail'||id==='tours'||id==='admin') refreshMember(); else if(id==='notifications'){renderNotifications(); refreshMember();} else if(id==='home')loadNotifications();
+ window.scrollTo({top:0,behavior:'smooth'}); if(id==='profile'||id==='tourdetail'||id==='tours'||id==='admin') refreshMember(); else if(id==='notifications'){renderNotifications(); refreshMember();} else if(id==='home'){if(member)refreshMember();else loadNotifications();}
 }
 function toggleMenu(){const menu=document.getElementById('quickMenu'); if(menu) menu.hidden=!menu.hidden;}
 function showNotifications(){showPage('notifications');}
@@ -511,7 +529,7 @@ el('tourMeetingPoint').addEventListener('input',()=>setMapLink('tourMeetingPrevi
 
 
 let member=null, profile=null, approved=false, isAdmin=false, tours=[fallback], myRegs=[], selectedTourId=fallback.id,nextTourId=fallback.id, liveTours=false;
-let rosterRevision=0;
+let rosterRevision=0, homeAvailabilityRevision=0, homeAvailabilityBusy=false;
 let revision=0, statsRevision=0, adminRevision=0, regRevision=0, adminStatsRevision=0, directory=[], memberFilter='pending', statsRows=[];
 const authMsg=t=>el('authStatus').textContent=t;
 // Alle Daten aus dem privaten Supabase-Nachrichteneingang; kein lokaler Demo-Zähler.
@@ -569,8 +587,11 @@ async function markNotificationRead(id){
 }
 el('notificationMore').addEventListener('click',()=>{notificationLimit+=30;loadNotifications();});
 // Im Vordergrund regelmäßig aktualisieren; keine Anmeldedaten im Browser speichern.
-setInterval(()=>{if(!document.hidden&&approved&&member&&!notificationBusy&&!notificationAction)loadNotifications();},45000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&member){if(el('tourdetail').classList.contains('active'))refreshMember();else if(approved)loadNotifications();}});
+setInterval(()=>{
+ if(!document.hidden&&member&&el('home').classList.contains('active')&&!homeAvailabilityBusy)loadHomeAvailability(tours.find(t=>t.id===nextTourId),true);
+ if(!document.hidden&&approved&&member&&!notificationBusy&&!notificationAction)loadNotifications();
+},45000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&member){if(el('tourdetail').classList.contains('active')||el('home').classList.contains('active'))refreshMember();else if(approved)loadNotifications();}});
 // Push consent is per device; e-mail preference is saved server-side per account.
 let deliveryPrefs=null, deliveryUser=null, deliveryTick=0, deliveryBusy=false, deliveryFailed=false;
 function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
@@ -641,7 +662,7 @@ function checked(result){if(result.error)throw result.error;return result.data;}
 function message(id,error,fallbackText){el(id).textContent=fallbackText+(error?.message?' ('+error.message+')':'');}
 function epochOk(token){return token===revision;}
 function authVisible(){renderNotifications();el('homeLogin').hidden=!!member;el('authForm').hidden=!!member;el('memberPanel').hidden=!member;el('memberSettings').hidden=!member;el('memberStats').hidden=!approved;el('adminLink').hidden=!isAdmin;el('memberRole').hidden=!isAdmin;el('adminContent').hidden=!isAdmin;}
-function clearPrivate(){clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;adminRegCount=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;}
+function clearPrivate(){clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;adminRegCount=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;}
 function resetSession(){member=null;clearPrivate();tours=[fallback];liveTours=false;authVisible();if(el('admin').classList.contains('active'))showPage('profile');}
 function fillYears(id){const n=el(id),y=Number(today().slice(0,4));for(let i=y+2;i>=y-5;i--){const o=new Option(String(i),String(i));n.add(o);}n.value=String(y);}
 fillYears('statsYear');fillYears('adminYear');
@@ -660,7 +681,49 @@ async function refreshMember(){if(!db){ready();renderTours();renderDetail();retu
  el('displayName').value=profile?.display_name||'';el('rankingOptIn').checked=!!profile?.show_in_ranking;authMsg('Du bist eingeloggt.');
  renderTours();renderDetail();loadNotifications();if(el('notifications').classList.contains('active'))loadDeliveryPreferences();if(approved&&el('profile').classList.contains('active'))loadStats();if(isAdmin&&el('admin').classList.contains('active'))loadAdmin();if(!isAdmin&&el('admin').classList.contains('active'))showPage('profile');
  }catch(e){if(!epochOk(token))return;resetSession();message('authStatus',e,'Mitgliedsdaten konnten nicht geladen werden.');renderTours();renderDetail();}}
-function renderTours(){const list=el('tourList');list.replaceChildren();const sorted=[...tours].sort((a,b)=>a.starts_on.localeCompare(b.starts_on));const upcoming=sorted.filter(t=>t.ends_on>=today());const next=upcoming.find(t=>!t.cancelled_at);el('homeTour').hidden=!next;if(next){nextTourId=next.id;el('homeTourTitle').textContent=next.title;el('homeTourDates').textContent=dates(next);el('homeTourInfo').textContent=next.meeting_point||(!liveTours&&next.id===fallback.id?'Soča-Tal · Bled · Vršičpass':registrationAvailable(next)?'Online-Anmeldung geöffnet':'Anmeldung geschlossen');}
+function clearHomeAvailability(){
+ homeAvailabilityRevision++;
+ homeAvailabilityBusy=false;
+ delete el('homeTour').dataset.availability;
+ const status=el('homeTourAvailability');
+ status.hidden=true;status.textContent='';
+}
+function tourAvailability(t,data){
+ if(!t||!Array.isArray(data?.registered)||!Array.isArray(data?.waitlist)||!Number.isFinite(Number(t.capacity))||Number(t.capacity)<1)throw Error('Ungültiger Platzstatus');
+ const fixed=data.registered.length,waiting=data.waitlist.length,free=Math.max(0,Number(t.capacity)-fixed);
+ const closed=!registrationAvailable(t);
+ let color,text;
+ if(waiting>0){
+  color='red';
+  text=(free===0?'Ausgebucht · ':free===1?'1 freier Platz · ':free+' freie Plätze · ')+waiting+' auf der Warteliste';
+ }else if(free===0){color='red';text='Ausgebucht';}
+ else if(free<=2){color='yellow';text=free===1?'Nur noch 1 Platz frei':'Nur noch 2 Plätze frei';}
+ else{color='green';text=free+' Plätze frei';}
+ if(closed)text+=' · Anmeldung geschlossen';
+ return {color,text};
+}
+async function loadHomeAvailability(t,keepPrevious=false){
+ if(!db||!member||!liveTours||!t||t.cancelled_at||!el('home').classList.contains('active')){
+  clearHomeAvailability();return;
+ }
+ if(!keepPrevious)clearHomeAvailability();
+ const tick=++homeAvailabilityRevision,uid=member.id,tourId=t.id;
+ const current=()=>tick===homeAvailabilityRevision&&member?.id===uid&&nextTourId===tourId;
+ const card=el('homeTour'),status=el('homeTourAvailability');
+ homeAvailabilityBusy=true;
+ if(!keepPrevious||status.hidden){
+  delete card.dataset.availability;status.hidden=false;status.textContent='Platzstatus wird geladen …';
+ }
+ try{
+  const result=checked(await db.rpc('kug_tour_participants',{p_tour:tourId}));
+  if(!current())return;
+  const availability=tourAvailability(t,result);
+  card.dataset.availability=availability.color;status.textContent=availability.text;status.hidden=false;
+ }catch{
+  if(current()){delete card.dataset.availability;status.hidden=false;status.textContent='Platzstatus derzeit nicht verfügbar';}
+ }finally{if(current())homeAvailabilityBusy=false;}
+}
+function renderTours(){const list=el('tourList');list.replaceChildren();const sorted=[...tours].sort((a,b)=>a.starts_on.localeCompare(b.starts_on));const upcoming=sorted.filter(t=>t.ends_on>=today());const next=upcoming.find(t=>!t.cancelled_at);el('homeTour').hidden=!next;if(next){nextTourId=next.id;el('homeTourTitle').textContent=next.title;el('homeTourDates').textContent=dates(next);el('homeTourInfo').textContent=next.meeting_point||(!liveTours&&next.id===fallback.id?'Soča-Tal · Bled · Vršičpass':registrationAvailable(next)?'Online-Anmeldung geöffnet':'Anmeldung geschlossen');}loadHomeAvailability(next);
  for(const t of [...upcoming,...sorted.filter(t=>t.ends_on<today()).reverse()]){const n=textNode('button','', 'list-card');n.type='button';n.onclick=()=>openTour(t.id);const img=tourListImage(t);if(img)n.append(img);n.append(textNode('strong',t.title),textNode('div',dates(t),'meta'));if(t.cancelled_at)n.append(textNode('span','ABGESAGT','pill cancelled'));else n.append(textNode('div',t.ends_on<today()?'Vergangene Tour':registrationAvailable(t)?'Anmeldung geöffnet':deadlineExpired(t)?'Anmeldeschluss vorbei':'Anmeldung geschlossen','meta'));list.append(n);}el('tourListStatus').textContent=liveTours?(tours.length?'':'Noch keine Touren angelegt.'): 'Melde dich an, um die aktuelle Tourenliste zu laden.';}
 function clearTourParticipants(){
  rosterRevision++;
