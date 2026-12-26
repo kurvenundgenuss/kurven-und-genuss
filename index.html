@@ -73,7 +73,7 @@ h1{font-size:26px;margin:6px 0 16px}.back{color:#7dc5ff;font-weight:650;margin-b
 .list-card[onclick]{cursor:pointer}.primary{width:100%;padding:14px;border:1px solid #409fde;border-radius:12px;background:#0876b5;font-weight:700}
 input,textarea{width:100%;padding:13px;background:#10273b;border:1px solid #365573;border-radius:10px;color:white;margin:6px 0}
 textarea{min-height:110px;resize:vertical}.form-note,.meta{font-size:12px;line-height:1.5;color:#aabed2}
-.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.gallery img{width:100%;height:130px;object-fit:cover;border-radius:12px}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gallery-photo{display:block;width:100%;padding:0;border:1px solid #2d5878;border-radius:12px;background:#0b2539;overflow:hidden;position:relative}.gallery-photo img{display:block;width:100%;height:clamp(130px,35vw,230px);object-fit:cover}.gallery-item{min-width:0}.gallery-photo{min-height:clamp(130px,35vw,230px)}.gallery-photo-placeholder{display:grid;place-items:center;position:absolute;inset:0;color:#a6c5dc;font-size:13px;padding:8px}.gallery-photo img[hidden]{display:none!important}.gallery-delete{width:100%;margin-top:5px;border:1px solid #914a4f;border-radius:10px;background:#351e29;color:#ffb5bd;font-size:13px;font-weight:650;padding:9px 5px}.gallery-photo:hover,.gallery-photo:focus-visible{border-color:#5cc7ff}.gallery-lightbox{width:min(96vw,1000px);max-width:96vw;max-height:94dvh;padding:12px;border:1px solid #315575;border-radius:16px;background:#06121e;color:#f6f9ff;box-shadow:0 12px 45px #000b;overflow:auto}.gallery-lightbox::backdrop{background:rgba(0,0,0,.92)}.gallery-lightbox-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.gallery-lightbox-top button,.gallery-lightbox-controls button{display:grid;place-items:center;min-height:44px;min-width:44px;padding:8px 14px;border:1px solid #3c6788;border-radius:10px;background:#102e48;color:#f5faff;font-size:21px;font-weight:700}.gallery-lightbox-top button{font-size:26px;line-height:1}.gallery-stage{display:flex;align-items:center;justify-content:center;min-height:140px;background:#02080e;border-radius:10px;overflow:hidden;touch-action:pan-y pinch-zoom}.gallery-stage img{display:block;width:100%;max-height:72vh;max-height:72dvh;object-fit:contain;touch-action:pan-y pinch-zoom}.gallery-lightbox-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}.gallery-lightbox-controls p{flex:1;margin:0;color:#d4e5f6;text-align:center;overflow-wrap:anywhere;font-size:14px}.gallery-lightbox-counter{font-variant-numeric:tabular-nums;font-weight:700;color:#d2e8fa}.gallery-image-status{font-size:13px;color:#bed3e7;margin:8px 0;text-align:center}
 footer{padding:16px;text-align:center;font-size:11px;color:#8aa0b5}.home-view footer{display:none}
 @media(min-width:721px){body{box-shadow:0 0 50px #0008}}
 @media(max-aspect-ratio:3/5){#home.active{justify-content:space-between;padding-bottom:12px}.clean-tile{min-height:clamp(108px,25vw,151px)}.simple-tour{min-height:clamp(135px,28vw,185px)}}
@@ -359,9 +359,25 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 </section>
 <section id="gallery" class="page">
  <button class="back" type="button" onclick="showPage('home')">← Zurück</button><h1>Galerie</h1><p class="description">Bilder und Eindrücke unserer gemeinsamen Touren.</p>
- <div class="gallery"><img src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=600" alt="Motorrad auf Straße"><img src="https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=600" alt="Motorrad Detail"><img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600" alt="Berglandschaft"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600" alt="Alpenlandschaft"></div>
- <p class="form-note">Die Galerie ist vorerst mit Beispielbildern gestaltet. Später können hier eure echten Tourfotos eingebunden werden.</p>
+ <div id="galleryAdmin" class="list-card" hidden><h2>Galerie verwalten</h2>
+  <form id="galleryUploadForm"><label class="field" for="galleryFiles">Tourfotos hinzufügen</label><input id="galleryFiles" type="file" accept="image/*" multiple required>
+   <label class="field" for="galleryNewCaption">Bildbeschreibung (optional)</label><input id="galleryNewCaption" maxlength="160" placeholder="z. B. Wachau-Ausfahrt">
+   <p class="form-note">Bis zu 10 Fotos pro Upload. Eigene Tourfotos sind nur für freigeschaltete Mitglieder sichtbar.</p>
+   <button id="galleryUploadButton" class="primary" type="submit">Fotos hochladen</button>
+  </form><p id="galleryAdminStatus" class="form-note" role="status"></p>
+ </div>
+ <p id="galleryStatus" class="form-note" role="status">Fotos werden geladen …</p>
+ <div class="gallery" id="photoGallery"></div>
+ <button id="galleryLoadMore" class="secondary" type="button" onclick="loadGallery(false)" hidden>Weitere Fotos laden</button>
+ <button id="galleryRefresh" class="secondary" type="button" onclick="loadGallery(true)">Galerie aktualisieren</button>
+ <p id="galleryGuestHint" class="form-note" hidden>Die Tourfotos sind nach Anmeldung und Freischaltung sichtbar.</p>
 </section>
+<dialog id="galleryLightbox" class="gallery-lightbox" aria-label="Galerie-Großansicht">
+ <div class="gallery-lightbox-top"><span id="galleryCounter" class="gallery-lightbox-counter" aria-live="polite"></span><button type="button" id="galleryClose" aria-label="Großansicht schließen" onclick="closeGalleryPhoto()">×</button></div>
+ <div class="gallery-stage" id="galleryStage"><img id="galleryLargeImage" alt="" hidden></div>
+ <p class="gallery-image-status" id="galleryImageStatus" role="status" hidden></p>
+ <div class="gallery-lightbox-controls"><button type="button" id="galleryPrev" aria-label="Vorheriges Foto" onclick="moveGalleryPhoto(-1)">‹</button><p id="galleryCaption"></p><button type="button" id="galleryNext" aria-label="Nächstes Foto" onclick="moveGalleryPhoto(1)">›</button></div>
+</dialog>
 <section id="about" class="page">
  <button class="back" type="button" onclick="showPage('home')">← Zurück</button><h1>Über uns</h1>
  <p class="description">Wir sind Kurven und Genuss – eine Motorradgemeinschaft, die gemeinsame Ausfahrten, schöne Strecken und das Miteinander schätzt.</p>
@@ -512,6 +528,8 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 <script>
 function showPage(id){
  if(recoveryMode)id='profile';
+ if(id!=='gallery'&&el('galleryLightbox').open)closeGalleryPhoto();
+ if(id!=='gallery'&&el('gallery').classList.contains('active')&&galleryMutationBusy&&galleryAdminAllowed())return;
  if(id==='admin'&&!isAdmin)id='profile';
  if(id==='newsadmin'&&!isAdmin)id='news';
  if(id==='suggestadmin'&&!isAdmin)id='suggestions';
@@ -533,7 +551,7 @@ function showPage(id){
  document.querySelectorAll('nav button').forEach(b=>{const selected=b.dataset.page===(id==='tourdetail'?'tours':id==='admin'?'profile':id==='newsadmin'?'news':id==='suggestadmin'?'suggestions':id==='eventadmin'?'home':id); b.classList.toggle('active',selected); if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  document.body.classList.toggle('home-view',id==='home');
  const menu=document.getElementById('quickMenu'); if(menu) menu.hidden=true;
- window.scrollTo({top:0,behavior:'smooth'}); if(id==='events'){loadEvents(0);refreshMember();} else if(id==='eventadmin'){syncEventAccess();refreshMember();} else if(id==='suggestions'||id==='suggestadmin'){syncSuggestionAccess();refreshMember();} else if(id==='news'){loadPublishedNews(0);refreshMember();} else if(id==='newsadmin'){loadNewsAdmin(0);refreshMember();} else if(id==='community'){loadCommunityCount();renderCommunity();refreshMember();} else if(id==='profile'||id==='tourdetail'||id==='tours'||id==='admin') refreshMember(); else if(id==='notifications'){renderNotifications(); refreshMember();} else if(id==='home'){loadCommunityCount();if(member)refreshMember();else{loadPublicNextTour();loadNotifications();}}
+ window.scrollTo({top:0,behavior:'smooth'}); if(id==='gallery'){loadGallery(true);refreshMember();} else if(id==='events'){loadEvents(0);refreshMember();} else if(id==='eventadmin'){syncEventAccess();refreshMember();} else if(id==='suggestions'||id==='suggestadmin'){syncSuggestionAccess();refreshMember();} else if(id==='news'){loadPublishedNews(0);refreshMember();} else if(id==='newsadmin'){loadNewsAdmin(0);refreshMember();} else if(id==='community'){loadCommunityCount();renderCommunity();refreshMember();} else if(id==='profile'||id==='tourdetail'||id==='tours'||id==='admin') refreshMember(); else if(id==='notifications'){renderNotifications(); refreshMember();} else if(id==='home'){loadCommunityCount();if(member)refreshMember();else{loadPublicNextTour();loadNotifications();}}
 }
 function toggleMenu(){const menu=document.getElementById('quickMenu'); if(menu) menu.hidden=!menu.hidden;}
 function showNotifications(){showPage('notifications');}
@@ -549,6 +567,140 @@ const recoveryHash=new URLSearchParams(location.hash.slice(1));
 let recoveryPending=recoveryHash.get('type')==='recovery',recoveryMode=false,recoveryBusy=false,resetRequestBusy=false;
 const db = window.supabase ? window.supabase.createClient(PROJECT_URL,PUBLIC_KEY) : null;
 const el = id => document.getElementById(id);
+const GALLERY_BUCKET='kug-gallery-images',GALLERY_SIZE=24,GALLERY_FIELDS='id,source_kind,image_ref,caption,created_at';
+let galleryRows=[],galleryViewKey=null,galleryOffset=0,galleryMore=false,galleryRevision=0,galleryLoading=false,galleryMutationBusy=false,galleryLastAdmin=false;
+let galleryIndex=0,galleryFocus=null,gallerySwipe=null,galleryImageTick=0,galleryCacheEpoch=0,galleryObserver=null;
+const galleryUrls=new Set(),galleryCache=new Map(),galleryTargets=new WeakMap();
+function galleryAllowed(){return !!member&&approved&&!recoveryMode&&!recoveryPending;}
+function galleryAdminAllowed(){return galleryAllowed()&&isAdmin;}
+function galleryKey(){return galleryAllowed()?'member:'+member.id:'public';}
+function galleryPath(ref){return typeof ref==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$/.test(ref);}
+function galleryCaption(row){return row?.caption?.trim()||'Tourfoto';}
+function galleryLargeUrl(src){try{const u=new URL(src,location.href);if(u.hostname==='images.unsplash.com')u.searchParams.set('w','1600');return u.href;}catch{return src;}}
+function clearGalleryCache(){galleryCacheEpoch++;if(galleryObserver)galleryObserver.disconnect();for(const url of galleryUrls)URL.revokeObjectURL(url);galleryUrls.clear();galleryCache.clear();}
+function clearGalleryPrivate(){
+ galleryRevision++;galleryViewKey=null;galleryLoading=false;galleryMutationBusy=false;galleryOffset=0;galleryMore=false;galleryRows=galleryRows.filter(row=>row.source_kind==='sample');closeGalleryPhoto();clearGalleryCache();
+ el('galleryAdmin').hidden=true;el('galleryUploadForm').reset();el('galleryAdminStatus').textContent='';el('galleryLoadMore').hidden=true;setGalleryBusy(false);
+ if(el('gallery').classList.contains('active'))renderGallery();
+}
+function syncGalleryAccess(){
+ el('galleryAdmin').hidden=!galleryAdminAllowed();el('galleryGuestHint').hidden=galleryAllowed();if(!galleryAdminAllowed()&&galleryMutationBusy){galleryMutationBusy=false;setGalleryBusy(false);el('galleryUploadForm').reset();}
+ if(!el('gallery').classList.contains('active'))return;
+ const key=galleryKey();if(galleryViewKey!==key){closeGalleryPhoto();clearGalleryCache();galleryRows=[];galleryViewKey=null;loadGallery(true);}
+ else if(galleryLastAdmin!==galleryAdminAllowed())renderGallery();
+}
+async function resolveGalleryImage(row){
+ if(row.source_kind==='sample')return safeHttps(row.image_ref);
+ if(!db||!galleryAllowed()||!galleryPath(row.image_ref))return '';
+ const key=galleryKey(),tick=galleryCacheEpoch,path=row.image_ref;
+ if(!galleryCache.has(path)){
+  const task=(async()=>{try{const blob=checked(await db.storage.from(GALLERY_BUCKET).download(path));if(!blob||galleryCacheEpoch!==tick||galleryKey()!==key)return '';const url=URL.createObjectURL(blob);galleryUrls.add(url);return url;}catch{return '';}})();
+  galleryCache.set(path,task);task.then(url=>{if(!url&&galleryCache.get(path)===task)galleryCache.delete(path);});
+ }
+ const url=await galleryCache.get(path);return galleryCacheEpoch===tick&&galleryKey()===key?url:'';
+}
+function renderGallery(){
+ if(galleryObserver)galleryObserver.disconnect();
+ const list=el('photoGallery');list.replaceChildren();galleryLastAdmin=galleryAdminAllowed();
+ for(const [index,row] of galleryRows.entries()){
+  if(row.source_kind!=='sample'&&!galleryAllowed())continue;
+  const item=textNode('div','','gallery-item'),btn=textNode('button','','gallery-photo'),placeholder=textNode('span','Foto wird geladen …','gallery-photo-placeholder'),img=document.createElement('img');
+  btn.type='button';btn.setAttribute('aria-label','Foto vergrößern: '+galleryCaption(row));btn.onclick=()=>openGalleryPhoto(index);img.alt=galleryCaption(row);img.hidden=true;img.decoding='async';
+  img.onload=()=>{img.hidden=false;placeholder.hidden=true;};img.onerror=()=>{img.hidden=true;placeholder.hidden=false;placeholder.textContent='Foto nicht verfügbar';};
+  btn.append(placeholder,img);item.append(btn);
+  const load=()=>{const key=galleryKey(),tick=galleryCacheEpoch;resolveGalleryImage(row).then(url=>{if(!btn.isConnected||key!==galleryKey()||tick!==galleryCacheEpoch)return;if(url)img.src=url;else placeholder.textContent='Foto nicht verfügbar';});};
+  if(typeof IntersectionObserver==='function'){
+   if(!galleryObserver)galleryObserver=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){galleryObserver.unobserve(entry.target);galleryTargets.get(entry.target)?.();}},{rootMargin:'200px'});
+   galleryTargets.set(btn,load);galleryObserver.observe(btn);
+  }else load();
+  if(galleryAdminAllowed()){const del=textNode('button','Foto löschen','gallery-delete');del.type='button';del.disabled=galleryMutationBusy;del.setAttribute('aria-label',galleryCaption(row)+' löschen');del.onclick=()=>deleteGalleryPhoto(row);item.append(del);}
+  list.append(item);
+ }
+ el('galleryLoadMore').hidden=!galleryMore;el('galleryLoadMore').disabled=galleryLoading||galleryMutationBusy;
+}
+async function loadGallery(reset=true){
+ if(!db||galleryMutationBusy||(!reset&&galleryLoading))return;
+ const key=galleryKey(),tick=++galleryRevision;galleryViewKey=key;galleryLoading=true;el('galleryStatus').textContent='Fotos werden geladen …';el('galleryLoadMore').disabled=true;
+ if(reset){closeGalleryPhoto();clearGalleryCache();galleryRows=[];galleryOffset=0;galleryMore=false;renderGallery();}
+ try{
+  let q=db.from('kug_gallery_photos').select(GALLERY_FIELDS);
+  if(!galleryAllowed())q=q.eq('source_kind','sample');
+  const data=checked(await q.order('created_at',{ascending:false}).order('id',{ascending:false}).range(galleryOffset,galleryOffset+GALLERY_SIZE));
+  if(tick!==galleryRevision||key!==galleryKey())return;
+  const rows=Array.isArray(data)?data:[],segment=rows.slice(0,GALLERY_SIZE);galleryMore=rows.length>GALLERY_SIZE;galleryOffset+=segment.length;
+  const seen=new Set(galleryRows.map(row=>row.id));for(const row of segment)if(!seen.has(row.id)&&(row.source_kind==='sample'||galleryAllowed())){galleryRows.push(row);seen.add(row.id);}
+  el('galleryStatus').textContent=galleryRows.length?'':'Noch keine Fotos in der Galerie.';
+  renderGallery();
+ }catch(e){if(tick===galleryRevision)el('galleryStatus').textContent='Galerie konnte nicht geladen werden. Bitte aktualisieren.';}
+ finally{if(tick===galleryRevision){galleryLoading=false;el('galleryLoadMore').disabled=galleryMutationBusy;}}
+}
+function openGalleryPhoto(index){
+ const row=galleryRows[index];if(!row||(row.source_kind!=='sample'&&!galleryAllowed()))return;
+ const dialog=el('galleryLightbox');if(!dialog.open){galleryFocus=document.activeElement;dialog.showModal();}
+ showGalleryPhoto(index);el('galleryClose').focus({preventScroll:true});
+}
+async function showGalleryPhoto(index){
+ const row=galleryRows[index];if(!row||(row.source_kind!=='sample'&&!galleryAllowed()))return;
+ galleryIndex=index;const img=el('galleryLargeImage'),status=el('galleryImageStatus'),tick=++galleryImageTick,key=galleryKey();
+ img.hidden=true;img.alt=galleryCaption(row);status.hidden=false;status.textContent='Foto wird geladen …';
+ el('galleryCounter').textContent=(index+1)+' / '+galleryRows.length;el('galleryCaption').textContent=galleryCaption(row);
+ el('galleryPrev').disabled=index===0;el('galleryNext').disabled=index===galleryRows.length-1;
+ const original=await resolveGalleryImage(row);if(tick!==galleryImageTick||key!==galleryKey()||!el('galleryLightbox').open)return;
+ if(!original){status.textContent='Das Foto konnte nicht geladen werden.';return;}
+ const large=row.source_kind==='sample'?galleryLargeUrl(original):original;
+ img.onload=()=>{if(tick!==galleryImageTick)return;img.hidden=false;status.hidden=true;status.textContent='';};
+ img.onerror=()=>{if(tick!==galleryImageTick)return;if(img.getAttribute('src')!==original&&large!==original){img.src=original;return;}img.hidden=true;status.hidden=false;status.textContent='Das Foto konnte nicht geladen werden.';};img.src=large;
+}
+function moveGalleryPhoto(step){if(el('galleryLightbox').open)showGalleryPhoto(galleryIndex+step);}
+function closeGalleryPhoto(){const dialog=el('galleryLightbox');if(dialog.open)dialog.close();}
+el('galleryLightbox').addEventListener('close',()=>{galleryImageTick++;gallerySwipe=null;const img=el('galleryLargeImage');img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute('src');if(galleryFocus?.isConnected&&el('gallery').classList.contains('active'))galleryFocus.focus({preventScroll:true});galleryFocus=null;});
+el('galleryLightbox').addEventListener('click',event=>{if(event.target===el('galleryLightbox')){const r=el('galleryLightbox').getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeGalleryPhoto();}});
+el('galleryLightbox').addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){event.preventDefault();moveGalleryPhoto(-1);}else if(event.key==='ArrowRight'){event.preventDefault();moveGalleryPhoto(1);}});
+el('galleryStage').addEventListener('touchstart',event=>{if(event.touches.length!==1){gallerySwipe=null;return;}gallerySwipe={x:event.touches[0].clientX,y:event.touches[0].clientY};},{passive:true});
+el('galleryStage').addEventListener('touchcancel',()=>{gallerySwipe=null;},{passive:true});
+el('galleryStage').addEventListener('touchend',event=>{if(!gallerySwipe||event.touches.length){gallerySwipe=null;return;}const end=event.changedTouches[0];if(!end){gallerySwipe=null;return;}const dx=end.clientX-gallerySwipe.x,dy=end.clientY-gallerySwipe.y;gallerySwipe=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25)moveGalleryPhoto(dx<0?1:-1);},{passive:true});
+function setGalleryBusy(value){for(const id of ['galleryFiles','galleryNewCaption','galleryUploadButton','galleryRefresh','galleryLoadMore'])el(id).disabled=value;for(const btn of el('photoGallery').querySelectorAll('.gallery-delete'))btn.disabled=value;}
+async function removeGalleryFile(path){
+ if(!galleryPath(path))return true;
+ try{const res=await db.storage.from(GALLERY_BUCKET).remove([path]);checked(res);return Array.isArray(res.data)&&res.data.length>0;}catch{return false;}
+}
+async function deleteGalleryPhoto(row){
+ if(!db||!galleryAdminAllowed()||galleryMutationBusy||!confirm('Dieses Foto dauerhaft aus der Galerie löschen?'))return;
+ const user=member.id;galleryMutationBusy=true;setGalleryBusy(true);el('galleryAdminStatus').textContent='Foto wird gelöscht …';let done=false,clean=true;
+ try{
+  const result=checked(await db.from('kug_gallery_photos').delete().eq('id',row.id).select('id').maybeSingle());
+  if(!result)throw Error('Foto nicht gefunden oder keine Berechtigung');
+  done=true;if(member?.id===user&&galleryAdminAllowed()&&row.source_kind==='upload')clean=await removeGalleryFile(row.image_ref);
+  if(member?.id===user&&galleryAdminAllowed()){galleryRows=galleryRows.filter(photo=>photo.id!==row.id);clearGalleryCache();renderGallery();el('galleryAdminStatus').textContent=clean?'Foto gelöscht.':'Foto aus der Galerie entfernt. Die alte Datei konnte nicht vollständig bereinigt werden.';}
+ }catch(e){if(member?.id===user&&galleryAdminAllowed())el('galleryAdminStatus').textContent='Foto konnte nicht gelöscht werden. Bitte aktualisieren.';}
+ finally{if(member?.id===user){galleryMutationBusy=false;setGalleryBusy(false);if(done&&galleryAdminAllowed()&&el('gallery').classList.contains('active'))await loadGallery(true);}}
+}
+async function uploadGalleryPhotos(event){
+ event.preventDefault();if(!db||!galleryAdminAllowed()||galleryMutationBusy)return;
+ const files=Array.from(el('galleryFiles').files||[]),caption=el('galleryNewCaption').value.trim(),user=member.id;
+ if(!files.length)return;
+ if(files.length>10){el('galleryAdminStatus').textContent='Bitte höchstens 10 Fotos auf einmal auswählen.';return;}
+ galleryMutationBusy=true;setGalleryBusy(true);let ok=0,failed=0;
+ try{
+  for(const [i,file] of files.entries()){
+   if(member?.id!==user||!galleryAdminAllowed())return;
+   el('galleryAdminStatus').textContent='Foto '+(i+1)+' von '+files.length+' wird hochgeladen …';
+   const path=crypto.randomUUID().toLowerCase()+'.jpg';let uploaded=false,linked=false;
+   try{
+    const blob=await preparePhoto(file,1800,0.86,5*1024*1024);
+    if(member?.id!==user||!galleryAdminAllowed())return;
+    checked(await db.storage.from(GALLERY_BUCKET).upload(path,blob,{contentType:'image/jpeg',cacheControl:'60',upsert:false}));uploaded=true;
+    if(member?.id!==user||!galleryAdminAllowed())return;
+    const saved=checked(await db.from('kug_gallery_photos').insert({image_ref:path,caption}).select('id').maybeSingle());
+    if(!saved)throw Error('Foto konnte nicht zugeordnet werden');
+    linked=true;ok++;
+   }catch(e){failed++;if(uploaded&&!linked&&member?.id===user&&galleryAdminAllowed())await removeGalleryFile(path);}
+  }
+ }finally{
+  if(member?.id===user&&galleryAdminAllowed()){galleryMutationBusy=false;setGalleryBusy(false);el('galleryUploadForm').reset();el('galleryAdminStatus').textContent=ok+' '+(ok===1?'Foto hochgeladen':'Fotos hochgeladen')+(failed?' · '+failed+' fehlgeschlagen. Bitte erneut versuchen.':'.');if(el('gallery').classList.contains('active'))await loadGallery(true);}
+ }
+}
+el('galleryUploadForm').addEventListener('submit',uploadGalleryPhotos);
 const TERMS_VERSION="2026-12-26.1";
 let signupMode=false;
 function showTerms(){const menu=el('quickMenu');if(menu)menu.hidden=true;const dialog=el('termsDialog');if(!dialog.open){dialog.showModal();dialog.scrollTop=0;}}
@@ -1325,6 +1477,7 @@ setInterval(()=>{
  if(!document.hidden&&el('community').classList.contains('active')&&!communityBusy)refreshMember();
  if(!document.hidden&&(el('suggestions').classList.contains('active')||el('suggestadmin').classList.contains('active'))&&!suggestSending&&!suggestReviewBusy)refreshMember();
  if(!document.hidden&&(el('events').classList.contains('active')||el('eventadmin').classList.contains('active'))&&!eventSaving&&!eventActionBusy)refreshMember();
+ if(!document.hidden&&el('gallery').classList.contains('active')&&member&&!galleryMutationBusy)refreshMember();
  if(!document.hidden&&el('news').classList.contains('active')&&!newsBusy){if(!hasOpenNewsComments())loadPublishedNews(newsPage);if(member)refreshMember();}
  if(!document.hidden&&el('newsadmin').classList.contains('active')&&!newsSaving)refreshMember();
  if(!document.hidden&&approved&&member&&!notificationBusy&&!notificationAction)loadNotifications();
@@ -1414,8 +1567,8 @@ function credentials(){return {email:el('memberEmail').value.trim(),password:el(
 function checked(result){if(result.error)throw result.error;return result.data;}
 function message(id,error,fallbackText){el(id).textContent=fallbackText+(error?.message?' ('+error.message+')':'');}
 function epochOk(token){return token===revision;}
-function authVisible(){syncAvatarAccess();syncEventAccess();syncSuggestionAccess();syncNewsAccess();renderCommunity();if(member&&signupMode)setSignupMode(false);renderNotifications();el('homeLogin').hidden=!!member;el('authForm').hidden=!!member||recoveryMode||recoveryPending;el('recoveryForm').hidden=!recoveryMode;el('memberPanel').hidden=!member||recoveryMode;el('memberSettings').hidden=!member||recoveryMode;el('memberStats').hidden=!approved||recoveryMode;el('adminLink').hidden=!isAdmin;const ownBadges=memberBadgeKeys(profile);el('memberRole').hidden=!ownBadges.length;el('memberRole').replaceChildren();if(ownBadges.length)el('memberRole').append(renderRoleBadges(ownBadges));el('adminContent').hidden=!isAdmin;}
-function clearPrivate(){clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;adminRegCount=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;roleControls={can_manage:false,protected_ids:[]};roleStatusBusy=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;clearCommunity();clearNewsAdmin();clearNewsComments();clearSuggestionPrivate();clearEventPrivate();clearAvatarPrivate();}
+function authVisible(){syncGalleryAccess();syncAvatarAccess();syncEventAccess();syncSuggestionAccess();syncNewsAccess();renderCommunity();if(member&&signupMode)setSignupMode(false);renderNotifications();el('homeLogin').hidden=!!member;el('authForm').hidden=!!member||recoveryMode||recoveryPending;el('recoveryForm').hidden=!recoveryMode;el('memberPanel').hidden=!member||recoveryMode;el('memberSettings').hidden=!member||recoveryMode;el('memberStats').hidden=!approved||recoveryMode;el('adminLink').hidden=!isAdmin;const ownBadges=memberBadgeKeys(profile);el('memberRole').hidden=!ownBadges.length;el('memberRole').replaceChildren();if(ownBadges.length)el('memberRole').append(renderRoleBadges(ownBadges));el('adminContent').hidden=!isAdmin;}
+function clearPrivate(){clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;adminRegCount=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;roleControls={can_manage:false,protected_ids:[]};roleStatusBusy=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;clearCommunity();clearNewsAdmin();clearNewsComments();clearSuggestionPrivate();clearEventPrivate();clearAvatarPrivate();clearGalleryPrivate();}
 function resetSession(){member=null;clearPrivate();tours=[];selectedTourId=null;nextTourId=null;liveTours=false;authVisible();if(!publicTourBusy)loadPublicNextTour();if(el('admin').classList.contains('active'))showPage('profile');}
 function fillYears(id){const n=el(id),y=Number(today().slice(0,4));for(let i=y+2;i>=y-5;i--){const o=new Option(String(i),String(i));n.add(o);}n.value=String(y);}
 fillYears('statsYear');fillYears('adminYear');
