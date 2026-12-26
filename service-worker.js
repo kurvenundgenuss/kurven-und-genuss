@@ -22,7 +22,18 @@ self.addEventListener('push', event => {
  const title=typeof data.title==='string'?data.title.slice(0,100):'Kurven & Genuss';
  const body=typeof data.body==='string'?data.body.slice(0,160):'Du hast eine neue persönliche Mitteilung.';
  const tag=typeof data.tag==='string'?data.tag.slice(0,80):'kug-notification';
- event.waitUntil(self.registration.showNotification(title,{body,tag,icon:'./icon-192.png',badge:'./icon-192.png',data:{type:'KUG_OPEN_NOTIFICATIONS'}}));
+ event.waitUntil((async()=>{
+  await self.registration.showNotification(title,{body,tag,icon:'./icon-192.png',badge:'./icon-192.png',data:{type:'KUG_OPEN_NOTIFICATIONS'}});
+  try {
+    if('setAppBadge' in self.navigator && Number.isInteger(data.unread_count) && data.unread_count>=0){
+      if(data.unread_count===0 && 'clearAppBadge' in self.navigator)await self.navigator.clearAppBadge();
+      else await self.navigator.setAppBadge(data.unread_count);
+    }
+  } catch {}
+  for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
+    client.postMessage({type:'KUG_NOTIFICATION_CHANGED'});
+  }
+ })());
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
