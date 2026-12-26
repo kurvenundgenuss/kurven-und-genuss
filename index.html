@@ -180,6 +180,9 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 .ride-role-tag{font-size:.75rem;white-space:nowrap;color:#cbdcff;border:1px solid #385681;border-radius:6px;padding:3px 6px}.role-badges{flex-wrap:wrap} #rideRoleBox[hidden]{display:none!important}
 .terms-dialog{box-sizing:border-box;width:min(92vw,620px);max-height:85dvh;overflow:auto;background:#0a2339;color:#f6f9ff;border:1px solid #3d7294;border-radius:16px;padding:20px;box-shadow:0 12px 40px #000b}
 .terms-dialog::backdrop{background:#000b}.terms-dialog h2{font-size:21px;line-height:1.28;margin:0 0 12px}.terms-dialog h3{margin:21px 0 7px;font-size:16px}.terms-dialog p{font-size:14px;line-height:1.58;color:#e3edf8}.terms-dialog .meta{font-size:12px;color:#b9c9dc}.terms-consent{border:1px solid #315575;border-radius:12px;background:#0a2238;padding:12px;margin:12px 0}.terms-consent[hidden]{display:none!important}.terms-consent label{display:flex;align-items:flex-start;gap:10px;line-height:1.45;font-size:14px}.terms-consent input[type=checkbox]{width:20px;height:20px;flex:0 0 20px;accent-color:#36b9ff;margin:2px 0 0}.terms-link{border:0;background:none;color:#80d2ff;padding:0;text-decoration:underline;font:inherit;text-align:left;cursor:pointer}.terms-footer{display:block;margin:10px auto 0}
+.merch-hero{margin:10px 0 16px;padding:22px 18px;border:1px solid #34658b;border-radius:16px;background:linear-gradient(125deg,#0d2136,#124d76);box-shadow:0 12px 25px #0003}.merch-kicker{display:block;color:#a6e2ff;font-weight:800;font-size:12px;letter-spacing:1.6px}.merch-hero h1{font-size:30px;margin:6px 0}.merch-hero p{margin:0;color:#e3f0fa}.merch-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.merch-toolbar button{min-width:0;margin:0;font-size:13px;padding:12px 7px}.merch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.merch-product{min-width:0;display:flex;flex-direction:column;border:1px solid #284965;border-radius:14px;overflow:hidden;background:#0c263d}.merch-product-media{aspect-ratio:1.2;background:#102e48;display:flex;align-items:center;justify-content:center;overflow:hidden}.merch-product-media img{width:100%;height:100%;object-fit:contain;background:#132a3c}.merch-placeholder{font-size:36px;color:#b1d5e9}.merch-product-body{padding:10px;display:flex;flex-direction:column;flex:1;gap:6px}.merch-product h3{margin:0;font-size:15px;overflow-wrap:anywhere}.merch-product .merch-price{color:#a5e7ff;font-size:20px;font-weight:800;white-space:nowrap}.merch-product p{font-size:12px;line-height:1.4;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}.merch-product label{display:block;font-size:12px;color:#b5cde0}.merch-product select,.merch-product input{min-width:0;width:100%;font-size:14px;padding:8px 6px;margin:0}.merch-product .primary{font-size:12px;margin-top:auto;padding:12px 6px}.merch-total{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #284965;margin:12px 0;padding-top:12px;font-weight:700}.merch-total strong{font-size:21px;color:#a5e7ff}.merch-cart-row{padding:10px 0;border-bottom:1px solid #284965;overflow-wrap:anywhere}.merch-cart-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:6px}.merch-cart-controls input{width:72px;margin:0;padding:8px}.merch-cart-controls button{width:auto;margin:0;padding:7px 10px}.merch-order-line{display:flex;justify-content:space-between;gap:8px;align-items:start;padding:6px 0;overflow-wrap:anywhere}.merch-order-line span:last-child{flex:none}.merch-preview{max-height:180px;width:100%;object-fit:contain;border-radius:10px;background:#102b42;margin-top:10px}.merch-admin-head{display:flex;gap:10px;align-items:center}.merch-admin-head img{width:70px;height:70px;object-fit:contain;border-radius:8px;background:#102b42}.merch-order-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}.merch-order-head strong{overflow-wrap:anywhere}.merch-admin-head>div{min-width:0;overflow-wrap:anywhere}.merch-status-new{color:#ffe0a6}.merch-status-completed{color:#a6f1c7}.merch-status-cancelled{color:#ffb5b5}.merch-shop-tile{grid-column:span 3;min-height:76px}.merch-shop-tile .clean-tile-content{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:11px}.merch-shop-tile .clean-tile-content svg{margin:0;flex:none}.merch-shop-tile .clean-tile-content small{display:block;text-align:left}.merch-shop-tile strong{display:block;text-align:left}
+@media(min-width:650px){.merch-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 </style>
 </head>
 <body class="home-view">
@@ -236,8 +239,9 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
       <small>Kurven und Genuss</small>
     </span>
   </button>
+   <button class="design-tile clean-tile merch-shop-tile" onclick="showPage('merch')"><span class="clean-tile-content"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 2 6l3 5 3-2v12h8V9l3 2 3-5-5-3-2 2h-4z"/></svg><span><strong>Merch-Shop</strong><small>Bekleidung &amp; Zubehör</small></span></span></button>
  </div>
- <button id="homeTour" class="next-design simple-tour" onclick="openHomeTour()" aria-label="Nächste Tour: Kommt demnächst" disabled>
+  <button id="homeTour" class="next-design simple-tour" onclick="openHomeTour()" aria-label="Nächste Tour: Kommt demnächst" disabled>
  <div class="tour-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Nächste Tour</div>
  <div class="tour-row"><div><strong id="homeTourTitle">Kommt demnächst</strong><small id="homeTourDateRow" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span id="homeTourDates"></span></small><small><svg id="homeTourInfoIcon" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2"/></svg><span id="homeTourInfo">Neue Touren sind in Planung.</span></small><span id="homeTourAvailability" hidden role="status"></span></div><span class="tour-arrow" id="homeTourArrow" hidden>›</span></div>
  </button>
@@ -246,6 +250,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
   <button onclick="showPage('events')">📅 Events</button>
   <button onclick="showPage('community')">👥 Community<span id="communityMenuCount"></span></button>
   <button onclick="showPage('gallery')">📸 Galerie</button>
+  <button onclick="showPage('merch')">👕 Merch-Shop</button>
   <button onclick="showPage('partners')">🤝 Partner</button>
   <button onclick="showPage('about')">ℹ️ Über uns</button>
   <button onclick="showTerms()">Teilnahmebedingungen</button>
@@ -421,6 +426,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
  <div class="list-card"><h2>News</h2><button class="secondary" type="button" onclick="showPage('newsadmin')">News verwalten →</button></div>
  <div class="list-card"><h2>Tourenvorschläge</h2><button class="secondary" type="button" onclick="showPage('suggestadmin')">Tourenvorschläge verwalten →</button></div>
  <div class="list-card"><h2>Events</h2><button class="secondary" type="button" onclick="showPage('eventadmin')">Events verwalten →</button></div>
+ <div class="list-card"><h2>Merch-Shop</h2><button class="secondary" type="button" onclick="showPage('merchadmin')">Artikel &amp; Bestellungen verwalten →</button></div>
  <div class="list-card"><h2>Mitglieder verwalten</h2><div class="admin-actions"><button class="secondary" onclick="setMemberFilter('pending')">Offene Freigaben</button><button class="secondary" onclick="setMemberFilter('all')">Alle Mitglieder</button></div><p id="memberAdminMsg" class="form-note" role="status"></p><div id="adminMembers"></div></div>
  <div class="list-card"><h2>Touren verwalten</h2>
   <button type="button" class="primary" id="newTourBtn" onclick="newAdminTour()">＋ Neue Tour erstellen</button>
@@ -510,6 +516,46 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
  <div id="eventAdminPagination" class="news-pagination" hidden><button id="eventAdminPrev" class="secondary" type="button" onclick="loadEventAdmin(eventAdminPage-1)">← Neuere</button><button id="eventAdminNext" class="secondary" type="button" onclick="loadEventAdmin(eventAdminPage+1)">Ältere →</button></div>
  <button id="eventAdminRefresh" type="button" class="secondary" onclick="loadEventAdmin(eventAdminPage)">Events aktualisieren</button>
 </section>
+<section id="merch" class="page">
+ <button class="back" type="button" onclick="showPage('home')">← Zurück</button>
+ <div class="merch-hero"><span class="merch-kicker">KURVEN &amp; GENUSS</span><h1>Merch-Shop</h1><p>Unsere Gruppenbekleidung &amp; Zubehör.</p></div>
+ <p id="merchAccess" class="form-note" role="status">Mitgliedschaft wird geprüft …</p>
+ <button id="merchLogin" class="primary" type="button" onclick="showPage('profile')" hidden>Einloggen</button>
+ <div id="merchMember" hidden>
+  <div class="merch-toolbar"><button type="button" class="secondary" onclick="document.getElementById('merchCart').scrollIntoView({behavior:'smooth'})">🛒 Warenkorb <span id="merchCount">0</span></button><button type="button" class="secondary" onclick="document.getElementById('merchOrdersBox').scrollIntoView({behavior:'smooth'})">Meine Bestellungen</button></div>
+  <button id="merchAdminLink" class="secondary" type="button" onclick="showPage('merchadmin')" hidden>Shop verwalten →</button>
+  <p id="merchProductsStatus" class="form-note" role="status"></p><div id="merchProducts" class="merch-grid"></div>
+  <button id="merchProductMore" class="secondary" type="button" hidden>Weitere Artikel laden</button>
+  <div class="list-card" id="merchCart"><h2>Warenkorb</h2><div id="merchCartRows"></div><div class="merch-total"><span>Gesamtsumme</span><strong id="merchTotal">0,00 €</strong></div><p class="form-note">Keine Online-Zahlung. Das Orga-Team informiert dich über die weitere Abwicklung.</p><button class="primary" id="merchSubmit" type="button" disabled>Bestellung absenden</button><p id="merchCheckoutStatus" class="form-note" role="status"></p></div>
+  <div id="merchOrdersBox"><h2>Meine Bestellungen</h2><p id="merchOrdersStatus" class="form-note" role="status"></p><div id="merchOrders"></div><button id="merchOrderMore" class="secondary" type="button" hidden>Ältere Bestellungen</button></div>
+  <button class="secondary" type="button" onclick="loadMerchShop(true)">Shop aktualisieren</button>
+ </div>
+</section>
+<section id="merchadmin" class="page">
+ <button class="back" type="button" onclick="showPage('merch')">← Merch-Shop</button><h1>Shop verwalten</h1>
+ <p id="merchAdminAccess" class="form-note" role="status"></p>
+ <div id="merchAdminArea" hidden>
+  <div class="merch-toolbar"><button class="primary" type="button" id="merchNewProduct">＋ Neuer Artikel</button><button class="secondary" type="button" onclick="document.getElementById('merchAdminOrdersBox').scrollIntoView({behavior:'smooth'})">Bestellungen</button></div>
+  <div id="merchEditor" class="list-card" hidden><h2 id="merchEditorTitle">Artikel anlegen</h2>
+   <form id="merchProductForm">
+    <label class="field" for="merchName">Artikelname *</label><input id="merchName" maxlength="120" required placeholder="z. B. K&amp;G T-Shirt">
+    <label class="field" for="merchDescription">Beschreibung</label><textarea id="merchDescription" maxlength="2000" placeholder="Material, Schnitt, Hinweise"></textarea>
+    <label class="field" for="merchPrice">Preis in Euro *</label><input id="merchPrice" type="number" step="0.01" min="0" max="10000" inputmode="decimal" required placeholder="0,00">
+    <label class="field" for="merchSizes">Größen (durch Komma trennen)</label><input id="merchSizes" maxlength="600" placeholder="S, M, L, XL, XXL">
+    <label class="field" for="merchColors">Farben (durch Komma trennen)</label><input id="merchColors" maxlength="600" placeholder="Schwarz, Blau, Weiß">
+    <label class="field" for="merchImage">Produktfotos – ein Foto pro Artikel (optional)</label><input type="file" id="merchImage" accept="image/*"><img id="merchImagePreview" class="merch-preview" alt="Produktfoto-Vorschau" hidden><button type="button" class="secondary" id="merchRemoveImage" hidden>Bild entfernen</button>
+    <label class="checkrow"><input type="checkbox" id="merchAvailable" checked> Artikel im Shop anzeigen und Bestellungen erlauben</label>
+    <p id="merchEditorStatus" class="form-note" role="status"></p><button class="primary" type="submit" id="merchSave">Artikel speichern</button><button type="button" class="secondary" id="merchCancelEdit">Abbrechen</button>
+   </form>
+  </div>
+  <h2>Artikel</h2><p id="merchAdminProductsStatus" class="form-note" role="status"></p><div id="merchAdminProducts"></div><button id="merchAdminProductMore" class="secondary" type="button" hidden>Weitere Artikel laden</button>
+  <div id="merchAdminOrdersBox"><h2>Bestellungen</h2><label class="field" for="merchFilter">Status</label><select id="merchFilter"><option value="">Alle</option><option value="new">Neu eingegangen</option><option value="confirmed">Bestätigt</option><option value="ready">Abholbereit</option><option value="completed">Erledigt</option><option value="cancelled">Storniert</option></select>
+   <p id="merchAdminOrdersStatus" class="form-note" role="status"></p><div id="merchAdminOrders"></div><button id="merchAdminOrderMore" class="secondary" type="button" hidden>Ältere Bestellungen</button>
+  </div>
+  <button type="button" class="secondary" onclick="loadMerchAdmin(true)">Verwaltung aktualisieren</button>
+ </div>
+</section>
+
 <section id="partners" class="page"><button class="back" type="button" onclick="showPage('home')">← Zurück</button><h1>Unsere Partner</h1><p class="description">Hotels, Services und mehr rund um unsere Motorradtouren.</p><div class="list-card">Partnerangebote und Empfehlungen werden hier ergänzt.</div></section>
 <footer>© Kurven und Genuss · Motorrad fahren und genießen<br><button type="button" class="terms-link terms-footer" onclick="showTerms()">Teilnahmebedingungen</button></footer>
 <dialog id="termsDialog" class="terms-dialog" aria-labelledby="termsTitle"><h2 id="termsTitle">Teilnahmebedingungen für private, kostenlose Motorradausfahrten</h2><p class="meta">Stand: 26.12.2026 · Version 1</p><h3>1. Freiwillige Teilnahme</h3><p>Die Teilnahme an der Motorradausfahrt erfolgt freiwillig und unentgeltlich. Es handelt sich um eine private Gemeinschaftsausfahrt und nicht um ein gewerbliches Fahrtraining oder eine Rennveranstaltung.</p><h3>2. Eigenverantwortung der Teilnehmenden</h3><p>Alle Teilnehmenden sind selbst für die sichere Führung ihres Motorrads, die Einhaltung der Straßenverkehrsordnung, die Wahl einer angemessenen Geschwindigkeit, einen ausreichenden Sicherheitsabstand sowie den technischen Zustand ihres Fahrzeugs und ihre persönliche Schutzausrüstung verantwortlich.</p><p>Alle Teilnehmenden entscheiden eigenständig, ob sie die Strecke und die jeweiligen Fahrbedingungen sicher bewältigen können.</p><h3>3. Keine Verpflichtung zum Folgen</h3><p>Es besteht keine Verpflichtung, der Gruppe geschlossen zu folgen, ein bestimmtes Tempo einzuhalten oder Überholmanöver durchzuführen. Alle Teilnehmenden dürfen die Fahrt jederzeit unterbrechen oder beenden, sofern dies gefahrlos möglich ist.</p><p>Niemand darf andere Teilnehmende zu riskanten Fahrmanövern oder zum Überschreiten der eigenen Fähigkeiten drängen.</p><h3>4. Charakter der Ausfahrt</h3><p>Die bekannt gegebene Route dient der gemeinsamen Orientierung. Änderungen aufgrund von Verkehr, Wetter, Straßenzustand oder sonstigen Umständen sind möglich. Eine Garantie für bestimmte Straßen-, Verkehrs- oder Wetterbedingungen wird nicht übernommen.</p><h3>5. Haftung im gesetzlich zulässigen Umfang</h3><p>Die Teilnehmenden nehmen zur Kenntnis, dass Motorradfahren mit allgemeinen und besonderen Unfallrisiken verbunden ist. Das Orga-Team von Kurven &amp; Genuss haftet nicht allein aufgrund seiner Rolle als Organisator für Unfälle oder für das eigenständige Verhalten anderer Teilnehmender.</p><p>Eine Haftung des Orga-Teams wird, soweit gesetzlich zulässig, ausgeschlossen. Zwingende gesetzliche Haftung sowie eine Haftung, die rechtlich nicht wirksam ausgeschlossen werden kann, bleiben unberührt.</p><p>Mit der Teilnahme bestätigen alle Teilnehmenden, diese Bedingungen gelesen und akzeptiert zu haben.</p><p><strong>Team K&amp;G</strong></p><button class="secondary" type="button" onclick="document.getElementById('termsDialog').close()">Schließen</button></dialog>
@@ -534,6 +580,8 @@ function showPage(id){
  if(id==='newsadmin'&&!isAdmin)id='news';
  if(id==='suggestadmin'&&!isAdmin)id='suggestions';
  if(id==='eventadmin'&&!isAdmin)id='events';
+ if(id==='merchadmin'&&!merchIsAdmin())id='merch';
+ if(id!=='merchadmin'&&el('merchadmin').classList.contains('active')&&merchIsAdmin()&&merchAdminBusy)return;
  if(id!=='eventadmin'&&el('eventadmin').classList.contains('active')){if(eventSaving&&isAdmin)return;if(isAdmin&&eventDirty&&!confirm('Ungespeicherte Änderungen verwerfen?'))return;clearEventAdmin();}
  if(id!=='events'&&el('events').classList.contains('active'))clearEventAttendance();
  if(id!=='suggestions'&&el('suggestions').classList.contains('active')){if(suggestSending&&suggestAllowed())return;clearSuggestionList(false);}
@@ -548,10 +596,10 @@ function showPage(id){
  clearCommunity();
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  const page=document.getElementById(id); if(page) page.classList.add('active');
- document.querySelectorAll('nav button').forEach(b=>{const selected=b.dataset.page===(id==='tourdetail'?'tours':id==='admin'?'profile':id==='newsadmin'?'news':id==='suggestadmin'?'suggestions':id==='eventadmin'?'home':id); b.classList.toggle('active',selected); if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+ document.querySelectorAll('nav button').forEach(b=>{const selected=b.dataset.page===(id==='tourdetail'?'tours':id==='admin'?'profile':id==='newsadmin'?'news':id==='suggestadmin'?'suggestions':(id==='eventadmin'||id==='merch'||id==='merchadmin')?'home':id); b.classList.toggle('active',selected); if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  document.body.classList.toggle('home-view',id==='home');
  const menu=document.getElementById('quickMenu'); if(menu) menu.hidden=true;
- window.scrollTo({top:0,behavior:'smooth'}); if(id==='gallery'){loadGallery(true);refreshMember();} else if(id==='events'){loadEvents(0);refreshMember();} else if(id==='eventadmin'){syncEventAccess();refreshMember();} else if(id==='suggestions'||id==='suggestadmin'){syncSuggestionAccess();refreshMember();} else if(id==='news'){loadPublishedNews(0);refreshMember();} else if(id==='newsadmin'){loadNewsAdmin(0);refreshMember();} else if(id==='community'){loadCommunityCount();renderCommunity();refreshMember();} else if(id==='profile'||id==='tourdetail'||id==='tours'||id==='admin') refreshMember(); else if(id==='notifications'){renderNotifications(); refreshMember();} else if(id==='home'){loadCommunityCount();if(member)refreshMember();else{loadPublicNextTour();loadNotifications();}}
+ window.scrollTo({top:0,behavior:'smooth'}); if(id==='gallery'){loadGallery(true);refreshMember();} else if(id==='merch'||id==='merchadmin'){syncMerchAccess(true);refreshMember();} else if(id==='events'){loadEvents(0);refreshMember();} else if(id==='eventadmin'){syncEventAccess();refreshMember();} else if(id==='suggestions'||id==='suggestadmin'){syncSuggestionAccess();refreshMember();} else if(id==='news'){loadPublishedNews(0);refreshMember();} else if(id==='newsadmin'){loadNewsAdmin(0);refreshMember();} else if(id==='community'){loadCommunityCount();renderCommunity();refreshMember();} else if(id==='profile'||id==='tourdetail'||id==='tours'||id==='admin') refreshMember(); else if(id==='notifications'){renderNotifications(); refreshMember();} else if(id==='home'){loadCommunityCount();if(member)refreshMember();else{loadPublicNextTour();loadNotifications();}}
 }
 function toggleMenu(){const menu=document.getElementById('quickMenu'); if(menu) menu.hidden=!menu.hidden;}
 function showNotifications(){showPage('notifications');}
@@ -1572,8 +1620,8 @@ function credentials(){return {email:el('memberEmail').value.trim(),password:el(
 function checked(result){if(result.error)throw result.error;return result.data;}
 function message(id,error,fallbackText){el(id).textContent=fallbackText+(error?.message?' ('+error.message+')':'');}
 function epochOk(token){return token===revision;}
-function authVisible(){syncGalleryAccess();syncAvatarAccess();syncEventAccess();syncSuggestionAccess();syncNewsAccess();renderCommunity();if(member){signupMailSent=false;if(signupMode)setSignupMode(false);}renderSignupEmailHint();renderNotifications();el('homeLogin').hidden=!!member;el('authForm').hidden=!!member||recoveryMode||recoveryPending;el('recoveryForm').hidden=!recoveryMode;el('memberPanel').hidden=!member||recoveryMode;el('memberSettings').hidden=!member||recoveryMode;el('memberStats').hidden=!approved||recoveryMode;el('adminLink').hidden=!isAdmin;const ownBadges=memberBadgeKeys(profile);el('memberRole').hidden=!ownBadges.length;el('memberRole').replaceChildren();if(ownBadges.length)el('memberRole').append(renderRoleBadges(ownBadges));el('adminContent').hidden=!isAdmin;}
-function clearPrivate(){clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;adminRegCount=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;roleControls={can_manage:false,protected_ids:[]};roleStatusBusy=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;clearCommunity();clearNewsAdmin();clearNewsComments();clearSuggestionPrivate();clearEventPrivate();clearAvatarPrivate();clearGalleryPrivate();}
+function authVisible(){syncMerchAccess();syncGalleryAccess();syncAvatarAccess();syncEventAccess();syncSuggestionAccess();syncNewsAccess();renderCommunity();if(member){signupMailSent=false;if(signupMode)setSignupMode(false);}renderSignupEmailHint();renderNotifications();el('homeLogin').hidden=!!member;el('authForm').hidden=!!member||recoveryMode||recoveryPending;el('recoveryForm').hidden=!recoveryMode;el('memberPanel').hidden=!member||recoveryMode;el('memberSettings').hidden=!member||recoveryMode;el('memberStats').hidden=!approved||recoveryMode;el('adminLink').hidden=!isAdmin;const ownBadges=memberBadgeKeys(profile);el('memberRole').hidden=!ownBadges.length;el('memberRole').replaceChildren();if(ownBadges.length)el('memberRole').append(renderRoleBadges(ownBadges));el('adminContent').hidden=!isAdmin;}
+function clearPrivate(){clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;adminRegCount=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;roleControls={can_manage:false,protected_ids:[]};roleStatusBusy=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;clearCommunity();clearNewsAdmin();clearNewsComments();clearSuggestionPrivate();clearEventPrivate();clearAvatarPrivate();clearGalleryPrivate();clearMerchPrivate();}
 function resetSession(){member=null;clearPrivate();tours=[];selectedTourId=null;nextTourId=null;liveTours=false;authVisible();if(!publicTourBusy)loadPublicNextTour();if(el('admin').classList.contains('active'))showPage('profile');}
 function fillYears(id){const n=el(id),y=Number(today().slice(0,4));for(let i=y+2;i>=y-5;i--){const o=new Option(String(i),String(i));n.add(o);}n.value=String(y);}
 fillYears('statsYear');fillYears('adminYear');
@@ -1965,6 +2013,188 @@ async function loadAdminStats(){
  }catch(e){if(tick===adminStatsRevision)message('adminStatsMsg',e,'Statistik konnte nicht geladen werden.');}
 }
 function exportAdminStats(){if(!isAdmin||!statsRows.length)return;const field=v=>{let s=String(v??'');if(/^[=+\-@\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};const csv='\ufeffName;Bestätigte Teilnahmen\r\n'+statsRows.map(r=>field(r.display_name)+';'+field(r.rides)).join('\r\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='kurven-genuss-statistik-'+el('adminYear').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);}
+const MERCH_PAGE_SIZE=24,MERCH_STATES={new:'Neu eingegangen',confirmed:'Bestätigt',ready:'Abholbereit',completed:'Erledigt',cancelled:'Storniert'};
+const MERCH_PRODUCT_FIELDS='id,name,description,price_cents,sizes,colors,image_data,available,created_at';
+const MERCH_ORDER_FIELDS='id,user_id,customer_name,items,total_cents,status,created_at';
+let merchScope='',merchEpoch=0,merchProductRows=[],merchAdminRows=[],merchCartRows=[],merchCheckoutId=null,merchBusy=false,merchAdminBusy=false,merchEditId=null,merchImageData=null,merchImageBusy=false,merchImageTick=0;
+const merchLists={products:{rows:[],page:0,tick:0},orders:{rows:[],page:0,tick:0},adminProducts:{rows:[],page:0,tick:0},adminOrders:{rows:[],page:0,tick:0}};
+function merchAllowed(){return !!(db&&member&&approved&&!recoveryMode&&!recoveryPending);}
+function merchIsAdmin(){return merchAllowed()&&isAdmin;}
+function merchMoney(cents){return new Intl.NumberFormat('de-AT',{style:'currency',currency:'EUR'}).format(Number(cents)/100);}
+function merchValidImage(s){return typeof s==='string'&&s.length<=350000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s);}
+function merchPhoto(src,alt){if(!merchValidImage(src))return null;const img=document.createElement('img');img.src=src;img.alt=alt;img.loading='lazy';return img;}
+function merchButton(label,action,cls='secondary'){const b=textNode('button',label,cls);b.type='button';b.onclick=action;return b;}
+function merchOpt(values){const s=document.createElement('select');for(const v of values||[])s.add(new Option(v,v));return s;}
+function merchStatusClass(status){return 'pill merch-status-'+(Object.hasOwn(MERCH_STATES,status)?status:'new');}
+function merchScopeNow(){return merchAllowed()?member.id+':'+(merchIsAdmin()?'admin':'member'):'';}
+function merchCurrent(epoch,admin=false){return epoch===merchEpoch&&(admin?merchIsAdmin():merchAllowed())&&merchScope===merchScopeNow();}
+function clearMerchPrivate(){
+ merchEpoch++;merchScope='';merchProductRows=[];merchAdminRows=[];merchCartRows=[];merchCheckoutId=null;merchBusy=false;merchAdminBusy=false;merchImageBusy=false;merchImageTick++;
+ for(const l of Object.values(merchLists)){l.tick++;l.rows=[];l.page=0;}
+ for(const id of ['merchProducts','merchOrders','merchAdminProducts','merchAdminOrders','merchCartRows','merchProductsStatus','merchOrdersStatus','merchAdminProductsStatus','merchAdminOrdersStatus','merchCheckoutStatus'])el(id).replaceChildren();
+ for(const id of ['merchProductMore','merchOrderMore','merchAdminProductMore','merchAdminOrderMore','merchMember','merchAdminArea'])el(id).hidden=true;
+ closeMerchEditor();el('merchFilter').value='';el('merchTotal').textContent=merchMoney(0);el('merchCount').textContent='0';el('merchSubmit').disabled=true;
+}
+function syncMerchAccess(force=false){
+ const next=merchScopeNow(),changed=next!==merchScope;
+ if(changed){clearMerchPrivate();merchScope=next;}
+ el('merchAccess').hidden=merchAllowed();el('merchAccess').textContent=member?'Der Shop ist nach Freischaltung deiner Mitgliedschaft verfügbar.':'Bitte melde dich an, um den Merch-Shop zu nutzen.';
+ el('merchLogin').hidden=!!member;el('merchMember').hidden=!merchAllowed();el('merchAdminLink').hidden=!merchIsAdmin();
+ el('merchAdminArea').hidden=!merchIsAdmin();el('merchAdminAccess').hidden=merchIsAdmin();el('merchAdminAccess').textContent='Nur für das Orga-Team.';
+ if(!merchIsAdmin()&&el('merchadmin').classList.contains('active')){showPage('merch');return;}
+ if((changed||force)&&merchAllowed()&&el('merch').classList.contains('active'))loadMerchShop(true);
+ if((changed||force)&&merchIsAdmin()&&el('merchadmin').classList.contains('active'))loadMerchAdmin(true);
+}
+function merchListIds(key){return {products:['merchProducts','merchProductsStatus','merchProductMore'],orders:['merchOrders','merchOrdersStatus','merchOrderMore'],adminProducts:['merchAdminProducts','merchAdminProductsStatus','merchAdminProductMore'],adminOrders:['merchAdminOrders','merchAdminOrdersStatus','merchAdminOrderMore']}[key];}
+async function loadMerchList(key,reset=true){
+ const admin=key.startsWith('admin'),products=key.toLowerCase().endsWith('products');if(admin?!merchIsAdmin():!merchAllowed())return;
+ const [root,status,more]=merchListIds(key),l=merchLists[key],epoch=merchEpoch,tick=++l.tick,offset=reset?0:l.page*MERCH_PAGE_SIZE;
+ el(more).disabled=true;el(status).textContent='Wird geladen …';
+ if(reset){l.rows=[];el(root).replaceChildren();el(more).hidden=true;}
+ try{
+  let q=db.from(products?'kug_merch_products':'kug_merch_orders').select(products?MERCH_PRODUCT_FIELDS:MERCH_ORDER_FIELDS);
+  if(products&&!admin)q=q.eq('available',true);
+  if(!products&&!admin)q=q.eq('user_id',member.id);
+  if(!products&&admin&&el('merchFilter').value)q=q.eq('status',el('merchFilter').value);
+  const rows=checked(await q.order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+MERCH_PAGE_SIZE-1))||[];
+  if(!merchCurrent(epoch,admin)||tick!==l.tick)return;
+  l.rows=reset?rows:[...l.rows,...rows.filter(r=>!l.rows.some(o=>o.id===r.id))];l.page=offset/MERCH_PAGE_SIZE+1;
+  el(more).hidden=rows.length<MERCH_PAGE_SIZE;el(status).textContent=l.rows.length?'':products?(admin?'Noch keine Artikel angelegt.':'Derzeit sind keine Artikel verfügbar.'):'Noch keine Bestellungen.';
+  if(key==='products'){merchProductRows=l.rows;renderMerchProducts();}else if(key==='adminProducts'){merchAdminRows=l.rows;renderMerchAdminProducts();}else renderMerchOrders(key);
+ }catch(e){if(merchCurrent(epoch,admin)&&tick===l.tick)el(status).textContent='Daten konnten nicht geladen werden. Bitte aktualisieren.';}
+ finally{if(merchCurrent(epoch,admin)&&tick===l.tick)el(more).disabled=false;}
+}
+function loadMerchShop(reset=true){return Promise.all([loadMerchList('products',reset),loadMerchList('orders',reset)]);}
+function loadMerchAdmin(reset=true){return Promise.all([loadMerchList('adminProducts',reset),loadMerchList('adminOrders',reset)]);}
+function renderMerchProducts(){
+ const root=el('merchProducts');root.replaceChildren();
+ for(const p of merchProductRows){
+  const card=textNode('article','','merch-product'),media=textNode('div','','merch-product-media'),body=textNode('div','','merch-product-body');
+  media.append(merchPhoto(p.image_data,p.name)||textNode('span','👕','merch-placeholder'));
+  body.append(textNode('h3',p.name),textNode('strong',merchMoney(p.price_cents),'merch-price'));if(p.description)body.append(textNode('p',p.description));
+  const size=merchOpt(p.sizes),color=merchOpt(p.colors);size.setAttribute('aria-label','Größe für '+p.name);color.setAttribute('aria-label','Farbe für '+p.name);
+  const sl=textNode('label','Größe'),cl=textNode('label','Farbe');sl.append(size);cl.append(color);body.append(sl,cl);
+  const b=merchButton('In den Warenkorb',()=>addMerchCart(p,size.value,color.value),'primary');b.disabled=merchBusy;body.append(b);card.append(media,body);root.append(card);
+ }
+}
+function merchCartChanged(){merchCheckoutId=null;el('merchCheckoutStatus').textContent='';renderMerchCart();}
+function addMerchCart(p,size,color){
+ if(!merchAllowed()||merchBusy||!p.available||!p.sizes.includes(size)||!p.colors.includes(color))return;
+ const line=merchCartRows.find(x=>x.product_id===p.id&&x.size===size&&x.color===color);
+ if(line){if(line.quantity>=99){el('merchCheckoutStatus').textContent='Maximal 99 Stück pro Position.';return;}line.quantity++;line.price_cents=p.price_cents;line.name=p.name;}
+ else{if(merchCartRows.length>=30){el('merchCheckoutStatus').textContent='Maximal 30 Positionen je Bestellung.';return;}merchCartRows.push({product_id:p.id,name:p.name,size,color,quantity:1,price_cents:p.price_cents});}
+ merchCartChanged();el('merchCheckoutStatus').textContent=p.name+' zum Warenkorb hinzugefügt.';
+}
+function merchSum(){return merchCartRows.reduce((n,x)=>n+x.quantity*x.price_cents,0);}
+function renderMerchCart(){
+ const root=el('merchCartRows');root.replaceChildren();
+ if(!merchCartRows.length)root.append(textNode('p','Dein Warenkorb ist leer.','meta'));
+ for(const x of merchCartRows){
+  const row=textNode('div','','merch-cart-row'),controls=textNode('div','','merch-cart-controls');row.append(textNode('strong',x.name),textNode('div',x.size+' · '+x.color+' · '+merchMoney(x.price_cents)+' / Stück','meta'));
+  const qty=document.createElement('input');qty.type='number';qty.min='1';qty.max='99';qty.step='1';qty.value=x.quantity;qty.setAttribute('aria-label','Menge für '+x.name);qty.disabled=merchBusy;
+  qty.onchange=()=>{if(merchBusy)return;const n=Number(qty.value);if(!Number.isInteger(n)||n<1||n>99){qty.value=x.quantity;return;}x.quantity=n;merchCartChanged();};
+  const remove=merchButton('Entfernen',()=>{if(!merchBusy){merchCartRows=merchCartRows.filter(y=>y!==x);merchCartChanged();}});remove.disabled=merchBusy;
+  controls.append(qty,textNode('strong',merchMoney(x.quantity*x.price_cents)),remove);row.append(controls);root.append(row);
+ }
+ el('merchTotal').textContent=merchMoney(merchSum());el('merchCount').textContent=String(merchCartRows.reduce((n,x)=>n+x.quantity,0));el('merchSubmit').disabled=merchBusy||!merchCartRows.length||!merchAllowed();
+}
+async function submitMerchOrder(){
+ if(!merchAllowed()||merchBusy||!merchCartRows.length)return;
+ if(!profile?.display_name?.trim()){el('merchCheckoutStatus').textContent='Bitte speichere zuerst einen Nickname in deinem Profil.';return;}
+ if(!confirm('Bestellung über '+merchMoney(merchSum())+' an das Orga-Team senden? Es erfolgt keine Online-Zahlung.'))return;
+ const epoch=merchEpoch;merchCheckoutId??=crypto.randomUUID();const orderId=merchCheckoutId;
+ const lines=merchCartRows.map(({product_id,size,color,quantity,price_cents})=>({product_id,size,color,quantity,price_cents}));
+ merchBusy=true;renderMerchCart();renderMerchProducts();el('merchCheckoutStatus').textContent='Bestellung wird übermittelt …';
+ try{
+  checked(await db.rpc('kug_merch_submit',{p_order:orderId,p_lines:lines}));
+  if(!merchCurrent(epoch))return;
+  merchCartRows=[];merchCheckoutId=null;el('merchCheckoutStatus').textContent='✓ Deine Bestellung wurde erfolgreich übermittelt. Das Orga-Team meldet sich zur weiteren Abwicklung.';
+  await loadMerchList('orders',true);
+ }catch(e){if(merchCurrent(epoch)){const msg=e?.message||'';el('merchCheckoutStatus').textContent=/Artikel|Preis|Größe|Farbe|Nickname|Mitgliedschaft|Warenkorb/.test(msg)?msg:'Bestellung konnte nicht bestätigt werden. Prüfe „Meine Bestellungen“ oder versuche es mit unverändertem Warenkorb erneut.';await loadMerchList('orders',true);}}
+ finally{if(merchCurrent(epoch)){merchBusy=false;renderMerchCart();renderMerchProducts();}}
+}
+function renderMerchOrders(key){
+ const admin=key==='adminOrders',root=el(merchListIds(key)[0]);root.replaceChildren();
+ for(const o of merchLists[key].rows){
+  const card=textNode('article','','list-card'),head=textNode('div','','merch-order-head');
+  head.append(textNode('strong',admin?o.customer_name:'Bestellung #'+o.id.slice(0,8).toUpperCase()),textNode('span',MERCH_STATES[o.status]||o.status,merchStatusClass(o.status)));card.append(head);
+  card.append(textNode('p',new Date(o.created_at).toLocaleString('de-AT',{dateStyle:'medium',timeStyle:'short'})+(admin?' · #'+o.id.slice(0,8).toUpperCase():''),'meta'));
+  for(const x of o.items||[]){const row=textNode('div','','merch-order-line');row.append(textNode('span',x.quantity+' × '+x.name+' · '+x.size+' · '+x.color),textNode('span',merchMoney(x.quantity*x.price_cents)));card.append(row);}
+  const total=textNode('div','','merch-total');total.append(textNode('span','Gesamt'),textNode('strong',merchMoney(o.total_cents)));card.append(total);
+  if(admin){const status=merchOpt(Object.keys(MERCH_STATES));for(const opt of status.options)opt.textContent=MERCH_STATES[opt.value];status.value=o.status;status.setAttribute('aria-label','Bestellstatus');const save=merchButton('Status speichern',()=>updateMerchOrder(o,status.value));save.disabled=merchAdminBusy;card.append(status,save);}
+  root.append(card);
+ }
+}
+async function updateMerchOrder(o,status){
+ if(!merchIsAdmin()||merchAdminBusy||!Object.hasOwn(MERCH_STATES,status)||o.status===status)return;
+ if(status==='cancelled'&&!confirm('Diese Bestellung stornieren?'))return;
+ const epoch=merchEpoch;merchAdminBusy=true;renderMerchOrders('adminOrders');renderMerchAdminProducts();el('merchAdminOrdersStatus').textContent='Status wird gespeichert …';
+ try{const row=checked(await db.from('kug_merch_orders').update({status}).eq('id',o.id).select('id').maybeSingle());if(!row)throw Error('Keine Änderung');if(merchCurrent(epoch,true)){await loadMerchList('adminOrders',true);el('merchAdminOrdersStatus').textContent='Bestellstatus gespeichert.';}}
+ catch{if(merchCurrent(epoch,true))el('merchAdminOrdersStatus').textContent='Status konnte nicht gespeichert werden.';}
+ finally{if(merchCurrent(epoch,true)){merchAdminBusy=false;renderMerchOrders('adminOrders');renderMerchAdminProducts();}}
+}
+function renderMerchAdminProducts(){
+ const root=el('merchAdminProducts');root.replaceChildren();
+ for(const p of merchAdminRows){
+  const card=textNode('article','','list-card'),head=textNode('div','','merch-admin-head'),info=textNode('div','');
+  const img=merchPhoto(p.image_data,p.name);if(img)head.append(img);
+  info.append(textNode('strong',p.name),textNode('div',merchMoney(p.price_cents)+' · '+(p.available?'Aktiv':'Ausgeblendet'),'meta'));head.append(info);card.append(head);
+  const edit=merchButton('Bearbeiten',()=>openMerchEditor(p));const archive=merchButton(p.available?'Aus Shop entfernen':'Wieder anzeigen',()=>toggleMerchProduct(p));edit.disabled=archive.disabled=merchAdminBusy;const actions=textNode('div','','admin-actions');actions.append(edit,archive);card.append(actions);root.append(card);
+ }
+}
+function merchUpdateImagePreview(){
+ const img=el('merchImagePreview');img.hidden=!merchImageData;el('merchRemoveImage').hidden=!merchImageData;
+ if(merchImageData)img.src=merchImageData;else img.removeAttribute('src');el('merchSave').disabled=merchAdminBusy||merchImageBusy;
+}
+function closeMerchEditor(){
+ merchEditId=null;merchImageData=null;merchImageBusy=false;merchImageTick++;el('merchProductForm').reset();el('merchEditor').hidden=true;el('merchEditorStatus').textContent='';merchUpdateImagePreview();
+}
+function openMerchEditor(p){
+ if(!merchIsAdmin()||merchAdminBusy)return;closeMerchEditor();merchEditId=p?.id||null;merchImageData=merchValidImage(p?.image_data)?p.image_data:null;
+ el('merchEditorTitle').textContent=p?'Artikel bearbeiten':'Artikel anlegen';el('merchName').value=p?.name||'';el('merchDescription').value=p?.description||'';el('merchPrice').value=p?(p.price_cents/100).toFixed(2):'';el('merchSizes').value=p?.sizes?.join(', ')||'';el('merchColors').value=p?.colors?.join(', ')||'';el('merchAvailable').checked=p?p.available:true;el('merchEditor').hidden=false;merchUpdateImagePreview();el('merchEditor').scrollIntoView({behavior:'smooth'});
+}
+function merchOptions(value,fallback){const out=[...new Set(value.split(',').map(x=>x.trim()).filter(Boolean))];if(out.length>30||out.some(x=>x.length>40))throw Error('Bitte maximal 30 Größen/Farben mit je 40 Zeichen eingeben.');return out.length?out:[fallback];}
+async function merchEncodeImage(file){
+ if(!file.type.startsWith('image/')||file.size>25*1024*1024)throw Error('Bitte ein Bild mit maximal 25 MB wählen.');
+ const u=URL.createObjectURL(file);
+ try{
+  const img=new Image();img.src=u;await img.decode();if(!img.naturalWidth||!img.naturalHeight)throw Error('Ungültiges Bild.');
+  const c=document.createElement('canvas'),ctx=c.getContext('2d');if(!ctx)throw Error('Bild konnte nicht verarbeitet werden.');
+  for(const max of [900,720,540,400]){const scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);for(const quality of [.84,.70,.55]){const s=c.toDataURL('image/jpeg',quality);if(merchValidImage(s))return s;}}
+  throw Error('Das Foto konnte nicht ausreichend verkleinert werden.');
+ }finally{URL.revokeObjectURL(u);}
+}
+el('merchImage').addEventListener('change',async()=>{
+ const file=el('merchImage').files?.[0];if(!file||!merchIsAdmin()||merchAdminBusy)return;const epoch=merchEpoch,tick=++merchImageTick;merchImageBusy=true;merchUpdateImagePreview();el('merchEditorStatus').textContent='Foto wird vorbereitet …';
+ try{const data=await merchEncodeImage(file);if(merchCurrent(epoch,true)&&tick===merchImageTick){merchImageData=data;el('merchEditorStatus').textContent='Foto bereit zum Speichern.';}}
+ catch(e){if(merchCurrent(epoch,true)&&tick===merchImageTick)el('merchEditorStatus').textContent=e.message||'Foto konnte nicht verarbeitet werden.';}
+ finally{if(merchCurrent(epoch,true)&&tick===merchImageTick){merchImageBusy=false;merchUpdateImagePreview();}}
+});
+async function saveMerchProduct(event){
+ event.preventDefault();if(!merchIsAdmin()||merchAdminBusy||merchImageBusy)return;const epoch=merchEpoch,id=merchEditId;
+ let data;try{const name=el('merchName').value.trim(),price=el('merchPrice').valueAsNumber;if(!name||!Number.isFinite(price)||price<0||price>10000)throw Error('Bitte Artikelname und gültigen Preis eingeben.');data={name,description:el('merchDescription').value.trim(),price_cents:Math.round(price*100),sizes:merchOptions(el('merchSizes').value,'Einheitsgröße'),colors:merchOptions(el('merchColors').value,'Standard'),image_data:merchImageData,available:el('merchAvailable').checked};}catch(e){el('merchEditorStatus').textContent=e.message;return;}
+ merchAdminBusy=true;merchUpdateImagePreview();el('merchEditorStatus').textContent='Artikel wird gespeichert …';
+ try{
+  const q=id?db.from('kug_merch_products').update(data).eq('id',id):db.from('kug_merch_products').insert(data);const row=checked(await q.select('id').maybeSingle());if(!row)throw Error('Keine Änderung');
+  if(merchCurrent(epoch,true)){closeMerchEditor();await loadMerchList('adminProducts',true);el('merchAdminProductsStatus').textContent='Artikel gespeichert.';}
+ }catch(e){if(merchCurrent(epoch,true))el('merchEditorStatus').textContent='Artikel konnte nicht gespeichert werden. Bitte erneut versuchen.';}
+ finally{if(merchCurrent(epoch,true)){merchAdminBusy=false;merchUpdateImagePreview();renderMerchAdminProducts();}}
+}
+async function toggleMerchProduct(p){
+ if(!merchIsAdmin()||merchAdminBusy||!confirm(p.available?'Artikel aus dem Shop entfernen? Vorhandene Bestellungen bleiben erhalten.':'Artikel wieder im Shop anzeigen?'))return;
+ const epoch=merchEpoch;merchAdminBusy=true;renderMerchAdminProducts();
+ try{const row=checked(await db.from('kug_merch_products').update({available:!p.available}).eq('id',p.id).select('id').maybeSingle());if(!row)throw Error('Keine Änderung');if(merchCurrent(epoch,true)){if(merchEditId===p.id)closeMerchEditor();await loadMerchList('adminProducts',true);el('merchAdminProductsStatus').textContent=p.available?'Artikel ausgeblendet.':'Artikel wieder sichtbar.';}}
+ catch{if(merchCurrent(epoch,true))el('merchAdminProductsStatus').textContent='Artikelstatus konnte nicht geändert werden.';}
+ finally{if(merchCurrent(epoch,true)){merchAdminBusy=false;renderMerchAdminProducts();}}
+}
+el('merchSubmit').onclick=submitMerchOrder;
+el('merchNewProduct').onclick=()=>openMerchEditor(null);
+el('merchProductForm').addEventListener('submit',saveMerchProduct);
+el('merchCancelEdit').onclick=()=>{if(!merchAdminBusy)closeMerchEditor();};
+el('merchRemoveImage').onclick=()=>{if(!merchAdminBusy){merchImageTick++;merchImageBusy=false;merchImageData=null;el('merchImage').value='';merchUpdateImagePreview();}};
+el('merchFilter').onchange=()=>loadMerchList('adminOrders',true);
+for(const key of Object.keys(merchLists)){el(merchListIds(key)[2]).onclick=()=>loadMerchList(key,false);}
+
 // Installable web app with a manifest and an online-only service worker.
 let deferredInstall=null, appInstalled=false;
 function runningStandalone(){return appInstalled||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
