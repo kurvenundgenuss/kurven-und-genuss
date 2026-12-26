@@ -138,6 +138,21 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 .home-install{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 2*var(--gutter));margin:0 var(--gutter) 12px;min-height:44px;padding:10px;border:1px solid #3279a6;border-radius:12px;background:#0c263d;color:#d5efff;font-weight:650;font-size:14px}.home-install svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* Notification delivery preferences */
 #deliverySettings h2{margin-bottom:8px}#deliverySettings .checkrow{margin:12px 0}#deliverySettings button{width:100%;margin-top:8px}#pushStatus,#emailDeliveryStatus,#deliveryMessage{white-space:pre-line}#deliveryMessage:empty{display:none}
+/* Teilnehmerliste für eingeloggte Benutzer */
+.roster-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.roster-header h2{margin:0;font-size:19px}
+.roster-header button{width:auto;min-width:44px;min-height:44px;margin:0;padding:8px 12px;font-size:21px;line-height:1;flex:none}
+.roster-summary{font-size:19px;font-weight:750;color:#e3f4ff;margin:8px 0 2px}
+.roster-free{color:#a7e8d0;font-size:14px;font-weight:650;margin:0 0 10px}
+.roster-free.full{color:#f6d29b}
+.roster-free.inactive{color:#aabed2}
+.roster-names{list-style:none;padding:0;margin:3px 0 10px}
+.roster-names li{display:flex;align-items:baseline;gap:9px;padding:8px 0;border-bottom:1px solid #284965;overflow-wrap:anywhere;min-width:0}
+.roster-names li:last-child{border-bottom:0}
+.roster-names li::before{content:'•';color:#63c7ff;flex:none}
+.roster-section{font-size:14px;color:#c5dbea;margin:12px 0 2px}
+.roster-empty{color:#aabed2;font-size:14px;margin:4px 0 6px}
+#tourRosterStatus:empty{display:none}
 </style>
 </head>
 <body class="home-view">
@@ -222,6 +237,11 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
  <p class="description" id="detailDescription"></p>
  <a id="detailMeetingMap" class="secondary" target="_blank" rel="noopener noreferrer" hidden>📍 Mit Google Maps navigieren ↗</a>
  <a id="detailRoute" class="secondary" target="_blank" rel="noopener noreferrer" hidden>Route ansehen ↗</a>
+ <section id="tourRoster" class="list-card" aria-labelledby="tourRosterHeading" hidden>
+  <div class="roster-header"><h2 id="tourRosterHeading">Teilnehmer &amp; Warteliste</h2><button class="secondary" id="tourRosterRefresh" type="button" aria-label="Teilnehmerliste aktualisieren" onclick="refreshMember()">↻</button></div>
+  <p id="tourRosterStatus" class="form-note" role="status"></p>
+  <div id="tourRosterContent"></div>
+ </section>
  <div class="notice" id="tourStatus" role="status">Anmeldung nur für freigeschaltete Mitglieder. Der Termin ist vorläufig.</div>
  <button class="primary" id="joinTour" disabled onclick="changeRegistration(true)">✓ Zur Tour anmelden</button><button class="secondary" id="leaveTour" onclick="changeRegistration(false)" hidden>Anmeldung zurückziehen</button>
 </section>
@@ -356,6 +376,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 <script>
 function showPage(id){
  if(id==='admin'&&!isAdmin)id='profile';
+ if(id!=='tourdetail')clearTourParticipants();
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  const page=document.getElementById(id); if(page) page.classList.add('active');
  document.querySelectorAll('nav button').forEach(b=>{const selected=b.dataset.page===(id==='tourdetail'?'tours':id==='admin'?'profile':id); b.classList.toggle('active',selected); if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
@@ -490,6 +511,7 @@ el('tourMeetingPoint').addEventListener('input',()=>setMapLink('tourMeetingPrevi
 
 
 let member=null, profile=null, approved=false, isAdmin=false, tours=[fallback], myRegs=[], selectedTourId=fallback.id,nextTourId=fallback.id, liveTours=false;
+let rosterRevision=0;
 let revision=0, statsRevision=0, adminRevision=0, regRevision=0, adminStatsRevision=0, directory=[], memberFilter='pending', statsRows=[];
 const authMsg=t=>el('authStatus').textContent=t;
 // Alle Daten aus dem privaten Supabase-Nachrichteneingang; kein lokaler Demo-Zähler.
@@ -548,7 +570,7 @@ async function markNotificationRead(id){
 el('notificationMore').addEventListener('click',()=>{notificationLimit+=30;loadNotifications();});
 // Im Vordergrund regelmäßig aktualisieren; keine Anmeldedaten im Browser speichern.
 setInterval(()=>{if(!document.hidden&&approved&&member&&!notificationBusy&&!notificationAction)loadNotifications();},45000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&approved&&member)loadNotifications();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&member){if(el('tourdetail').classList.contains('active'))refreshMember();else if(approved)loadNotifications();}});
 // Push consent is per device; e-mail preference is saved server-side per account.
 let deliveryPrefs=null, deliveryUser=null, deliveryTick=0, deliveryBusy=false, deliveryFailed=false;
 function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
@@ -619,7 +641,7 @@ function checked(result){if(result.error)throw result.error;return result.data;}
 function message(id,error,fallbackText){el(id).textContent=fallbackText+(error?.message?' ('+error.message+')':'');}
 function epochOk(token){return token===revision;}
 function authVisible(){renderNotifications();el('homeLogin').hidden=!!member;el('authForm').hidden=!!member;el('memberPanel').hidden=!member;el('memberSettings').hidden=!member;el('memberStats').hidden=!approved;el('adminLink').hidden=!isAdmin;el('memberRole').hidden=!isAdmin;el('adminContent').hidden=!isAdmin;}
-function clearPrivate(){clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;adminRegCount=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;}
+function clearPrivate(){clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;adminRegCount=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;}
 function resetSession(){member=null;clearPrivate();tours=[fallback];liveTours=false;authVisible();if(el('admin').classList.contains('active'))showPage('profile');}
 function fillYears(id){const n=el(id),y=Number(today().slice(0,4));for(let i=y+2;i>=y-5;i--){const o=new Option(String(i),String(i));n.add(o);}n.value=String(y);}
 fillYears('statsYear');fillYears('adminYear');
@@ -640,8 +662,53 @@ async function refreshMember(){if(!db){ready();renderTours();renderDetail();retu
  }catch(e){if(!epochOk(token))return;resetSession();message('authStatus',e,'Mitgliedsdaten konnten nicht geladen werden.');renderTours();renderDetail();}}
 function renderTours(){const list=el('tourList');list.replaceChildren();const sorted=[...tours].sort((a,b)=>a.starts_on.localeCompare(b.starts_on));const upcoming=sorted.filter(t=>t.ends_on>=today());const next=upcoming.find(t=>!t.cancelled_at);el('homeTour').hidden=!next;if(next){nextTourId=next.id;el('homeTourTitle').textContent=next.title;el('homeTourDates').textContent=dates(next);el('homeTourInfo').textContent=next.meeting_point||(!liveTours&&next.id===fallback.id?'Soča-Tal · Bled · Vršičpass':registrationAvailable(next)?'Online-Anmeldung geöffnet':'Anmeldung geschlossen');}
  for(const t of [...upcoming,...sorted.filter(t=>t.ends_on<today()).reverse()]){const n=textNode('button','', 'list-card');n.type='button';n.onclick=()=>openTour(t.id);const img=tourListImage(t);if(img)n.append(img);n.append(textNode('strong',t.title),textNode('div',dates(t),'meta'));if(t.cancelled_at)n.append(textNode('span','ABGESAGT','pill cancelled'));else n.append(textNode('div',t.ends_on<today()?'Vergangene Tour':registrationAvailable(t)?'Anmeldung geöffnet':deadlineExpired(t)?'Anmeldeschluss vorbei':'Anmeldung geschlossen','meta'));list.append(n);}el('tourListStatus').textContent=liveTours?(tours.length?'':'Noch keine Touren angelegt.'): 'Melde dich an, um die aktuelle Tourenliste zu laden.';}
+function clearTourParticipants(){
+ rosterRevision++;
+ el('tourRoster').hidden=true;
+ el('tourRosterContent').replaceChildren();
+ el('tourRosterStatus').textContent='';
+ el('tourRosterRefresh').disabled=false;
+}
+function renderTourParticipants(t,data){
+ const fixed=data?.registered,waiting=data?.waitlist;
+ if(!Array.isArray(fixed)||!Array.isArray(waiting))throw Error('Ungültige Teilnehmerliste');
+ const root=el('tourRosterContent');root.replaceChildren();
+ root.append(textNode('p',fixed.length+' von '+t.capacity+' angemeldet','roster-summary'));
+ const free=Math.max(0,Number(t.capacity)-fixed.length);
+ const inactive=t.cancelled_at||t.ends_on<today();
+ root.append(textNode('p',inactive?(t.cancelled_at?'Tour abgesagt':'Tour beendet'):free===0?'Ausgebucht':free===1?'1 freier Platz':free+' freie Plätze','roster-free'+(inactive?' inactive':free===0?' full':'')));
+ function group(title,names,empty){
+  root.append(textNode('h3',title+' ('+names.length+')','roster-section'));
+  if(!names.length){root.append(textNode('p',empty,'roster-empty'));return;}
+  const list=textNode('ul','','roster-names');
+  for(const name of names)list.append(textNode('li',typeof name==='string'&&name.trim()?name:'Mitglied ohne Anzeigenamen'));
+  root.append(list);
+ }
+ group('Feste Teilnehmer',fixed,'Noch keine Anmeldungen.');
+ group('Warteliste',waiting,'Niemand auf der Warteliste.');
+}
+async function loadTourParticipants(t){
+ clearTourParticipants();
+ if(!db||!member||!liveTours||!t||!el('tourdetail').classList.contains('active'))return;
+ const tick=rosterRevision,user=member.id,tourId=t.id;
+ const current=()=>tick===rosterRevision&&member?.id===user&&selectedTourId===tourId&&el('tourdetail').classList.contains('active');
+ el('tourRoster').hidden=false;
+ el('tourRosterRefresh').disabled=true;
+ el('tourRosterStatus').textContent='Teilnehmer werden geladen …';
+ try{
+  const data=checked(await db.rpc('kug_tour_participants',{p_tour:tourId}));
+  if(!current())return;
+  renderTourParticipants(t,data);
+  el('tourRosterStatus').textContent='';
+ }catch{
+  if(current()){
+   el('tourRosterContent').replaceChildren();
+   el('tourRosterStatus').textContent='Teilnehmerliste konnte nicht geladen werden. Bitte aktualisieren.';
+  }
+ }finally{if(current())el('tourRosterRefresh').disabled=false;}
+}
 function openTour(id){selectedTourId=id;renderDetail();showPage('tourdetail');}
-function renderDetail(){const t=tours.find(x=>x.id===selectedTourId);const r=myRegs.find(x=>x.tour_id===selectedTourId);const join=el('joinTour'),leave=el('leaveTour');join.hidden=false;join.disabled=true;leave.hidden=true;leave.disabled=true;
+function renderDetail(){const t=tours.find(x=>x.id===selectedTourId);loadTourParticipants(t);const r=myRegs.find(x=>x.tour_id===selectedTourId);const join=el('joinTour'),leave=el('leaveTour');join.hidden=false;join.disabled=true;leave.hidden=true;leave.disabled=true;
  const route=el('detailRoute');route.hidden=true;route.removeAttribute('href');setMapLink('detailMeetingMap',t?.cancelled_at?'':t?.meeting_point,true);el('detailTag').textContent=t?.cancelled_at?'ABGESAGT':'Gemeinsame Ausfahrt';el('detailTag').className=t?.cancelled_at?'tag cancelled':'tag';el('tourStatus').className=t?.cancelled_at?'notice cancelled-note':'notice';
  if(!t){el('detailTitle').textContent='Tour nicht verfügbar';el('detailDates').textContent='';el('detailDescription').textContent='';detailImageRevision++;el('detailImage').hidden=true;el('tourStatus').textContent='Bitte kehre zur Tourenübersicht zurück.';return;}
  setDetailImage(t);const lines=['📅 '+dates(t),'👥 Maximal '+t.capacity+' Teilnehmer'];
