@@ -572,6 +572,16 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 <template id="paidBadgeTemplate"><span class="status-badge status-paid" title="Bezahlmitglied" aria-label="Bezahlmitglied">PLUS</span></template>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// Android: native back navigation for the single-page app.
+const androidBackEnabled=/Android/i.test(navigator.userAgent);
+let androidBackRestoring=false;
+function androidPageState(id){return {kugAndroidPage:id,tourId:id==='tourdetail'?selectedTourId:null};}
+function androidRecordPage(id){
+ if(!androidBackEnabled||androidBackRestoring)return;
+ const next=androidPageState(id),prev=history.state;
+ if(prev?.kugAndroidPage===next.kugAndroidPage&&prev?.tourId===next.tourId)return;
+ history.pushState(next,'');
+}
 function showPage(id){
  if(recoveryMode)id='profile';
  if(id!=='gallery'&&el('galleryLightbox').open)closeGalleryPhoto();
@@ -595,7 +605,7 @@ function showPage(id){
  if(id!=='tourdetail')clearTourParticipants();
  clearCommunity();
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- const page=document.getElementById(id); if(page) page.classList.add('active');
+ const page=document.getElementById(id); if(page){page.classList.add('active');androidRecordPage(id);}
  document.querySelectorAll('nav button').forEach(b=>{const selected=b.dataset.page===(id==='tourdetail'?'tours':id==='admin'?'profile':id==='newsadmin'?'news':id==='suggestadmin'?'suggestions':(id==='eventadmin'||id==='merch'||id==='merchadmin')?'home':id); b.classList.toggle('active',selected); if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  document.body.classList.toggle('home-view',id==='home');
  const menu=document.getElementById('quickMenu'); if(menu) menu.hidden=true;
@@ -2233,6 +2243,25 @@ refreshInstallButtons();
 if('serviceWorker' in navigator&&window.isSecureContext){
  navigator.serviceWorker.register('./service-worker.js',{scope:'./',updateViaCache:'none'}).catch(err=>console.warn('Service Worker konnte nicht gestartet werden',err));
  navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='KUG_OPEN_NOTIFICATIONS')showNotifications();else if(event.data?.type==='KUG_NOTIFICATION_CHANGED'){if(member&&approved)loadNotifications();if(isAdmin&&el('admin').classList.contains('active')&&!regMutationBusy&&!tourSaving&&!tourLifecycleBusy)loadAdminRegistrations();}});
+}
+if(androidBackEnabled){
+ history.replaceState(androidPageState(document.querySelector('.page.active')?.id||'home'),'');
+ window.addEventListener('popstate',event=>{
+  const previous=document.querySelector('.page.active')?.id||'home';
+  const previousState=androidPageState(previous);
+  let target=event.state?.kugAndroidPage||'home';
+  if(!el(target)?.classList.contains('page'))target='home';
+  if(target==='tourdetail'&&!tours.some(t=>t.id===event.state?.tourId))target='tours';
+  androidBackRestoring=true;
+  try{
+   if(el('galleryLightbox').open){closeGalleryPhoto();history.pushState(previousState,'');return;}
+   if(!el('quickMenu').hidden){el('quickMenu').hidden=true;history.pushState(previousState,'');return;}
+   if(target==='tourdetail'){selectedTourId=event.state.tourId;renderDetail();}
+   showPage(target);
+   const actual=document.querySelector('.page.active')?.id||'home';
+   if(actual!==target){if(actual===previous)history.pushState(previousState,'');else history.replaceState(androidPageState(actual),'');}
+  }finally{androidBackRestoring=false;}
+ });
 }
 renderTours();renderDetail();loadCommunityCount();renderCommunity();if(!db){publicTourState='error';renderHomeTour();}if(recoveryPending){showPage('profile');authVisible();authMsg('Link zum Zurücksetzen wird geprüft …');}
 if(db){db.auth.onAuthStateChange((event)=>{
