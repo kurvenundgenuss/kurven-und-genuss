@@ -136,6 +136,8 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 #adminMembers .member-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#adminMembers .member-controls button{margin:0;min-height:44px;flex:0 1 auto}#adminMembers .member-delete{background:#572632;color:#ffe4e4;border:1px solid #bd626b;font-weight:650}#memberAdminMsg:empty{display:none}.archived-ride-row{color:#c7e4f6}
 /* Installation is only promoted when the browser provides a real installation prompt. */
 .home-install{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 2*var(--gutter));margin:0 var(--gutter) 12px;min-height:44px;padding:10px;border:1px solid #3279a6;border-radius:12px;background:#0c263d;color:#d5efff;font-weight:650;font-size:14px}.home-install svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Notification delivery preferences */
+#deliverySettings h2{margin-bottom:8px}#deliverySettings .checkrow{margin:12px 0}#deliverySettings button{width:100%;margin-top:8px}#pushStatus,#emailDeliveryStatus,#deliveryMessage{white-space:pre-line}#deliveryMessage:empty{display:none}
 </style>
 </head>
 <body class="home-view">
@@ -234,6 +236,15 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
  <p id="notificationStatus" class="notification-state" role="status">Bitte melde dich an.</p>
  <button id="notificationLogin" class="primary" type="button" onclick="showPage('profile')">Anmelden</button>
  <button id="notificationReadAll" class="secondary" type="button" onclick="markNotificationRead(null)" hidden>Alle als gelesen markieren</button>
+ <div id="deliverySettings" class="list-card" hidden>
+ <h2>Benachrichtigungen einstellen</h2>
+ <label class="checkrow"><input type="checkbox" id="emailDeliveryToggle" disabled> E-Mail bei neuen Tour-Mitteilungen</label>
+ <p id="emailDeliveryStatus" class="form-note" role="status">Einstellungen werden geladen …</p>
+ <p id="pushStatus" class="description" role="status">Push wird geprüft …</p>
+ <button id="enablePushBtn" class="primary" type="button" onclick="enablePushOnDevice()" hidden>Push-Benachrichtigungen aktivieren</button>
+ <button id="disablePushBtn" class="secondary" type="button" onclick="disablePushOnDevice()" hidden>Push auf diesem Gerät deaktivieren</button>
+ <p id="deliveryMessage" class="form-note" role="status"></p>
+ </div>
  <div id="notificationList"></div>
  <button id="notificationMore" class="secondary" type="button" hidden>Ältere Nachrichten anzeigen</button>
 </section>
@@ -261,7 +272,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
  <button class="back" type="button" onclick="showPage('home')">← Zurück</button><h1>Mein Bereich</h1>
  <div class="list-card"><strong>Mitgliederbereich</strong><p id="authStatus" class="auth-status" role="status">Verbindung wird aufgebaut …</p>
  <form id="authForm" class="auth-form"><label for="memberEmail">E-Mail-Adresse</label><input id="memberEmail" type="email" autocomplete="email" required><label for="memberPassword">Passwort</label><input id="memberPassword" type="password" autocomplete="current-password" required><button class="primary" type="submit">Einloggen</button><button class="secondary" type="button" onclick="signUp()">Mitgliedskonto erstellen</button></form>
- <div id="memberPanel" hidden><div class="member-header"><strong id="memberIdentity"></strong><span id="memberRole" class="pill" hidden>Orga-Team</span></div><p id="memberApproval"></p><button class="secondary" id="adminLink" onclick="showPage('admin')" hidden>Orga-Bereich öffnen →</button><button class="secondary" onclick="signOut()">Abmelden</button></div></div>
+ <div id="memberPanel" hidden><div class="member-header"><strong id="memberIdentity"></strong><span id="memberRole" class="pill" hidden>Orga-Team</span></div><p id="memberApproval"></p><button class="secondary" id="adminLink" onclick="showPage('admin')" hidden>Orga-Bereich öffnen →</button><button class="secondary" onclick="showNotifications()">Benachrichtigungen verwalten</button><button class="secondary" onclick="signOut()">Abmelden</button></div></div>
  <div id="memberSettings" class="list-card" hidden><h2>Mein Profil</h2><form id="profileForm"><label class="field" for="displayName">Anzeigename</label><input id="displayName" maxlength="80" required placeholder="Vor- und Nachname"><label class="checkrow"><input type="checkbox" id="rankingOptIn">Mein Anzeigename darf in der Top-5-Fahrtenstatistik erscheinen.</label><button class="primary">Profil speichern</button></form><p id="profileMsg" class="form-note" role="status"></p></div>
  <div id="memberStats" hidden><div class="list-card"><h2>Meine Fahrtenstatistik</h2><label class="field" for="statsYear">Jahr</label><select id="statsYear" onchange="loadStats()"></select><div class="stat-number" id="myRideCount">–</div><div class="meta">Bestätigte Tourteilnahmen</div><p id="statsMsg" class="form-note" role="status"></p><h3>Meine Touren</h3><div id="myTours"></div></div>
  <div class="list-card"><h2>Top 5 des Jahres</h2><div id="topFive"></div><p class="form-note">Es zählen bestätigte Teilnahmen. Sichtbar sind nur Mitglieder, die der Anzeige zugestimmt haben.</p></div></div>
@@ -484,7 +495,7 @@ const authMsg=t=>el('authStatus').textContent=t;
 // Alle Daten aus dem privaten Supabase-Nachrichteneingang; kein lokaler Demo-Zähler.
 let notificationRows=[], notificationCount=0, notificationTotal=0, notificationLimit=30, notificationRevision=0, notificationLoaded=false, notificationError=false, notificationBusy=false, notificationAction=false, notificationUser=null;
 function clearNotifications(){
- notificationRevision++;notificationRows=[];notificationCount=0;notificationTotal=0;notificationLimit=30;notificationLoaded=false;notificationError=false;notificationBusy=false;notificationAction=false;notificationUser=null;
+ clearDeliveryPreferences();notificationRevision++;notificationRows=[];notificationCount=0;notificationTotal=0;notificationLimit=30;notificationLoaded=false;notificationError=false;notificationBusy=false;notificationAction=false;notificationUser=null;
  el('notificationList').replaceChildren();setNotificationBadge();
 }
 function setNotificationBadge(){
@@ -492,7 +503,7 @@ function setNotificationBadge(){
  document.querySelectorAll('.unread-count').forEach(n=>{n.hidden=count===0;n.textContent=count>99?'99+':String(count);n.parentElement.setAttribute('aria-label',count?'Benachrichtigungen: '+count+' ungelesen':'Benachrichtigungen');});
 }
 function renderNotifications(){
- setNotificationBadge();const access=!!member&&approved, own=access&&notificationUser===member.id;
+ renderDeliveryPreferences();setNotificationBadge();const access=!!member&&approved, own=access&&notificationUser===member.id;
  el('notificationLogin').hidden=!!member;el('notificationReload').disabled=!access||notificationBusy||notificationAction;
  el('notificationReadAll').hidden=!own||!notificationCount;el('notificationReadAll').disabled=notificationAction;
  el('notificationMore').hidden=!own||notificationRows.length>=notificationTotal;el('notificationMore').disabled=notificationBusy||notificationAction;
@@ -538,6 +549,63 @@ el('notificationMore').addEventListener('click',()=>{notificationLimit+=30;loadN
 // Im Vordergrund regelmäßig aktualisieren; keine Anmeldedaten im Browser speichern.
 setInterval(()=>{if(!document.hidden&&approved&&member&&!notificationBusy&&!notificationAction)loadNotifications();},45000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&approved&&member)loadNotifications();});
+// Push consent is per device; e-mail preference is saved server-side per account.
+let deliveryPrefs=null, deliveryUser=null, deliveryTick=0, deliveryBusy=false, deliveryFailed=false;
+function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
+function clearDeliveryPreferences(){deliveryTick++;deliveryPrefs=null;deliveryUser=null;deliveryBusy=false;deliveryFailed=false;el('deliveryMessage').textContent='';}
+function renderDeliveryPreferences(){
+ const active=!!member&&approved;el('deliverySettings').hidden=!active;if(!active)return;
+ const own=deliveryUser===member.id&&!!deliveryPrefs;const ready=own&&!deliveryBusy;
+ const email=el('emailDeliveryToggle');email.checked=own&&!!deliveryPrefs.email_enabled;email.disabled=!ready;
+ el('emailDeliveryStatus').textContent=deliveryFailed?'Einstellungen konnten nicht geladen werden.':!own?'Einstellungen werden geladen …':deliveryPrefs.email_ready?'E-Mail-Zustellung ist eingerichtet.':'E-Mail-Dienst wird noch eingerichtet.';
+ el('enablePushBtn').hidden=true;el('disablePushBtn').hidden=true;
+ if(!pushSupported()){el('pushStatus').textContent='Push ist hier nicht verfügbar. Bei iPhone bitte zuerst die App auf dem Home-Bildschirm installieren.';return;}
+ if(deliveryFailed){el('pushStatus').textContent='Push-Einstellungen konnten nicht geladen werden.';return;}
+ if(!own||!deliveryPrefs.push_key){el('pushStatus').textContent='Push-Dienst wird eingerichtet …';return;}
+ if(deliveryPrefs.push_enabled){el('pushStatus').textContent='Push ist auf diesem Gerät aktiviert.';el('disablePushBtn').hidden=false;el('disablePushBtn').disabled=deliveryBusy;return;}
+ if(Notification.permission==='denied'){el('pushStatus').textContent='Push wurde im Browser oder in den Systemeinstellungen blockiert. Erlaube Benachrichtigungen dort, um sie anschließend zu aktivieren.';return;}
+ el('pushStatus').textContent='Push-Mitteilungen auf diesem Gerät erhalten, auch wenn die App geschlossen ist.';el('enablePushBtn').hidden=false;el('enablePushBtn').disabled=deliveryBusy;
+}
+async function localPushSubscription(){if(!pushSupported())return null;const registration=await navigator.serviceWorker.getRegistration('./');return registration?.pushManager?await registration.pushManager.getSubscription():null;}
+async function loadDeliveryPreferences(){
+ if(!db||!member||!approved){clearDeliveryPreferences();renderDeliveryPreferences();return;}
+ if(deliveryBusy)return;const user=member.id,tick=++deliveryTick;deliveryUser=user;deliveryFailed=false;
+ try{let sub=null;try{sub=await localPushSubscription();}catch{}const result=checked(await db.rpc('kug_get_delivery_preferences',{p_endpoint:sub?.endpoint||null}));if(tick!==deliveryTick||member?.id!==user||!approved)return;deliveryPrefs=result;}
+ catch(e){if(tick===deliveryTick)deliveryFailed=true;}finally{if(tick===deliveryTick)renderDeliveryPreferences();}
+}
+function pushKeyBytes(base64){const raw=atob(base64.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-base64.length%4)%4));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+async function enablePushOnDevice(){
+ if(!db||!member||!approved||deliveryBusy||deliveryUser!==member.id||!deliveryPrefs?.push_key||!pushSupported())return;
+ const user=member.id,key=deliveryPrefs.push_key;deliveryBusy=true;el('deliveryMessage').textContent='';renderDeliveryPreferences();
+ try{
+  // Permission request must run directly from the user's button press, before asynchronous work.
+  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(permission!=='granted')throw Error('Push-Berechtigung wurde nicht erteilt.');
+  const reg=await navigator.serviceWorker.getRegistration('./');if(!reg?.active||!reg.pushManager)throw Error('Bitte die App neu öffnen und erneut versuchen.');
+  if(member?.id!==user||!approved)return;
+  const appKey=pushKeyBytes(key);let sub=await reg.pushManager.getSubscription();
+  if(sub?.options?.applicationServerKey){const old=new Uint8Array(sub.options.applicationServerKey);if(old.length!==appKey.length||old.some((v,i)=>v!==appKey[i])){await sub.unsubscribe();sub=null;}}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:appKey});
+  const data=sub.toJSON();if(member?.id!==user||!approved){await sub.unsubscribe();return;}
+  checked(await db.rpc('kug_enable_push',{p_endpoint:sub.endpoint,p_p256dh:data.keys?.p256dh,p_auth:data.keys?.auth}));
+  if(member?.id===user){el('deliveryMessage').textContent='Push-Benachrichtigungen sind für dieses Gerät aktiviert.';}
+ }catch(e){if(member?.id===user)el('deliveryMessage').textContent=e.message||'Push konnte nicht aktiviert werden.';}
+ finally{if(member?.id===user){deliveryBusy=false;await loadDeliveryPreferences();}}
+}
+async function disablePushOnDevice(){
+ if(!db||!member||deliveryBusy)return;const user=member.id;deliveryBusy=true;renderDeliveryPreferences();
+ try{const sub=await localPushSubscription();if(sub){checked(await db.rpc('kug_disable_push',{p_endpoint:sub.endpoint}));await sub.unsubscribe();}el('deliveryMessage').textContent='Push auf diesem Gerät deaktiviert.';}
+ catch(e){if(member?.id===user)el('deliveryMessage').textContent='Push konnte nicht vollständig deaktiviert werden. Bitte erneut versuchen.';}
+ finally{if(member?.id===user){deliveryBusy=false;await loadDeliveryPreferences();}}
+}
+async function detachPushBeforeSignOut(){if(!pushSupported())return;try{const sub=await localPushSubscription();if(sub){try{await db.rpc('kug_disable_push',{p_endpoint:sub.endpoint});}finally{await sub.unsubscribe();}}}catch{/* Generic push messages carry no member details. */}}
+el('emailDeliveryToggle').addEventListener('change',async()=>{
+ if(!db||!member||!approved||deliveryBusy||!deliveryPrefs)return;
+ const user=member.id,enabled=el('emailDeliveryToggle').checked;deliveryBusy=true;el('deliveryMessage').textContent='';renderDeliveryPreferences();
+ try{checked(await db.rpc('kug_set_email_notifications',{p_enabled:enabled}));if(member?.id===user)el('deliveryMessage').textContent='E-Mail-Einstellung gespeichert.';}
+ catch(e){if(member?.id===user)el('deliveryMessage').textContent='E-Mail-Einstellung konnte nicht gespeichert werden.';}
+ finally{if(member?.id===user){deliveryBusy=false;await loadDeliveryPreferences();}}
+});
 function textNode(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;}
 function blank(id,text){el(id).replaceChildren(textNode('p',text,'meta'));}
 function button(text,fn){const n=textNode('button',text,'secondary');n.type='button';n.onclick=fn;return n;}
@@ -558,7 +626,7 @@ fillYears('statsYear');fillYears('adminYear');
 async function login(e){e.preventDefault();if(!ready())return;authMsg('Anmeldung läuft …');try{checked(await db.auth.signInWithPassword(credentials()));el('memberPassword').value='';await refreshMember();}catch(e){message('authStatus',e,'Anmeldung fehlgeschlagen.');}}
 el('authForm').addEventListener('submit',login);
 async function signUp(){if(!el('authForm').reportValidity()||!ready())return;if(el('memberPassword').value.length<8){authMsg('Bitte ein Passwort mit mindestens 8 Zeichen wählen.');return;}authMsg('Konto wird erstellt …');try{const data=checked(await db.auth.signUp({...credentials(),options:{emailRedirectTo:location.origin+location.pathname}}));el('memberPassword').value='';if(data.session)await refreshMember();else authMsg('Bitte bestätige deine E-Mail-Adresse. Danach prüft das Orga-Team deine Mitgliedschaft.');}catch(e){message('authStatus',e,'Registrierung fehlgeschlagen.');}}
-async function signOut(){if(!db)return;try{checked(await db.auth.signOut());revision++;resetSession();renderTours();renderDetail();authMsg('Du bist abgemeldet.');}catch(e){message('authStatus',e,'Abmeldung fehlgeschlagen.');}}
+async function signOut(){if(!db)return;try{await detachPushBeforeSignOut();checked(await db.auth.signOut());revision++;resetSession();renderTours();renderDetail();authMsg('Du bist abgemeldet.');}catch(e){message('authStatus',e,'Abmeldung fehlgeschlagen.');}}
 async function refreshMember(){if(!db){ready();renderTours();renderDetail();return;}const token=++revision;
  try{const session=checked(await db.auth.getSession()).session;if(!epochOk(token))return;
  if(!session){resetSession();authMsg('Bitte melde dich an.');renderTours();renderDetail();return;}
@@ -568,7 +636,7 @@ async function refreshMember(){if(!db){ready();renderTours();renderDetail();retu
  if(!epochOk(token))return;profile=checked(p);tours=checked(ts)||[];myRegs=checked(rs)||[];liveTours=true;if(approved&&!profile?.approved)clearImageCache();approved=!!profile?.approved;isAdmin=approved&&!!profile?.is_admin;authVisible();
  el('memberIdentity').textContent=profile?.display_name||u.email||'Mitglied';el('memberApproval').textContent=approved?'Mitgliedschaft freigeschaltet':'Deine Mitgliedschaft wartet auf Freigabe durch das Orga-Team.';el('memberApproval').className=approved?'pill ok':'pill wait';
  el('displayName').value=profile?.display_name||'';el('rankingOptIn').checked=!!profile?.show_in_ranking;authMsg('Du bist eingeloggt.');
- renderTours();renderDetail();loadNotifications();if(approved&&el('profile').classList.contains('active'))loadStats();if(isAdmin&&el('admin').classList.contains('active'))loadAdmin();if(!isAdmin&&el('admin').classList.contains('active'))showPage('profile');
+ renderTours();renderDetail();loadNotifications();if(el('notifications').classList.contains('active'))loadDeliveryPreferences();if(approved&&el('profile').classList.contains('active'))loadStats();if(isAdmin&&el('admin').classList.contains('active'))loadAdmin();if(!isAdmin&&el('admin').classList.contains('active'))showPage('profile');
  }catch(e){if(!epochOk(token))return;resetSession();message('authStatus',e,'Mitgliedsdaten konnten nicht geladen werden.');renderTours();renderDetail();}}
 function renderTours(){const list=el('tourList');list.replaceChildren();const sorted=[...tours].sort((a,b)=>a.starts_on.localeCompare(b.starts_on));const upcoming=sorted.filter(t=>t.ends_on>=today());const next=upcoming.find(t=>!t.cancelled_at);el('homeTour').hidden=!next;if(next){nextTourId=next.id;el('homeTourTitle').textContent=next.title;el('homeTourDates').textContent=dates(next);el('homeTourInfo').textContent=next.meeting_point||(!liveTours&&next.id===fallback.id?'Soča-Tal · Bled · Vršičpass':registrationAvailable(next)?'Online-Anmeldung geöffnet':'Anmeldung geschlossen');}
  for(const t of [...upcoming,...sorted.filter(t=>t.ends_on<today()).reverse()]){const n=textNode('button','', 'list-card');n.type='button';n.onclick=()=>openTour(t.id);const img=tourListImage(t);if(img)n.append(img);n.append(textNode('strong',t.title),textNode('div',dates(t),'meta'));if(t.cancelled_at)n.append(textNode('span','ABGESAGT','pill cancelled'));else n.append(textNode('div',t.ends_on<today()?'Vergangene Tour':registrationAvailable(t)?'Anmeldung geöffnet':deadlineExpired(t)?'Anmeldeschluss vorbei':'Anmeldung geschlossen','meta'));list.append(n);}el('tourListStatus').textContent=liveTours?(tours.length?'':'Noch keine Touren angelegt.'): 'Melde dich an, um die aktuelle Tourenliste zu laden.';}
@@ -792,7 +860,9 @@ async function installApp(){
 refreshInstallButtons();
 if('serviceWorker' in navigator&&window.isSecureContext){
  navigator.serviceWorker.register('./service-worker.js',{scope:'./',updateViaCache:'none'}).catch(err=>console.warn('Service Worker konnte nicht gestartet werden',err));
+ navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='KUG_OPEN_NOTIFICATIONS')showNotifications();});
 }
 renderTours();renderDetail();if(db){db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){revision++;resetSession();renderTours();renderDetail();authMsg('Du bist abgemeldet.');}else if(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='USER_UPDATED')setTimeout(refreshMember,0);});}else ready();
+if(new URLSearchParams(location.search).get('notifications')==='1'){showNotifications();}
 </script>
 </body></html>

@@ -15,3 +15,21 @@ self.addEventListener('fetch', event => {
   // Network-first, no application caches. New GitHub versions become visible on reload.
   event.respondWith(fetch(request, {cache:'no-store'}).catch(() => new Response(`<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kurven &amp; Genuss</title><style>body{background:#07192a;color:#fff;font:17px system-ui;margin:0;padding:40px 22px;max-width:520px;margin-inline:auto}a{display:block;color:white;text-decoration:none;background:#0876b5;padding:14px;border:1px solid #409fde;border-radius:12px;text-align:center;margin-top:24px}p{line-height:1.55;color:#c5dbea}</style><h1>Kurven &amp; Genuss</h1><p>Für deine Touren und den Mitgliederbereich benötigen wir eine Internetverbindung. Bitte prüfe deine Verbindung und versuche es erneut.</p><a href="${scope.pathname}">Erneut versuchen</a></html>`,{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}})));
 });
+
+// Push permission is granted by each member. Do not fetch any protected data here.
+self.addEventListener('push', event => {
+ let data={};try{data=event.data?.json()||{};}catch{}
+ const title=typeof data.title==='string'?data.title.slice(0,100):'Kurven & Genuss';
+ const body=typeof data.body==='string'?data.body.slice(0,160):'Du hast eine neue persönliche Mitteilung.';
+ const tag=typeof data.tag==='string'?data.tag.slice(0,80):'kug-notification';
+ event.waitUntil(self.registration.showNotification(title,{body,tag,icon:'./icon-192.png',badge:'./icon-192.png',data:{type:'KUG_OPEN_NOTIFICATIONS'}}));
+});
+self.addEventListener('notificationclick',event=>{
+ event.notification.close();
+ event.waitUntil((async()=>{
+  const scope=new URL(self.registration.scope);
+  const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  for(const client of clients){const u=new URL(client.url);if(u.origin===scope.origin&&u.pathname.startsWith(scope.pathname)){await client.focus();client.postMessage({type:'KUG_OPEN_NOTIFICATIONS'});return;}}
+  await self.clients.openWindow(new URL('./?notifications=1',scope).href);
+ })());
+});
