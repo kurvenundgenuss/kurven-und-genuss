@@ -52,6 +52,7 @@ main{width:100%;padding:0 0 calc(var(--nav-height) + env(safe-area-inset-bottom)
 .tour-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
 .tour-row strong{display:block;font-size:clamp(15px,3.55vw,27px);font-weight:800;font-style:italic;line-height:1.2;margin-bottom:8px;text-shadow:0 1px 5px #00101e}
 .tour-row small{display:flex;align-items:center;gap:7px;font-size:clamp(11px,2.75vw,18px);line-height:1.55;color:#f1f7ff}
+#homeTour:disabled{opacity:1;cursor:default}
 .tour-arrow{display:grid;place-items:center;flex:none;width:clamp(31px,7vw,50px);height:clamp(31px,7vw,50px);border:1.5px solid #54c9ff;border-radius:50%;font-size:clamp(24px,5.5vw,38px);line-height:1;background:#0b3352;box-shadow:0 0 8px #00aaff40}
 nav{position:fixed;z-index:40;bottom:0;left:50%;transform:translateX(-50%);width:var(--frame);height:calc(var(--nav-height) + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;background:linear-gradient(180deg,#082039,#071827);border-top:1px solid #154970;padding:0 2px env(safe-area-inset-bottom);box-shadow:0 -4px 18px #0005}
 nav button{position:relative;min-width:0;border:0;background:none;color:#edf6ff;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;padding:8px 0;font-size:clamp(10px,2.5vw,15px);white-space:nowrap;line-height:1.1}
@@ -80,7 +81,7 @@ footer{padding:16px;text-align:center;font-size:11px;color:#8aa0b5}.home-view fo
 .back{border:0;background:none;display:block;padding:0;text-align:left}.list-card[onclick]{width:100%;text-align:left;color:inherit}
 @media(max-width:600px){:root{--frame:100%;--gutter:12px;--gap:8px;--nav-height:66px}#home.active{min-height:0;justify-content:flex-start;padding-bottom:12px}.design-hero>img{width:100%;height:auto}.clean-tile{min-height:100px;padding:10px 3px}.clean-tile-content strong{font-size:clamp(12px,3.7vw,17px)}.clean-tile-content small{font-size:clamp(10px,2.7vw,12px);overflow-wrap:anywhere}.clean-tile-content svg{width:29px;height:29px}.simple-tour{margin-top:14px;min-height:125px}.tour-row strong{font-size:17px}nav button{font-size:clamp(9px,2.6vw,12px);gap:5px}nav svg{width:24px;height:24px}input,textarea{font-size:16px}.page{padding-top:16px}}
 @media(max-width:340px){.design-grid{gap:6px;margin:0 8px}.clean-tile-content strong{font-size:12px}.clean-tile-content small{font-size:10px}}
-.auth-form label{display:block;font-size:13px;margin-top:12px}.secondary{width:100%;padding:12px;border:1px solid #365573;border-radius:12px;background:#10273b;margin-top:8px}.auth-status{white-space:pre-wrap;line-height:1.5;color:#c5e8ff}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
+.auth-form label{display:block;font-size:13px;margin-top:12px}.forgot-password{display:block;margin:7px 0 12px auto;padding:2px 0;background:none;border:0;color:#83d9ff;font-size:13px;text-decoration:underline;cursor:pointer}.secondary{width:100%;padding:12px;border:1px solid #365573;border-radius:12px;background:#10273b;margin-top:8px}.auth-status{white-space:pre-wrap;line-height:1.5;color:#c5e8ff}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
 
 /* Mitglieder- und Orga-Bereich */
 select{width:100%;padding:12px;background:#10273b;border:1px solid #365573;border-radius:10px;color:#f6f9ff;font:inherit;font-size:16px;margin:6px 0}
@@ -235,9 +236,9 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
     </span>
   </button>
  </div>
- <button id="homeTour" class="next-design simple-tour" onclick="openTour(nextTourId)" aria-label="Nächste Tour ansehen">
+ <button id="homeTour" class="next-design simple-tour" onclick="openHomeTour()" aria-label="Nächste Tour: Kommt demnächst" disabled>
  <div class="tour-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Nächste Tour</div>
- <div class="tour-row"><div><strong id="homeTourTitle">Frühjahrstour – Slowenien</strong><small><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span id="homeTourDates">16.–19. April 2027</span></small><small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2"/></svg><span id="homeTourInfo">Soča-Tal · Bled · Vršičpass</span></small><span id="homeTourAvailability" hidden role="status"></span></div><span class="tour-arrow">›</span></div>
+ <div class="tour-row"><div><strong id="homeTourTitle">Kommt demnächst</strong><small id="homeTourDateRow" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span id="homeTourDates"></span></small><small><svg id="homeTourInfoIcon" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2"/></svg><span id="homeTourInfo">Neue Touren sind in Planung.</span></small><span id="homeTourAvailability" hidden role="status"></span></div><span class="tour-arrow" id="homeTourArrow" hidden>›</span></div>
  </button>
  <div id="quickMenu" class="quick-menu" hidden>
   <button onclick="showPage('tours')">🏍️ Touren</button>
@@ -258,7 +259,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 <section id="tourdetail" class="page">
  <button class="back" type="button" onclick="showPage('tours')">← Zurück zu den Touren</button>
  <img id="detailImage" class="tour-image" src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1100" alt="Motorrad auf Tour" referrerpolicy="no-referrer">
- <span class="tag" id="detailTag">Gemeinsame Ausfahrt</span><h1 id="detailTitle" class="tour-title">Frühjahrstour – Slowenien</h1>
+ <span class="tag" id="detailTag">Gemeinsame Ausfahrt</span><h1 id="detailTitle" class="tour-title">Tour nicht verfügbar</h1>
  <div class="details" id="detailDates"></div>
  <p class="description" id="detailDescription"></p>
  <a id="detailMeetingMap" class="secondary" target="_blank" rel="noopener noreferrer" hidden>📍 Mit Google Maps navigieren ↗</a>
@@ -317,7 +318,8 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 <section id="profile" class="page">
  <button class="back" type="button" onclick="showPage('home')">← Zurück</button><h1>Mein Bereich</h1>
  <div class="list-card"><strong>Mitgliederbereich</strong><p id="authStatus" class="auth-status" role="status">Verbindung wird aufgebaut …</p>
- <form id="authForm" class="auth-form"><label for="memberEmail">E-Mail-Adresse</label><input id="memberEmail" type="email" autocomplete="email" required><label for="memberPassword">Passwort</label><input id="memberPassword" type="password" autocomplete="current-password" required><div class="terms-consent" id="signupConsent" hidden><label><input id="signupTermsAgree" type="checkbox"><span>Ich habe die <button class="terms-link" type="button" onclick="showTerms()">Teilnahmebedingungen</button> gelesen und akzeptiere sie.</span></label></div><button class="primary" id="authSubmit" type="submit">Einloggen</button><button class="secondary" id="authModeButton" type="button" onclick="setSignupMode(!signupMode)">Mitgliedskonto erstellen</button></form>
+ <form id="authForm" class="auth-form"><label for="memberEmail">E-Mail-Adresse</label><input id="memberEmail" type="email" autocomplete="email" required><label for="memberPassword">Passwort</label><input id="memberPassword" type="password" autocomplete="current-password" required><div id="signupPasswordRepeat" hidden><label for="memberPasswordRepeat">Passwort wiederholen</label><input id="memberPasswordRepeat" type="password" autocomplete="new-password" minlength="8"></div><button class="forgot-password" id="forgotPassword" type="button" onclick="requestPasswordReset()">Passwort vergessen?</button><div class="terms-consent" id="signupConsent" hidden><label><input id="signupTermsAgree" type="checkbox"><span>Ich habe die <button class="terms-link" type="button" onclick="showTerms()">Teilnahmebedingungen</button> gelesen und akzeptiere sie.</span></label></div><button class="primary" id="authSubmit" type="submit">Einloggen</button><button class="secondary" id="authModeButton" type="button" onclick="setSignupMode(!signupMode)">Mitgliedskonto erstellen</button></form>
+ <form id="recoveryForm" class="auth-form" hidden><h2>Neues Passwort festlegen</h2><label for="newPassword">Neues Passwort</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required><label for="newPasswordRepeat">Neues Passwort wiederholen</label><input id="newPasswordRepeat" type="password" autocomplete="new-password" minlength="8" required><button class="primary" id="recoverySubmit" type="submit">Neues Passwort speichern</button><button class="secondary" id="recoveryCancel" type="button" onclick="cancelPasswordRecovery()">Abbrechen</button></form>
  <div id="memberPanel" hidden><div class="member-header"><strong id="memberIdentity"></strong><span id="memberRole" class="pill" hidden>Orga-Team</span></div><p id="memberApproval"></p><button class="secondary" id="adminLink" onclick="showPage('admin')" hidden>Orga-Bereich öffnen →</button><button class="secondary" onclick="showNotifications()">Benachrichtigungen verwalten</button><button class="secondary" onclick="signOut()">Abmelden</button></div></div>
  <div id="memberSettings" class="list-card" hidden><h2>Mein Profil</h2><form id="profileForm"><label class="field" for="displayName">Anzeigename</label><input id="displayName" maxlength="80" required placeholder="Vor- und Nachname"><label class="checkrow"><input type="checkbox" id="rankingOptIn">Mein Anzeigename darf in der Top-5-Fahrtenstatistik erscheinen.</label><button class="primary">Profil speichern</button></form><p id="profileMsg" class="form-note" role="status"></p></div>
  <div id="memberStats" hidden><div class="list-card"><h2>Meine Fahrtenstatistik</h2><label class="field" for="statsYear">Jahr</label><select id="statsYear" onchange="loadStats()"></select><div class="stat-number" id="myRideCount">–</div><div class="meta">Bestätigte Tourteilnahmen</div><p id="statsMsg" class="form-note" role="status"></p><h3>Meine Touren</h3><div id="myTours"></div></div>
@@ -405,6 +407,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 function showPage(id){
+ if(recoveryMode)id='profile';
  if(id==='admin'&&!isAdmin)id='profile';
  if(id!=='tourdetail')clearTourParticipants();
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -412,7 +415,7 @@ function showPage(id){
  document.querySelectorAll('nav button').forEach(b=>{const selected=b.dataset.page===(id==='tourdetail'?'tours':id==='admin'?'profile':id); b.classList.toggle('active',selected); if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  document.body.classList.toggle('home-view',id==='home');
  const menu=document.getElementById('quickMenu'); if(menu) menu.hidden=true;
- window.scrollTo({top:0,behavior:'smooth'}); if(id==='profile'||id==='tourdetail'||id==='tours'||id==='admin') refreshMember(); else if(id==='notifications'){renderNotifications(); refreshMember();} else if(id==='home'){if(member)refreshMember();else loadNotifications();}
+ window.scrollTo({top:0,behavior:'smooth'}); if(id==='profile'||id==='tourdetail'||id==='tours'||id==='admin') refreshMember(); else if(id==='notifications'){renderNotifications(); refreshMember();} else if(id==='home'){if(member)refreshMember();else{loadPublicNextTour();loadNotifications();}}
 }
 function toggleMenu(){const menu=document.getElementById('quickMenu'); if(menu) menu.hidden=!menu.hidden;}
 function showNotifications(){showPage('notifications');}
@@ -424,13 +427,14 @@ function demoSubmit(event,kind){
 // Ausschließlich den öffentlichen Publishable Key verwenden.
 const PROJECT_URL = 'https://fiemomjpouwlbyfmmfna.supabase.co';
 const PUBLIC_KEY = 'sb_publishable_kC5faO3YzDjSQA2jnAvCEw_koBpUQaq';
+const recoveryHash=new URLSearchParams(location.hash.slice(1));
+let recoveryPending=recoveryHash.get('type')==='recovery',recoveryMode=false,recoveryBusy=false,resetRequestBusy=false;
 const db = window.supabase ? window.supabase.createClient(PROJECT_URL,PUBLIC_KEY) : null;
 const el = id => document.getElementById(id);
 const TERMS_VERSION="2026-12-26.1";
 let signupMode=false;
 function showTerms(){const menu=el('quickMenu');if(menu)menu.hidden=true;const dialog=el('termsDialog');if(!dialog.open){dialog.showModal();dialog.scrollTop=0;}}
-function setSignupMode(active){signupMode=active;el('signupConsent').hidden=!active;el('signupTermsAgree').required=active;el('signupTermsAgree').checked=false;el('authSubmit').textContent=active?'Mitgliedskonto erstellen':'Einloggen';el('authModeButton').textContent=active?'Zurück zum Einloggen':'Mitgliedskonto erstellen';el('memberPassword').autocomplete=active?'new-password':'current-password';authMsg(active?'Registriere dich mit deiner E-Mail-Adresse.':'Bitte melde dich an.');}
-const fallback = {id:'slowenien-2027',title:'Frühjahrstour – Slowenien',starts_on:'2027-04-16',ends_on:'2027-04-19',capacity:10,open:false};
+function setSignupMode(active){signupMode=active;el('signupConsent').hidden=!active;el('signupTermsAgree').required=active;el('signupTermsAgree').checked=false;el('signupPasswordRepeat').hidden=!active;el('memberPasswordRepeat').required=active;el('memberPasswordRepeat').value='';el('memberPasswordRepeat').setCustomValidity('');el('memberPassword').minLength=active?8:0;el('forgotPassword').hidden=active;el('authSubmit').textContent=active?'Mitgliedskonto erstellen':'Einloggen';el('authModeButton').textContent=active?'Zurück zum Einloggen':'Mitgliedskonto erstellen';el('memberPassword').autocomplete=active?'new-password':'current-password';authMsg(active?'Registriere dich mit deiner E-Mail-Adresse.':'Bitte melde dich an.');}
 const defaultTourImage='https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1100';
 function safeHttps(value){try{const u=new URL(String(value||'').trim());return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}}
 function registrationAvailable(t){const d=today();return liveTours&&!!t?.open&&!t.cancelled_at&&t.starts_on>d&&(!t.registration_deadline||t.registration_deadline>=d);}
@@ -545,7 +549,8 @@ el('tourMeetingPoint').addEventListener('input',()=>setMapLink('tourMeetingPrevi
 
 
 let roleControls={can_manage:false,protected_ids:[]},roleStatusBusy=false;
-let member=null, profile=null, approved=false, isAdmin=false, tours=[fallback], myRegs=[], selectedTourId=fallback.id,nextTourId=fallback.id, liveTours=false;
+let member=null, profile=null, approved=false, isAdmin=false, tours=[], myRegs=[], selectedTourId=null,nextTourId=null, liveTours=false;
+let publicNextTour=null,publicTourState='loading',publicTourRevision=0,publicTourBusy=false;
 let rosterRevision=0, homeAvailabilityRevision=0, homeAvailabilityBusy=false;
 let revision=0, statsRevision=0, adminRevision=0, regRevision=0, adminStatsRevision=0, directory=[], memberFilter='pending', statsRows=[];
 const authMsg=t=>el('authStatus').textContent=t;
@@ -605,10 +610,10 @@ async function markNotificationRead(id){
 el('notificationMore').addEventListener('click',()=>{notificationLimit+=30;loadNotifications();});
 // Im Vordergrund regelmäßig aktualisieren; keine Anmeldedaten im Browser speichern.
 setInterval(()=>{
- if(!document.hidden&&member&&el('home').classList.contains('active')&&!homeAvailabilityBusy)loadHomeAvailability(tours.find(t=>t.id===nextTourId),true);
+ if(!document.hidden&&el('home').classList.contains('active')){if(member&&!homeAvailabilityBusy)loadHomeAvailability(tours.find(t=>t.id===nextTourId),true);else if(!member)loadPublicNextTour();}
  if(!document.hidden&&approved&&member&&!notificationBusy&&!notificationAction)loadNotifications();
 },45000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&member){if(el('tourdetail').classList.contains('active')||el('home').classList.contains('active'))refreshMember();else if(approved)loadNotifications();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(member){if(el('tourdetail').classList.contains('active')||el('home').classList.contains('active'))refreshMember();else if(approved)loadNotifications();}else if(el('home').classList.contains('active'))loadPublicNextTour();});
 // Push consent is per device; e-mail preference is saved server-side per account.
 let deliveryPrefs=null, deliveryUser=null, deliveryTick=0, deliveryBusy=false, deliveryFailed=false;
 function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
@@ -693,16 +698,49 @@ function credentials(){return {email:el('memberEmail').value.trim(),password:el(
 function checked(result){if(result.error)throw result.error;return result.data;}
 function message(id,error,fallbackText){el(id).textContent=fallbackText+(error?.message?' ('+error.message+')':'');}
 function epochOk(token){return token===revision;}
-function authVisible(){if(member&&signupMode)setSignupMode(false);renderNotifications();el('homeLogin').hidden=!!member;el('authForm').hidden=!!member;el('memberPanel').hidden=!member;el('memberSettings').hidden=!member;el('memberStats').hidden=!approved;el('adminLink').hidden=!isAdmin;const ownBadges=memberBadgeKeys(profile);el('memberRole').hidden=!ownBadges.length;el('memberRole').replaceChildren();if(ownBadges.length)el('memberRole').append(renderRoleBadges(ownBadges));el('adminContent').hidden=!isAdmin;}
+function authVisible(){if(member&&signupMode)setSignupMode(false);renderNotifications();el('homeLogin').hidden=!!member;el('authForm').hidden=!!member||recoveryMode||recoveryPending;el('recoveryForm').hidden=!recoveryMode;el('memberPanel').hidden=!member||recoveryMode;el('memberSettings').hidden=!member||recoveryMode;el('memberStats').hidden=!approved||recoveryMode;el('adminLink').hidden=!isAdmin;const ownBadges=memberBadgeKeys(profile);el('memberRole').hidden=!ownBadges.length;el('memberRole').replaceChildren();if(ownBadges.length)el('memberRole').append(renderRoleBadges(ownBadges));el('adminContent').hidden=!isAdmin;}
 function clearPrivate(){clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;adminRegCount=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;roleControls={can_manage:false,protected_ids:[]};roleStatusBusy=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;}
-function resetSession(){member=null;clearPrivate();tours=[fallback];liveTours=false;authVisible();if(el('admin').classList.contains('active'))showPage('profile');}
+function resetSession(){member=null;clearPrivate();tours=[];selectedTourId=null;nextTourId=null;liveTours=false;authVisible();if(!publicTourBusy)loadPublicNextTour();if(el('admin').classList.contains('active'))showPage('profile');}
 function fillYears(id){const n=el(id),y=Number(today().slice(0,4));for(let i=y+2;i>=y-5;i--){const o=new Option(String(i),String(i));n.add(o);}n.value=String(y);}
 fillYears('statsYear');fillYears('adminYear');
 async function login(e){e.preventDefault();if(!ready())return;authMsg('Anmeldung läuft …');try{checked(await db.auth.signInWithPassword(credentials()));el('memberPassword').value='';await refreshMember();}catch(e){message('authStatus',e,'Anmeldung fehlgeschlagen.');}}
 el('authForm').addEventListener('submit',e=>{if(signupMode){e.preventDefault();signUp();}else login(e);});
-async function signUp(){if(!signupMode||!el('authForm').reportValidity()||!ready())return;if(!el('signupTermsAgree').checked){authMsg('Bitte lies und akzeptiere die Teilnahmebedingungen.');el('signupTermsAgree').focus();return;}if(el('memberPassword').value.length<8){authMsg('Bitte ein Passwort mit mindestens 8 Zeichen wählen.');return;}authMsg('Konto wird erstellt …');try{const data=checked(await db.auth.signUp({...credentials(),options:{emailRedirectTo:location.origin+location.pathname,data:{kug_terms_accepted:true,kug_terms_version:TERMS_VERSION}}}));el('memberPassword').value='';setSignupMode(false);if(data.session)await refreshMember();else authMsg('Bitte bestätige deine E-Mail-Adresse. Danach prüft das Orga-Team deine Mitgliedschaft.');}catch(e){message('authStatus',e,'Registrierung fehlgeschlagen.');}}
+async function signUp(){if(!signupMode||!el('authForm').reportValidity()||!ready())return;if(!el('signupTermsAgree').checked){authMsg('Bitte lies und akzeptiere die Teilnahmebedingungen.');el('signupTermsAgree').focus();return;}if(el('memberPassword').value.length<8){authMsg('Bitte ein Passwort mit mindestens 8 Zeichen wählen.');return;}if(el('memberPassword').value!==el('memberPasswordRepeat').value){authMsg('Die Passwörter stimmen nicht überein.');el('memberPasswordRepeat').focus();return;}authMsg('Konto wird erstellt …');try{const data=checked(await db.auth.signUp({...credentials(),options:{emailRedirectTo:location.origin+location.pathname,data:{kug_terms_accepted:true,kug_terms_version:TERMS_VERSION}}}));el('memberPassword').value='';setSignupMode(false);if(data.session)await refreshMember();else authMsg('Bitte bestätige deine E-Mail-Adresse. Danach prüft das Orga-Team deine Mitgliedschaft.');}catch(e){message('authStatus',e,'Registrierung fehlgeschlagen.');}}
+async function requestPasswordReset(){
+ if(signupMode||member||resetRequestBusy||!ready())return;
+ const email=el('memberEmail');
+ if(!email.reportValidity()){authMsg('Bitte gib zuerst deine E-Mail-Adresse ein.');email.focus();return;}
+ resetRequestBusy=true;el('forgotPassword').disabled=true;authMsg('Link zum Zurücksetzen wird angefordert …');
+ try{checked(await db.auth.resetPasswordForEmail(email.value.trim(),{redirectTo:location.origin+location.pathname}));authMsg('Wenn zu dieser E-Mail-Adresse ein Konto besteht, erhältst du einen Link zum Zurücksetzen. Bitte prüfe auch den Spam-Ordner.');}
+ catch(e){authMsg('Der Link konnte derzeit nicht angefordert werden. Bitte versuche es später erneut.');}
+ finally{resetRequestBusy=false;el('forgotPassword').disabled=false;}
+}
+function beginPasswordRecovery(){
+ recoveryPending=false;recoveryMode=true;revision++;member=null;clearPrivate();tours=[];liveTours=false;selectedTourId=null;nextTourId=null;
+ setSignupMode(false);el('memberPassword').value='';el('newPassword').value='';el('newPasswordRepeat').value='';authVisible();renderTours();renderDetail();showPage('profile');authMsg('Bitte lege ein neues Passwort fest und wiederhole es.');
+}
+function endPasswordRecovery(){recoveryMode=false;recoveryPending=false;el('newPassword').value='';el('newPasswordRepeat').value='';}
+async function cancelPasswordRecovery(){
+ if(!db||recoveryBusy)return;recoveryBusy=true;el('recoverySubmit').disabled=el('recoveryCancel').disabled=true;
+ try{checked(await db.auth.signOut({scope:'local'}));endPasswordRecovery();revision++;resetSession();renderTours();renderDetail();authMsg('Passwortänderung abgebrochen.');}
+ catch(e){authMsg('Abmelden fehlgeschlagen. Bitte versuche es erneut.');}
+ finally{recoveryBusy=false;el('recoverySubmit').disabled=el('recoveryCancel').disabled=false;}
+}
+el('recoveryForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!db||!recoveryMode||recoveryBusy)return;
+ const password=el('newPassword').value,repeat=el('newPasswordRepeat');
+ if(password.length<8){authMsg('Bitte mindestens 8 Zeichen verwenden.');return;}
+ if(password!==repeat.value){authMsg('Die Passwörter stimmen nicht überein.');repeat.focus();return;}
+ recoveryBusy=true;el('recoverySubmit').disabled=el('recoveryCancel').disabled=true;authMsg('Neues Passwort wird gespeichert …');
+ try{
+  checked(await db.auth.updateUser({password}));
+  endPasswordRecovery();try{checked(await db.auth.signOut({scope:'local'}));}catch(e){await refreshMember();authMsg('Passwort geändert. Du bist weiterhin eingeloggt.');return;}
+  revision++;resetSession();renderTours();renderDetail();authMsg('Dein Passwort wurde geändert. Du kannst dich jetzt mit dem neuen Passwort anmelden.');
+ }catch(e){message('authStatus',e,'Das Passwort konnte nicht geändert werden.');}
+ finally{recoveryBusy=false;el('recoverySubmit').disabled=el('recoveryCancel').disabled=false;}
+});
 async function signOut(){if(!db)return;try{await detachPushBeforeSignOut();checked(await db.auth.signOut());revision++;resetSession();renderTours();renderDetail();authMsg('Du bist abgemeldet.');}catch(e){message('authStatus',e,'Abmeldung fehlgeschlagen.');}}
-async function refreshMember(){if(!db){ready();renderTours();renderDetail();return;}const token=++revision;
+async function refreshMember(){if(recoveryMode||recoveryPending)return;if(!db){ready();publicTourState='error';renderTours();renderDetail();return;}const token=++revision;
  try{const session=checked(await db.auth.getSession()).session;if(!epochOk(token))return;
  if(!session){resetSession();authMsg('Bitte melde dich an.');renderTours();renderDetail();return;}
  const u=checked(await db.auth.getUser()).user;if(!epochOk(token))return;if(!u)throw Error('Keine gültige Sitzung');
@@ -755,7 +793,40 @@ async function loadHomeAvailability(t,keepPrevious=false){
   if(current()){delete card.dataset.availability;status.hidden=false;status.textContent='Platzstatus derzeit nicht verfügbar';}
  }finally{if(current())homeAvailabilityBusy=false;}
 }
-function renderTours(){const list=el('tourList');list.replaceChildren();const sorted=[...tours].sort((a,b)=>a.starts_on.localeCompare(b.starts_on));const upcoming=sorted.filter(t=>t.ends_on>=today());const next=upcoming.find(t=>!t.cancelled_at);el('homeTour').hidden=!next;if(next){nextTourId=next.id;el('homeTourTitle').textContent=next.title;el('homeTourDates').textContent=dates(next);el('homeTourInfo').textContent=next.meeting_point||(!liveTours&&next.id===fallback.id?'Soča-Tal · Bled · Vršičpass':registrationAvailable(next)?'Online-Anmeldung geöffnet':'Anmeldung geschlossen');}loadHomeAvailability(next);
+function openHomeTour(){
+ if(member&&nextTourId){openTour(nextTourId);return;}
+ if(!member&&publicNextTour&&publicNextTour.ends_on>=today())showPage('profile');
+}
+function renderHomeTour(){
+ const memberNext=member&&liveTours?[...tours].sort((a,b)=>a.starts_on.localeCompare(b.starts_on)||a.title.localeCompare(b.title)).find(t=>t.ends_on>=today()&&!t.cancelled_at):null;
+ const guestNext=!member&&publicNextTour&&publicNextTour.ends_on>=today()?publicNextTour:null;
+ const next=memberNext||guestNext,card=el('homeTour');
+ nextTourId=memberNext?.id||null;card.hidden=false;card.disabled=!next;
+ el('homeTourDateRow').hidden=!next;el('homeTourArrow').hidden=!next;
+ el('homeTourInfoIcon').hidden=!memberNext||!memberNext.meeting_point;
+ const title=next?next.title:(!member&&!db||!member&&publicTourState==='error')?'Tour derzeit nicht verfügbar':(!member&&publicTourState==='loading'||member&&!liveTours)?'Tour wird geladen …':'Kommt demnächst';
+ el('homeTourTitle').textContent=title;
+ el('homeTourDates').textContent=next?dates(next):'';
+ el('homeTourInfo').textContent=memberNext?(memberNext.meeting_point||(registrationAvailable(memberNext)?'Online-Anmeldung geöffnet':'Anmeldung geschlossen')):guestNext?'Einloggen für Tourdetails':title==='Kommt demnächst'?'Neue Touren sind in Planung.':title==='Tour derzeit nicht verfügbar'?'Bitte später erneut versuchen.':'';
+ card.setAttribute('aria-label',next?'Nächste Tour: '+title+(guestNext?' – Einloggen für Details':' ansehen'):'Nächste Tour: '+title);
+ loadHomeAvailability(memberNext);
+}
+async function loadPublicNextTour(){
+ if(member||publicTourBusy)return;
+ if(!db){publicTourState='error';renderHomeTour();return;}
+ publicTourBusy=true;const tick=++publicTourRevision;
+ // Use the publishable key without a member token: RLS exposes only upcoming tour titles and dates.
+ try{
+  const params=new URLSearchParams({select:'title,starts_on,ends_on',ends_on:'gte.'+today(),order:'starts_on.asc,title.asc',limit:'1'});
+  const response=await fetch(PROJECT_URL+'/rest/v1/tours?'+params.toString(),{headers:{apikey:PUBLIC_KEY,Accept:'application/json'},cache:'no-store'});
+  if(!response.ok)throw Error('Tourvorschau nicht verfügbar');
+  const data=await response.json();if(!Array.isArray(data))throw Error('Ungültige Tourvorschau');
+  if(tick!==publicTourRevision||member)return;
+  publicNextTour=data[0]||null;publicTourState='ready';
+ }catch(e){if(tick===publicTourRevision&&!member){publicNextTour=null;publicTourState='error';}}
+ finally{if(tick===publicTourRevision){publicTourBusy=false;if(!member)renderHomeTour();}}
+}
+function renderTours(){const list=el('tourList');list.replaceChildren();const sorted=[...tours].sort((a,b)=>a.starts_on.localeCompare(b.starts_on));const upcoming=sorted.filter(t=>t.ends_on>=today());renderHomeTour();
  for(const t of [...upcoming,...sorted.filter(t=>t.ends_on<today()).reverse()]){const n=textNode('button','', 'list-card');n.type='button';n.onclick=()=>openTour(t.id);const img=tourListImage(t);if(img)n.append(img);n.append(textNode('strong',t.title),textNode('div',dates(t),'meta'));if(t.cancelled_at)n.append(textNode('span','ABGESAGT','pill cancelled'));else n.append(textNode('div',t.ends_on<today()?'Vergangene Tour':registrationAvailable(t)?'Anmeldung geöffnet':deadlineExpired(t)?'Anmeldeschluss vorbei':'Anmeldung geschlossen','meta'));list.append(n);}el('tourListStatus').textContent=liveTours?(tours.length?'':'Noch keine Touren angelegt.'): 'Melde dich an, um die aktuelle Tourenliste zu laden.';}
 function clearTourParticipants(){
  rosterRevision++;
@@ -807,7 +878,7 @@ async function loadTourParticipants(t){
   }
  }finally{if(current())el('tourRosterRefresh').disabled=false;}
 }
-function openTour(id){selectedTourId=id;renderDetail();showPage('tourdetail');}
+function openTour(id){if(!id||!tours.some(t=>t.id===id))return;selectedTourId=id;renderDetail();showPage('tourdetail');}
 function renderDetail(){const t=tours.find(x=>x.id===selectedTourId);loadTourParticipants(t);const r=myRegs.find(x=>x.tour_id===selectedTourId);const join=el('joinTour'),leave=el('leaveTour');join.hidden=false;join.disabled=true;leave.hidden=true;leave.disabled=true;const roleBox=el('rideRoleBox'),role=el('rideRole');roleBox.hidden=true;el('saveRideRole').hidden=true;role.value=r?.participation_role||'';
  const route=el('detailRoute');route.hidden=true;route.removeAttribute('href');setMapLink('detailMeetingMap',t?.cancelled_at?'':t?.meeting_point,true);el('detailTag').textContent=t?.cancelled_at?'ABGESAGT':'Gemeinsame Ausfahrt';el('detailTag').className=t?.cancelled_at?'tag cancelled':'tag';el('tourStatus').className=t?.cancelled_at?'notice cancelled-note':'notice';
  if(!t){el('detailTitle').textContent='Tour nicht verfügbar';el('detailDates').textContent='';el('detailDescription').textContent='';detailImageRevision++;el('detailImage').hidden=true;el('tourStatus').textContent='Bitte kehre zur Tourenübersicht zurück.';return;}
@@ -815,7 +886,7 @@ function renderDetail(){const t=tours.find(x=>x.id===selectedTourId);loadTourPar
  if(t.meeting_point)lines.push('📍 Treffpunkt: '+t.meeting_point);
  if(t.departure_time)lines.push('🕒 Abfahrt: '+String(t.departure_time).slice(0,5)+' Uhr');
  if(t.registration_deadline)lines.push('📝 Anmeldeschluss: '+dateLabel(t.registration_deadline));
- el('detailTitle').textContent=t.title;el('detailDates').textContent=lines.join('\n');el('detailDescription').textContent=t.description||(t.id===fallback.id?'Gemeinsam unterwegs im Soča-Tal, in Bled und am Vršičpass.':'Eine gemeinsame Ausfahrt von Kurven & Genuss.');
+ el('detailTitle').textContent=t.title;el('detailDates').textContent=lines.join('\n');el('detailDescription').textContent=t.description||'Eine gemeinsame Ausfahrt von Kurven & Genuss.';
  const href=safeHttps(t.route_url);if(href&&!t.cancelled_at){route.href=href;route.hidden=false;}
  if(t.cancelled_at){join.hidden=true;leave.hidden=true;el('tourStatus').textContent='Diese Tour wurde abgesagt.'+(t.cancellation_reason?'\n'+t.cancellation_reason:'')+(r?'\nDeine bisherige Anmeldung bleibt gespeichert.':'');return;}
  if(r){roleBox.hidden=!approved||!!r.attended||t.starts_on<=today();el('saveRideRole').hidden=roleBox.hidden;join.hidden=true;leave.hidden=!!r.attended||t.starts_on<=today();leave.disabled=leave.hidden;el('tourStatus').textContent=r.status==='waitlist'?'Du stehst auf der Warteliste. Bei einem freien Platz kannst du automatisch nachrücken.':r.attended?'Deine Teilnahme wurde bestätigt.':r.vip_extra?'Du hast einen festen Zusatzplatz.':'Du hast einen festen Teilnehmerplatz.';return;}
@@ -1042,7 +1113,13 @@ if('serviceWorker' in navigator&&window.isSecureContext){
  navigator.serviceWorker.register('./service-worker.js',{scope:'./',updateViaCache:'none'}).catch(err=>console.warn('Service Worker konnte nicht gestartet werden',err));
  navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='KUG_OPEN_NOTIFICATIONS')showNotifications();});
 }
-renderTours();renderDetail();if(db){db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){revision++;resetSession();renderTours();renderDetail();authMsg('Du bist abgemeldet.');}else if(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='USER_UPDATED')setTimeout(refreshMember,0);});}else ready();
+renderTours();renderDetail();if(!db){publicTourState='error';renderHomeTour();}if(recoveryPending){showPage('profile');authVisible();authMsg('Link zum Zurücksetzen wird geprüft …');}
+if(db){db.auth.onAuthStateChange((event)=>{
+ if(event==='PASSWORD_RECOVERY'){setTimeout(beginPasswordRecovery,0);return;}
+ if(event==='SIGNED_OUT'){endPasswordRecovery();revision++;resetSession();renderTours();renderDetail();if(!recoveryBusy)authMsg('Du bist abgemeldet.');return;}
+ if(event==='INITIAL_SESSION'&&recoveryPending){setTimeout(()=>{if(recoveryPending&&!recoveryMode){recoveryPending=false;authVisible();authMsg('Der Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.');}},250);return;}
+ if(!recoveryMode&&!recoveryPending&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='USER_UPDATED'))setTimeout(refreshMember,0);
+});}else ready();
 if(new URLSearchParams(location.search).get('notifications')==='1'){showNotifications();}
 </script>
 </body></html>
