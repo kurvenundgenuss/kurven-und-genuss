@@ -140,7 +140,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 .home-install{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 2*var(--gutter));margin:0 var(--gutter) 12px;min-height:44px;padding:10px;border:1px solid #3279a6;border-radius:12px;background:#0c263d;color:#d5efff;font-weight:650;font-size:14px}.home-install svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* Notification delivery preferences */
 #deliverySettings h2{margin-bottom:8px}#deliverySettings .checkrow{margin:12px 0}#deliverySettings button{width:100%;margin-top:8px}#pushStatus,#emailDeliveryStatus,#deliveryMessage{white-space:pre-line}#deliveryMessage:empty{display:none}
-/* Teilnehmerliste für eingeloggte Benutzer */
+/* Teilnahmeliste für angemeldete Mitglieder */
 .roster-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .roster-header h2{margin:0;font-size:19px}
 .roster-header button{width:auto;min-width:44px;min-height:44px;margin:0;padding:8px 12px;font-size:21px;line-height:1;flex:none}
@@ -186,6 +186,17 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 
 .gallery-protected .gallery-photo,.gallery-protected .gallery-stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .gallery-protected .gallery-photo img,.gallery-protected .gallery-stage img{pointer-events:none;-webkit-user-drag:none}
+#albumGallery,#tourAlbum{margin:1rem 0;scroll-margin-top:1rem}
+.album-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:var(--gap);margin:12px 0}
+.album-card{min-width:0;background:var(--panel);border-radius:14px;overflow:hidden;border:1px solid #26465d}
+.album-open{display:grid;width:100%;gap:4px;text-align:left;background:transparent;color:inherit;padding:8px;overflow-wrap:anywhere;border:0}
+.album-open:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+.album-thumbnail{display:grid;place-items:center;aspect-ratio:4/3;width:100%;overflow:hidden;border-radius:8px;background:var(--bg);text-align:center}
+.album-thumbnail img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.album-actions{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px 8px}
+.album-actions button{margin:0;min-height:44px}
+.album-protected,.album-lightbox .gallery-stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.album-lightbox .gallery-stage img{pointer-events:none;-webkit-user-drag:none}
 </style>
 </head>
 <body class="home-view">
@@ -231,7 +242,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
   <button class="design-tile clean-tile" onclick="showPage('partners')">
     <span class="clean-tile-content">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 12 4-7 4 2m12 5-4-7-4 2-4 4 2 2 3-2 5 5-2 2-2-1-2 2-2-1-2 1-5-5M2 12l3 2m17-2-3 2"/></svg>
-      <strong>Partner</strong>
+      <strong>Partnerschaften</strong>
       <small>Hotels, Services & mehr</small>
     </span>
   </button>
@@ -254,7 +265,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
   <button onclick="showPage('community')">👥 Community<span id="communityMenuCount"></span></button>
   <button onclick="showPage('gallery')">📸 Galerie</button>
   <button onclick="showPage('merch')">👕 Merch-Shop</button>
-  <button onclick="showPage('partners')">🤝 Partner</button>
+  <button onclick="showPage('partners')">🤝 Partnerschaften</button>
   <button onclick="showPage('about')">ℹ️ Über uns</button>
   <button onclick="showTerms()">Teilnahmebedingungen</button>
   <button id="menuInstall" type="button" onclick="installApp()">📲 App installieren</button>
@@ -274,9 +285,24 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
  <a id="detailMeetingMap" class="secondary" target="_blank" rel="noopener noreferrer" hidden>📍 Mit Google Maps navigieren ↗</a>
  <a id="detailRoute" class="secondary" target="_blank" rel="noopener noreferrer" hidden>Route ansehen ↗</a>
  <section id="tourRoster" class="list-card" aria-labelledby="tourRosterHeading" hidden>
-  <div class="roster-header"><h2 id="tourRosterHeading">Teilnehmer &amp; Warteliste</h2><button class="secondary" id="tourRosterRefresh" type="button" aria-label="Teilnehmerliste aktualisieren" onclick="refreshMember()">↻</button></div>
+  <div class="roster-header"><h2 id="tourRosterHeading">Teilnahmen &amp; Warteliste</h2><button class="secondary" id="tourRosterRefresh" type="button" aria-label="Teilnahmeliste aktualisieren" onclick="refreshMember()">↻</button></div>
   <p id="tourRosterStatus" class="form-note" role="status"></p>
   <div id="tourRosterContent"></div>
+ </section>
+ <section id="tourAlbum" class="list-card" aria-labelledby="tourAlbumTitle" hidden>
+  <h2 id="tourAlbumTitle">Touralbum</h2>
+  <form id="albumUpload" hidden>
+   <label class="field" for="albumFiles">Fotos auswählen</label><input id="albumFiles" type="file" accept="image/*" multiple required>
+   <label class="field" for="albumNewCaption">Bildbeschreibung (optional)</label><input id="albumNewCaption" maxlength="160">
+   <p class="form-note">Bis zu 10 Fotos pro Upload. Die Fotos sind für freigeschaltete Mitglieder sichtbar.</p>
+   <button class="primary" type="submit">Fotos hochladen</button>
+  </form>
+  <p id="albumUploadHint" class="form-note" hidden>Fotos hochladen können Tourteilnehmer:innen mit bestätigter Teilnahme und das Orga-Team.</p>
+  <p id="albumAction" class="form-note" role="status"></p>
+  <p id="albumStatus" class="form-note" role="status"></p>
+  <div id="albumPhotos" class="album-grid album-protected"></div>
+  <button id="albumPhotosMore" class="secondary" type="button" onclick="loadAlbums(true)" hidden>Weitere Fotos laden</button>
+  <button class="secondary" type="button" onclick="refreshAlbums()">Album aktualisieren</button>
  </section>
  <div class="notice" id="tourStatus" role="status">Anmeldung nur für freigeschaltete Mitglieder. Der Termin ist vorläufig.</div>
  <div id="rideRoleBox" hidden><label class="field" for="rideRole">Ich nehme teil als</label><select id="rideRole"><option value="">Bitte auswählen</option><option value="driver">Fahrer:in</option><option value="passenger">Sozia / Sozius</option></select><button class="secondary" id="saveRideRole" type="button" hidden onclick="saveRideRole()">Fahrttyp speichern</button></div><button class="primary" id="joinTour" disabled onclick="changeRegistration(true)">✓ Zur Tour anmelden</button><button class="secondary" id="leaveTour" onclick="changeRegistration(false)" hidden>Anmeldung zurückziehen</button>
@@ -367,17 +393,24 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 </section>
 <section id="gallery" class="page">
  <button class="back" type="button" onclick="showPage('home')">← Zurück</button><h1>Galerie</h1><p class="description">Bilder und Eindrücke unserer gemeinsamen Touren.</p>
+ <section id="albumGallery" aria-labelledby="albumGalleryTitle" hidden>
+  <h2 id="albumGalleryTitle">Touralben</h2>
+  <p id="albumGalleryStatus" class="form-note" role="status"></p>
+  <div id="albumCards" class="album-grid album-protected"></div>
+  <button id="albumCardsMore" class="secondary" type="button" onclick="loadAlbums(true)" hidden>Weitere Alben laden</button>
+ </section>
  <div id="galleryAdmin" class="list-card" hidden><h2>Galerie verwalten</h2>
-  <form id="galleryUploadForm"><label class="field" for="galleryFiles">Tourfotos hinzufügen</label><input id="galleryFiles" type="file" accept="image/*" multiple required>
+  <form id="galleryUploadForm"><label class="field" for="galleryFiles">Fotos ohne Tourzuordnung hinzufügen</label><input id="galleryFiles" type="file" accept="image/*" multiple required>
    <label class="field" for="galleryNewCaption">Bildbeschreibung (optional)</label><input id="galleryNewCaption" maxlength="160" placeholder="z. B. Wachau-Ausfahrt">
-   <p class="form-note">Bis zu 10 Fotos pro Upload. Eigene Tourfotos sind nur für freigeschaltete Mitglieder sichtbar.</p>
+   <p class="form-note">Bis zu 10 Fotos pro Upload. Hochgeladene Fotos sind für freigeschaltete Mitglieder sichtbar.</p>
    <button id="galleryUploadButton" class="primary" type="submit">Fotos hochladen</button>
   </form><p id="galleryAdminStatus" class="form-note" role="status"></p>
  </div>
+ <h2>Weitere Galeriefotos</h2>
  <p id="galleryStatus" class="form-note" role="status">Fotos werden geladen …</p>
  <div class="gallery" id="photoGallery"></div>
  <button id="galleryLoadMore" class="secondary" type="button" onclick="loadGallery(false)" hidden>Weitere Fotos laden</button>
- <button id="galleryRefresh" class="secondary" type="button" onclick="loadGallery(true)">Galerie aktualisieren</button>
+ <button id="galleryRefresh" class="secondary" type="button" onclick="loadGallery(true);refreshAlbums()">Galerie aktualisieren</button>
  <p id="galleryGuestHint" class="form-note" hidden>Die Tourfotos sind nach Anmeldung und Freischaltung sichtbar.</p>
 </section>
 <dialog id="galleryLightbox" class="gallery-lightbox" aria-label="Galerie-Großansicht">
@@ -450,7 +483,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
    <label class="field" for="tourMeetingPoint">Abfahrtsort / Treffpunkt</label><input id="tourMeetingPoint" maxlength="240" placeholder="Name, Straße, Ort">
    <a id="tourMeetingPreview" class="secondary" target="_blank" rel="noopener noreferrer" hidden>In Google Maps prüfen ↗</a>
    <label class="field" for="tourDepartureTime">Abfahrtszeit</label><input type="time" id="tourDepartureTime">
-   <label class="field" for="tourCapacity">Max. Teilnehmer *</label><input id="tourCapacity" type="number" min="1" max="10000" step="1" required>
+   <label class="field" for="tourCapacity">Maximale Personenzahl *</label><input id="tourCapacity" type="number" min="1" max="10000" step="1" required>
    <label class="field" for="tourDeadline">Anmeldeschluss</label><input type="date" id="tourDeadline">
    <p class="form-note">Anmeldung bis einschließlich dieses Tages, spätestens am Tag vor Tourbeginn. Ohne Datum gilt die bisherige Regel.</p>
    <label class="field" for="tourRouteUrl">Routenlink</label><input type="url" id="tourRouteUrl" maxlength="2048" placeholder="https://…" inputmode="url" autocapitalize="off" spellcheck="false">
@@ -472,7 +505,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
    <p class="form-note" id="tourActionMsg" role="status"></p>
   </div>
  </div>
- <div class="list-card"><h2>Teilnehmer & Warteliste</h2>
+ <div class="list-card"><h2>Teilnahmen & Warteliste</h2>
   <p id="adminRegSummary" class="description"></p>
   <div id="manualRegistration" hidden>
    <h3>Mitglied manuell anmelden</h3>
@@ -559,7 +592,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
  </div>
 </section>
 
-<section id="partners" class="page"><button class="back" type="button" onclick="showPage('home')">← Zurück</button><h1>Unsere Partner</h1><p class="description">Hotels, Services und mehr rund um unsere Motorradtouren.</p><div class="list-card">Partnerangebote und Empfehlungen werden hier ergänzt.</div></section>
+<section id="partners" class="page"><button class="back" type="button" onclick="showPage('home')">← Zurück</button><h1>Partnerschaften</h1><p class="description">Hotels, Services und mehr rund um unsere Motorradtouren.</p><div class="list-card">Angebote und Empfehlungen werden hier ergänzt.</div></section>
 <footer>© Kurven und Genuss · Motorrad fahren und genießen<br><button type="button" class="terms-link terms-footer" onclick="showTerms()">Teilnahmebedingungen</button></footer>
 <dialog id="termsDialog" class="terms-dialog" aria-labelledby="termsTitle"><h2 id="termsTitle">Teilnahmebedingungen für private, kostenlose Motorradausfahrten</h2><p class="meta">Stand: 26.12.2026 · Version 1</p><h3>1. Freiwillige Teilnahme</h3><p>Die Teilnahme an der Motorradausfahrt erfolgt freiwillig und unentgeltlich. Es handelt sich um eine private Gemeinschaftsausfahrt und nicht um ein gewerbliches Fahrtraining oder eine Rennveranstaltung.</p><h3>2. Eigenverantwortung der Teilnehmenden</h3><p>Alle Teilnehmenden sind selbst für die sichere Führung ihres Motorrads, die Einhaltung der Straßenverkehrsordnung, die Wahl einer angemessenen Geschwindigkeit, einen ausreichenden Sicherheitsabstand sowie den technischen Zustand ihres Fahrzeugs und ihre persönliche Schutzausrüstung verantwortlich.</p><p>Alle Teilnehmenden entscheiden eigenständig, ob sie die Strecke und die jeweiligen Fahrbedingungen sicher bewältigen können.</p><h3>3. Keine Verpflichtung zum Folgen</h3><p>Es besteht keine Verpflichtung, der Gruppe geschlossen zu folgen, ein bestimmtes Tempo einzuhalten oder Überholmanöver durchzuführen. Alle Teilnehmenden dürfen die Fahrt jederzeit unterbrechen oder beenden, sofern dies gefahrlos möglich ist.</p><p>Niemand darf andere Teilnehmende zu riskanten Fahrmanövern oder zum Überschreiten der eigenen Fähigkeiten drängen.</p><h3>4. Charakter der Ausfahrt</h3><p>Die bekannt gegebene Route dient der gemeinsamen Orientierung. Änderungen aufgrund von Verkehr, Wetter, Straßenzustand oder sonstigen Umständen sind möglich. Eine Garantie für bestimmte Straßen-, Verkehrs- oder Wetterbedingungen wird nicht übernommen.</p><h3>5. Haftung im gesetzlich zulässigen Umfang</h3><p>Die Teilnehmenden nehmen zur Kenntnis, dass Motorradfahren mit allgemeinen und besonderen Unfallrisiken verbunden ist. Das Orga-Team von Kurven &amp; Genuss haftet nicht allein aufgrund seiner Rolle als Organisator für Unfälle oder für das eigenständige Verhalten anderer Teilnehmender.</p><p>Eine Haftung des Orga-Teams wird, soweit gesetzlich zulässig, ausgeschlossen. Zwingende gesetzliche Haftung sowie eine Haftung, die rechtlich nicht wirksam ausgeschlossen werden kann, bleiben unberührt.</p><p>Mit der Teilnahme bestätigen alle Teilnehmenden, diese Bedingungen gelesen und akzeptiert zu haben.</p><p><strong>Team K&amp;G</strong></p><button class="secondary" type="button" onclick="document.getElementById('termsDialog').close()">Schließen</button></dialog>
 </main>
@@ -575,6 +608,294 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 <template id="paidBadgeTemplate"><span class="status-badge status-paid" title="Bezahlmitglied" aria-label="Bezahlmitglied">PLUS</span></template>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// Tourdetails und Galerie lesen dieselben Alben über die Supabase-RPCs.
+const albumPageSize = 24;
+const albumState = {key: '', items: [], offset: 0, more: false, canUpload: false, request: 0, operation: 0, loading: false, busy: false};
+const albumImages = new Map();
+let albumObserver;
+
+function albumContext() {
+ if (!galleryAllowed()) return null;
+ if (el('gallery').classList.contains('active')) return {key: member.id + '/gallery', tour: null};
+ if (!el('tourdetail').classList.contains('active')) return null;
+ const tour = tours.find(t => t.id === selectedTourId);
+ return tour && !tour.cancelled_at && tour.ends_on < today()
+  ? {key: member.id + '/tour/' + tour.id, tour} : null;
+}
+
+function clearAlbumImages() {
+ albumObserver?.disconnect();
+ for (const entry of albumImages.values()) if (entry.url) URL.revokeObjectURL(entry.url);
+ albumImages.clear();
+}
+
+function clearAlbums() {
+ if (galleryPhotoRows.some(row => row.source_kind === 'album')) closeGalleryPhoto();
+ clearAlbumImages();
+ Object.assign(albumState, {key: '', items: [], offset: 0, more: false, canUpload: false, loading: false, busy: false});
+ albumState.request++;
+ albumState.operation++;
+ el('albumGallery').hidden = el('tourAlbum').hidden = true;
+ el('albumCards').replaceChildren();
+ el('albumPhotos').replaceChildren();
+ setAlbumBusy(false);
+ el('albumUpload').hidden = el('albumUploadHint').hidden = true;
+ el('albumPhotosMore').hidden = el('albumCardsMore').hidden = true;
+ el('albumUpload').reset();
+ el('albumAction').textContent = '';
+}
+
+function syncAlbums() {
+ const context = albumContext();
+ if (albumState.key === (context?.key || '')) return;
+ clearAlbums();
+ if (!context) return;
+ albumState.key = context.key;
+ el(context.tour ? 'tourAlbum' : 'albumGallery').hidden = false;
+ loadAlbums();
+}
+
+async function albumImage(id) {
+ if (!albumContext() || !id) return '';
+ if (!albumImages.has(id)) {
+  const entry = {};
+  albumImages.set(id, entry);
+  entry.task = (async () => {
+   try {
+    const data = checked(await db.rpc('kug_album_image', {p_photo: id}));
+    if (!data || albumImages.get(id) !== entry || !albumContext()) return '';
+    const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+    entry.url = URL.createObjectURL(new Blob([bytes], {type: 'image/jpeg'}));
+    return entry.url;
+   } catch {
+    return '';
+   }
+  })();
+ }
+ return albumImages.get(id).task;
+}
+
+function albumThumbnail(target, id, alt, fallback = '') {
+ const wrapper = textNode('span', '', 'album-thumbnail');
+ const image = document.createElement('img');
+ image.alt = alt;
+ image.draggable = false;
+ image.decoding = 'async';
+ image.hidden = true;
+ const placeholder = textNode('span', id ? 'Foto wird geladen …' : 'Noch keine Fotos', 'meta');
+ image.onload = () => { image.hidden = false; placeholder.hidden = true; };
+ image.onerror = () => {
+  image.hidden = true;
+  placeholder.hidden = false;
+  placeholder.textContent = id ? 'Foto nicht verfügbar' : 'Noch keine Fotos';
+ };
+ wrapper.append(image, placeholder);
+ target.append(wrapper);
+ const load = async () => {
+  const url = id ? await albumImage(id) : fallback;
+  if (!target.isConnected) return;
+  if (url) image.src = url;
+  else if (id) placeholder.textContent = 'Foto nicht verfügbar';
+ };
+ if ('IntersectionObserver' in window) {
+  albumObserver ||= new IntersectionObserver(entries => {
+   for (const entry of entries) if (entry.isIntersecting) {
+    albumObserver.unobserve(entry.target);
+    entry.target.onAlbumVisible();
+   }
+  }, {rootMargin: '160px'});
+  target.onAlbumVisible = load;
+  albumObserver.observe(target);
+ } else load();
+}
+
+function renderAlbums(context) {
+ albumObserver?.disconnect();
+ const detail = !!context.tour;
+ const list = el(detail ? 'albumPhotos' : 'albumCards');
+ list.replaceChildren();
+ if (detail) {
+  el('albumUpload').hidden = !albumState.canUpload;
+  el('albumUploadHint').hidden = albumState.canUpload;
+ }
+ for (const [index, item] of albumState.items.entries()) {
+  const card = textNode('div', '', 'album-card');
+  const open = textNode('button', '', 'album-open');
+  open.type = 'button';
+  card.append(open);
+  list.append(card);
+  if (!detail) {
+   open.onclick = () => {
+    if (!tours.some(t => t.id === item.tour_id)) { refreshMember(); return; }
+    openTour(item.tour_id);
+    requestAnimationFrame(() => el('tourAlbum').scrollIntoView({block: 'start'}));
+   };
+   albumThumbnail(open, item.cover_id, '', defaultTourImage);
+   open.append(textNode('strong', item.title), textNode('span', dates(item), 'meta'),
+    textNode('span', item.photo_count + (Number(item.photo_count) === 1 ? ' Foto' : ' Fotos'), 'meta'));
+   continue;
+  }
+  open.setAttribute('aria-label', 'Foto vergrößern: ' + galleryCaption(item));
+  open.onclick = () => openGalleryPhoto(index, albumState.items);
+  albumThumbnail(open, item.id, '');
+  open.append(textNode('span', galleryCaption(item), 'meta'));
+  if (item.can_manage) {
+   const actions = textNode('div', '', 'album-actions');
+   actions.append(button('Bearbeiten', () => editAlbumPhoto(item)), button('Löschen', () => deleteAlbumPhoto(item)));
+   for (const control of actions.children) control.setAttribute('aria-label', control.textContent + ' · ' + galleryCaption(item));
+   card.append(actions);
+  }
+ }
+ el(detail ? 'albumPhotosMore' : 'albumCardsMore').hidden = !albumState.more;
+}
+
+async function loadAlbums(append = false, quiet = false) {
+ const context = albumContext();
+ if (!db || !context || context.key !== albumState.key || albumState.loading || albumState.busy) return;
+ const detail = !!context.tour;
+ const status = el(detail ? 'albumStatus' : 'albumGalleryStatus');
+ const more = el(detail ? 'albumPhotosMore' : 'albumCardsMore');
+ const offset = append ? albumState.offset : 0;
+ const tick = ++albumState.request;
+ const isCurrent = () => tick === albumState.request && albumContext()?.key === context.key;
+ albumState.loading = more.disabled = true;
+ if (!quiet) status.textContent = detail ? 'Touralbum wird geladen …' : 'Touralben werden geladen …';
+ try {
+  const result = checked(await db.rpc('kug_album_list', {p_tour: context.tour?.id ?? null, p_offset: offset}));
+  if (!isCurrent()) return;
+  const rows = detail ? result.photos : result;
+  const slice = rows.slice(0, albumPageSize);
+  if (detail) for (const row of slice) row.source_kind = 'album';
+  const itemKey = item => detail ? item.id : item.tour_id;
+  const seen = new Set(albumState.items.map(itemKey));
+  const items = append ? [...albumState.items, ...slice.filter(item => !seen.has(itemKey(item)))] : slice;
+  const changed = JSON.stringify(items) !== JSON.stringify(albumState.items);
+  const canUpload = detail && result.can_upload === true;
+  const hasMore = rows.length > albumPageSize;
+  albumState.offset = offset + slice.length;
+  if (changed || canUpload !== albumState.canUpload || hasMore !== albumState.more || !quiet) {
+   if (!append && changed) {
+    if (galleryPhotoRows.some(row => row.source_kind === 'album')) closeGalleryPhoto();
+    clearAlbumImages();
+   }
+   albumState.items = items;
+   albumState.canUpload = canUpload;
+   albumState.more = hasMore;
+   renderAlbums(context);
+  }
+  status.textContent = items.length ? '' : detail ? 'In diesem Touralbum sind noch keine Fotos.' : 'Es gibt noch keine abgeschlossenen Touren.';
+ } catch {
+  if (isCurrent()) {
+   if (!quiet) {
+    albumState.items = [];
+    albumState.canUpload = albumState.more = false;
+    clearAlbumImages();
+    renderAlbums(context);
+   }
+   status.textContent = 'Touralben konnten nicht geladen werden. Bitte aktualisieren.';
+  }
+ } finally {
+  if (isCurrent()) albumState.loading = more.disabled = false;
+ }
+}
+
+function setAlbumBusy(busy) {
+ albumState.busy = busy;
+ for (const control of el('tourAlbum').querySelectorAll('button, input')) control.disabled = busy;
+}
+
+function refreshAlbums() {
+ if (albumState.busy) return;
+ albumState.request++;
+ albumState.loading = false;
+ return loadAlbums();
+}
+
+function albumBase64(blob) {
+ return new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result.split(',')[1]);
+  reader.onerror = reject;
+  reader.readAsDataURL(blob);
+ });
+}
+
+async function uploadAlbumPhotos(event) {
+ event.preventDefault();
+ const context = albumContext();
+ if (!context?.tour || !albumState.canUpload || albumState.busy) return;
+ const files = Array.from(el('albumFiles').files);
+ const caption = el('albumNewCaption').value.trim();
+ const action = el('albumAction');
+ if (!files.length || files.length > 10) {
+  action.textContent = 'Bitte wähle 1 bis 10 Fotos aus.';
+  return;
+ }
+ setAlbumBusy(true);
+ const operation = ++albumState.operation;
+ let saved = 0, duplicate = 0, failed = 0, lastError = '';
+ const current = () => albumState.operation === operation && albumContext()?.key === context.key;
+ try {
+  for (const [index, file] of files.entries()) {
+   if (!current()) return;
+   action.textContent = 'Foto ' + (index + 1) + ' von ' + files.length + ' wird verarbeitet …';
+   try {
+    const jpeg = await albumBase64(await preparePhoto(file, 1600, 0.82, 2097152));
+    if (!current()) return;
+    const added = checked(await db.rpc('kug_album_add', {p_tour: context.tour.id, p_caption: caption, p_jpeg: jpeg}));
+    if (added) saved++; else duplicate++;
+   } catch (error) {
+    failed++;
+    lastError = error instanceof Error ? error.message : 'Bitte prüfe deine Upload-Berechtigung und versuche es erneut.';
+   }
+  }
+ } finally {
+  if (current()) {
+   setAlbumBusy(false);
+   if (!failed) el('albumUpload').reset();
+   action.textContent = saved + ' hochgeladen · ' + duplicate + ' bereits vorhanden · ' + failed + ' fehlgeschlagen.'
+    + (failed ? ' ' + lastError : '');
+   await refreshAlbums();
+  }
+ }
+}
+
+function editAlbumPhoto(row) {
+ const caption = window.prompt('Bildbeschreibung bearbeiten (max. 160 Zeichen)', row.caption || '');
+ if (caption === null) return;
+ if (Array.from(caption.trim()).length > 160) {
+  el('albumAction').textContent = 'Die Bildbeschreibung darf höchstens 160 Zeichen enthalten.';
+  return;
+ }
+ return changeAlbumPhoto(row, caption.trim(), false);
+}
+
+function deleteAlbumPhoto(row) {
+ if (confirm('Dieses Foto dauerhaft aus dem Touralbum und der Galerie löschen?')) return changeAlbumPhoto(row, '', true);
+}
+
+async function changeAlbumPhoto(row, caption, remove) {
+ const context = albumContext();
+ if (!context?.tour || !row.can_manage || albumState.busy) return;
+ setAlbumBusy(true);
+ const operation = ++albumState.operation;
+ const current = () => albumState.operation === operation && albumContext()?.key === context.key;
+ const action = el('albumAction');
+ action.textContent = remove ? 'Foto wird gelöscht …' : 'Bildbeschreibung wird gespeichert …';
+ try {
+  const changed = checked(await db.rpc('kug_album_change', {p_photo: row.id, p_caption: caption, p_delete: remove}));
+  if (!current()) return;
+  action.textContent = changed ? (remove ? 'Foto gelöscht.' : 'Bildbeschreibung gespeichert.') : 'Das Foto ist nicht mehr verfügbar oder du darfst es nicht bearbeiten.';
+ } catch {
+  if (current()) action.textContent = 'Änderung fehlgeschlagen. Bitte versuche es erneut.';
+ } finally {
+  if (current()) {
+   setAlbumBusy(false);
+   await refreshAlbums();
+  }
+ }
+}
+
 // Android: native back navigation for the single-page app.
 const androidBackEnabled=/Android/i.test(navigator.userAgent);
 let androidBackRestoring=false;
@@ -587,7 +908,7 @@ function androidRecordPage(id){
 }
 function showPage(id){
  if(recoveryMode)id='profile';
- if(id!=='gallery'&&el('galleryLightbox').open)closeGalleryPhoto();
+ if(id!==document.querySelector('.page.active')?.id&&el('galleryLightbox').open)closeGalleryPhoto();
  if(id!=='gallery'&&el('gallery').classList.contains('active')&&galleryMutationBusy&&galleryAdminAllowed())return;
  if(id==='admin'&&!isAdmin)id='profile';
  if(id==='newsadmin'&&!isAdmin)id='news';
@@ -611,6 +932,7 @@ function showPage(id){
  const page=document.getElementById(id); if(page){page.classList.add('active');androidRecordPage(id);}
  document.querySelectorAll('nav button').forEach(b=>{const selected=b.dataset.page===(id==='tourdetail'?'tours':id==='admin'?'profile':id==='newsadmin'?'news':id==='suggestadmin'?'suggestions':(id==='eventadmin'||id==='merch'||id==='merchadmin')?'home':id); b.classList.toggle('active',selected); if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  document.body.classList.toggle('home-view',id==='home');
+ syncAlbums();
  const menu=document.getElementById('quickMenu'); if(menu) menu.hidden=true;
  window.scrollTo({top:0,behavior:'smooth'}); if(id==='gallery'){loadGallery(true);refreshMember();} else if(id==='merch'||id==='merchadmin'){syncMerchAccess(true);refreshMember();} else if(id==='events'){loadEvents(0);refreshMember();} else if(id==='eventadmin'){syncEventAccess();refreshMember();} else if(id==='suggestions'||id==='suggestadmin'){syncSuggestionAccess();refreshMember();} else if(id==='news'){loadPublishedNews(0);refreshMember();} else if(id==='newsadmin'){loadNewsAdmin(0);refreshMember();} else if(id==='community'){loadCommunityCount();renderCommunity();refreshMember();} else if(id==='profile'||id==='tourdetail'||id==='tours'||id==='admin') refreshMember(); else if(id==='notifications'){renderNotifications(); refreshMember();} else if(id==='home'){loadCommunityCount();if(member)refreshMember();else{loadPublicNextTour();loadNotifications();}}
 }
@@ -630,6 +952,7 @@ const db = window.supabase ? window.supabase.createClient(PROJECT_URL,PUBLIC_KEY
 const el = id => document.getElementById(id);
 const GALLERY_BUCKET='kug-gallery-images',GALLERY_SIZE=24,GALLERY_FIELDS='id,source_kind,image_ref,caption,created_at';
 let galleryRows=[],galleryViewKey=null,galleryOffset=0,galleryMore=false,galleryRevision=0,galleryLoading=false,galleryMutationBusy=false,galleryLastAdmin=false;
+let galleryPhotoRows=[];
 let galleryIndex=0,galleryFocus=null,gallerySwipe=null,galleryImageTick=0,galleryCacheEpoch=0,galleryObserver=null;
 const galleryUrls=new Set(),galleryCache=new Map(),galleryTargets=new WeakMap();
 function galleryAllowed(){return !!member&&approved&&!recoveryMode&&!recoveryPending;}
@@ -640,11 +963,13 @@ function galleryCaption(row){return row?.caption?.trim()||'Tourfoto';}
 function galleryLargeUrl(src){try{const u=new URL(src,location.href);if(u.hostname==='images.unsplash.com')u.searchParams.set('w','1600');return u.href;}catch{return src;}}
 function clearGalleryCache(){galleryCacheEpoch++;if(galleryObserver)galleryObserver.disconnect();for(const url of galleryUrls)URL.revokeObjectURL(url);galleryUrls.clear();galleryCache.clear();}
 function clearGalleryPrivate(){
+ clearAlbums();
  galleryRevision++;galleryViewKey=null;galleryLoading=false;galleryMutationBusy=false;galleryOffset=0;galleryMore=false;galleryRows=galleryRows.filter(row=>row.source_kind==='sample');closeGalleryPhoto();clearGalleryCache();
  el('galleryAdmin').hidden=true;el('galleryUploadForm').reset();el('galleryAdminStatus').textContent='';el('galleryLoadMore').hidden=true;setGalleryBusy(false);
  if(el('gallery').classList.contains('active'))renderGallery();
 }
 function syncGalleryAccess(){
+ syncAlbums();
  syncGalleryProtection();
  el('galleryAdmin').hidden=!galleryAdminAllowed();el('galleryGuestHint').hidden=galleryAllowed();if(!galleryAdminAllowed()&&galleryMutationBusy){galleryMutationBusy=false;setGalleryBusy(false);el('galleryUploadForm').reset();}
  if(!el('gallery').classList.contains('active'))return;
@@ -652,6 +977,7 @@ function syncGalleryAccess(){
  else if(galleryLastAdmin!==galleryAdminAllowed())renderGallery();
 }
 async function resolveGalleryImage(row){
+ if(row.source_kind==='album')return albumImage(row.id);
  if(row.source_kind==='sample')return safeHttps(row.image_ref);
  if(!db||!galleryAllowed()||!galleryPath(row.image_ref))return '';
  const key=galleryKey(),tick=galleryCacheEpoch,path=row.image_ref;
@@ -697,17 +1023,18 @@ async function loadGallery(reset=true){
  }catch(e){if(tick===galleryRevision)el('galleryStatus').textContent='Galerie konnte nicht geladen werden. Bitte aktualisieren.';}
  finally{if(tick===galleryRevision){galleryLoading=false;el('galleryLoadMore').disabled=galleryMutationBusy;}}
 }
-function openGalleryPhoto(index){
- const row=galleryRows[index];if(!row||(row.source_kind!=='sample'&&!galleryAllowed()))return;
- const dialog=el('galleryLightbox');if(!dialog.open){galleryFocus=document.activeElement;dialog.showModal();}
+function openGalleryPhoto(index,rows=galleryRows){
+ const row=rows[index];if(!row||(row.source_kind!=='sample'&&!galleryAllowed()))return;
+ galleryPhotoRows=rows;
+ const dialog=el('galleryLightbox');dialog.classList.toggle('album-lightbox',row.source_kind==='album');if(!dialog.open){galleryFocus=document.activeElement;dialog.showModal();}
  showGalleryPhoto(index);el('galleryClose').focus({preventScroll:true});
 }
 async function showGalleryPhoto(index){
- const row=galleryRows[index];if(!row||(row.source_kind!=='sample'&&!galleryAllowed()))return;
+ const row=galleryPhotoRows[index];if(!row||(row.source_kind!=='sample'&&!galleryAllowed()))return;
  galleryIndex=index;const img=el('galleryLargeImage'),status=el('galleryImageStatus'),tick=++galleryImageTick,key=galleryKey();
  img.hidden=true;img.alt=galleryCaption(row);status.hidden=false;status.textContent='Foto wird geladen …';
- el('galleryCounter').textContent=(index+1)+' / '+galleryRows.length;el('galleryCaption').textContent=galleryCaption(row);
- el('galleryPrev').disabled=index===0;el('galleryNext').disabled=index===galleryRows.length-1;
+ el('galleryCounter').textContent=(index+1)+' / '+galleryPhotoRows.length;el('galleryCaption').textContent=galleryCaption(row);
+ el('galleryPrev').disabled=index===0;el('galleryNext').disabled=index===galleryPhotoRows.length-1;
  const original=await resolveGalleryImage(row);if(tick!==galleryImageTick||key!==galleryKey()||!el('galleryLightbox').open)return;
  if(!original){status.textContent='Das Foto konnte nicht geladen werden.';return;}
  const large=row.source_kind==='sample'?galleryLargeUrl(original):original;
@@ -724,12 +1051,12 @@ function syncGalleryProtection(){
 }
 for(const root of [el('photoGallery'),el('galleryStage')]){
  for(const type of ['contextmenu','dragstart','copy','cut']){
-  root.addEventListener(type,event=>{if(!galleryAdminAllowed())event.preventDefault();});
+  root.addEventListener(type,event=>{if(!galleryAdminAllowed()||el('galleryLightbox').classList.contains('album-lightbox'))event.preventDefault();});
  }
 }
 function moveGalleryPhoto(step){if(el('galleryLightbox').open)showGalleryPhoto(galleryIndex+step);}
 function closeGalleryPhoto(){const dialog=el('galleryLightbox');if(dialog.open)dialog.close();}
-el('galleryLightbox').addEventListener('close',()=>{galleryImageTick++;gallerySwipe=null;const img=el('galleryLargeImage');img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute('src');if(galleryFocus?.isConnected&&el('gallery').classList.contains('active'))galleryFocus.focus({preventScroll:true});galleryFocus=null;});
+el('galleryLightbox').addEventListener('close',()=>{galleryImageTick++;gallerySwipe=null;const img=el('galleryLargeImage');img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute('src');if(galleryFocus?.closest('.page.active'))galleryFocus.focus({preventScroll:true});galleryFocus=null;galleryPhotoRows=[];el('galleryLightbox').classList.remove('album-lightbox');});
 el('galleryLightbox').addEventListener('click',event=>{if(event.target===el('galleryLightbox')){const r=el('galleryLightbox').getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeGalleryPhoto();}});
 el('galleryLightbox').addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){event.preventDefault();moveGalleryPhoto(-1);}else if(event.key==='ArrowRight'){event.preventDefault();moveGalleryPhoto(1);}});
 el('galleryStage').addEventListener('touchstart',event=>{if(event.touches.length!==1){gallerySwipe=null;return;}gallerySwipe={x:event.touches[0].clientX,y:event.touches[0].clientY};},{passive:true});
@@ -777,6 +1104,10 @@ async function uploadGalleryPhotos(event){
  }
 }
 el('galleryUploadForm').addEventListener('submit',uploadGalleryPhotos);
+el('albumUpload').addEventListener('submit',uploadAlbumPhotos);
+for(const id of ['albumCards','albumPhotos']){
+ for(const type of ['contextmenu','dragstart','copy','cut'])el(id).addEventListener(type,event=>event.preventDefault());
+}
 const TERMS_VERSION="2026-12-26.1";
 let signupMode=false,signupMailSent=false;
 function renderSignupEmailHint(){
@@ -847,13 +1178,18 @@ async function runTourLifecycle(kind,t,reason=null){
   await refreshMember();
   if(!isAdmin||member?.id!==userId)return;
   if(kind==='delete'){el('tourAdminMsg').textContent='Tour gelöscht.';}else el('tourActionMsg').textContent=kind==='cancel'?'Tour abgesagt. Anmeldungen bleiben gespeichert.':'Tour wieder aktiviert. Die Anmeldung bleibt geschlossen.';
- }catch(e){if(isAdmin&&member?.id===userId)message('tourActionMsg',e,'Änderung fehlgeschlagen.');}
- finally{tourLifecycleBusy=false;setImageFormBusy();}
+ }catch(e){
+  if(isAdmin&&member?.id===userId){
+   if(kind==='delete'&&e?.code==='23503'&&e.message?.includes('album_photos_tour_fkey')){
+    el('tourActionMsg').textContent='Die Tour enthält Albumfotos. Lösche die Fotos vor dem Löschen der Tour. Ein Album zu einer abgesagten Tour wird nach der Reaktivierung wieder sichtbar.';
+   }else message('tourActionMsg',e,'Änderung fehlgeschlagen.');
+  }
+ }finally{tourLifecycleBusy=false;setImageFormBusy();}
 }
 function changeTourCancellation(cancel){
  const t=tours.find(x=>x.id===el('adminTourSelect').value);if(!isAdmin||!t||!!t.cancelled_at===cancel||tourSaving||tourLifecycleBusy||regMutationBusy||imageProcessing)return;
  const reason=el('cancelReason').value.trim().slice(0,400)||null;
- if(!confirm(cancel?'Tour „'+t.title+'“ wirklich absagen? Die Anmeldung wird geschlossen. Teilnehmer bleiben gespeichert.':'Tour „'+t.title+'“ wieder aktivieren? Die Anmeldung bleibt zunächst geschlossen.'))return;
+ if(!confirm(cancel?'Tour „'+t.title+'“ wirklich absagen? Die Anmeldung wird geschlossen. Anmeldungen bleiben gespeichert.':'Tour „'+t.title+'“ wieder aktivieren? Die Anmeldung bleibt zunächst geschlossen.'))return;
  return runTourLifecycle(cancel?'cancel':'restore',t,reason);
 }
 function deleteSelectedTour(){
@@ -1053,18 +1389,18 @@ function makeEventCard(row,admin){
 }
 function addEventRoster(card,id){
  const panel=textNode('div','','event-roster');panel.hidden=true;let serial=0;
- const toggle=button('Teilnehmerliste anzeigen',async()=>{
+ const toggle=button('Teilnahmeliste anzeigen',async()=>{
   if(!eventAllowed())return;
-  if(!panel.hidden){serial++;panel.hidden=true;panel.replaceChildren();toggle.textContent='Teilnehmerliste anzeigen';toggle.setAttribute('aria-expanded','false');return;}
-  const user=member.id,tick=++serial;panel.hidden=false;toggle.textContent='Teilnehmerliste schließen';toggle.setAttribute('aria-expanded','true');panel.replaceChildren(textNode('p','Teilnehmende werden geladen …','meta'));
+  if(!panel.hidden){serial++;panel.hidden=true;panel.replaceChildren();toggle.textContent='Teilnahmeliste anzeigen';toggle.setAttribute('aria-expanded','false');return;}
+  const user=member.id,tick=++serial;panel.hidden=false;toggle.textContent='Teilnahmeliste schließen';toggle.setAttribute('aria-expanded','true');panel.replaceChildren(textNode('p','Teilnehmende werden geladen …','meta'));
   try{
    const result=checked(await db.rpc('kug_event_roster',{p_event_id:id}));
    if(tick!==serial||!eventAllowed()||member?.id!==user||panel.hidden||!panel.isConnected)return;
-   if(!Array.isArray(result))throw Error('Ungültige Teilnehmerliste');
+   if(!Array.isArray(result))throw Error('Ungültige Teilnahmeliste');
    panel.replaceChildren();
    if(!result.length){panel.append(textNode('p','Noch keine Anmeldungen.','meta'));return;}
    const list=textNode('ul','');for(const row of result.slice().sort((a,b)=>a.nickname.localeCompare(b.nickname,'de-AT',{sensitivity:'base'}))){const li=textNode('li','');li.append(textNode('span',row.nickname,'role-badge-name'));if(Array.isArray(row.badges)&&row.badges.length)li.append(renderRoleBadges(row.badges));list.append(li);}panel.append(list);
-  }catch(e){if(tick===serial&&member?.id===user&&eventAllowed()&&!panel.hidden&&panel.isConnected)panel.replaceChildren(textNode('p','Teilnehmerliste konnte nicht geladen werden. Bitte erneut öffnen.','meta'));}
+  }catch(e){if(tick===serial&&member?.id===user&&eventAllowed()&&!panel.hidden&&panel.isConnected)panel.replaceChildren(textNode('p','Teilnahmeliste konnte nicht geladen werden. Bitte erneut öffnen.','meta'));}
  });
  toggle.setAttribute('aria-expanded','false');card.append(toggle,panel);
 }
@@ -1562,6 +1898,7 @@ setInterval(()=>{
  if(!document.hidden&&(el('suggestions').classList.contains('active')||el('suggestadmin').classList.contains('active'))&&!suggestSending&&!suggestReviewBusy)refreshMember();
  if(!document.hidden&&(el('events').classList.contains('active')||el('eventadmin').classList.contains('active'))&&!eventSaving&&!eventActionBusy)refreshMember();
  if(!document.hidden&&el('gallery').classList.contains('active')&&member&&!galleryMutationBusy)refreshMember();
+ if(!document.hidden&&albumState.items.length<=albumPageSize&&!el('galleryLightbox').open)loadAlbums(false,true);
  if(!document.hidden&&el('news').classList.contains('active')&&!newsBusy){if(!hasOpenNewsComments())loadPublishedNews(newsPage);if(member)refreshMember();}
  if(!document.hidden&&el('newsadmin').classList.contains('active')&&!newsSaving)refreshMember();
  if(!document.hidden&&approved&&member&&!notificationBusy&&!notificationAction)loadNotifications();
@@ -1791,7 +2128,7 @@ function clearTourParticipants(){
 }
 function renderTourParticipants(t,data){
  const fixed=data?.registered,waiting=data?.waitlist;
- if(!Array.isArray(fixed)||!Array.isArray(waiting))throw Error('Ungültige Teilnehmerliste');
+ if(!Array.isArray(fixed)||!Array.isArray(waiting))throw Error('Ungültige Teilnahmeliste');
  const root=el('tourRosterContent');root.replaceChildren();
  const regular=Number.isFinite(data.regular_registered_count)?data.regular_registered_count:fixed.length,extra=Number(data.vip_extra_count)||0;
  const pending=Number(data.pending_reserved_count)||0,pendingWaiting=Number(data.pending_waitlist_count)||0;
@@ -1820,7 +2157,7 @@ async function loadTourParticipants(t){
  const current=()=>tick===rosterRevision&&member?.id===user&&selectedTourId===tourId&&el('tourdetail').classList.contains('active');
  el('tourRoster').hidden=false;
  el('tourRosterRefresh').disabled=true;
- el('tourRosterStatus').textContent='Teilnehmer werden geladen …';
+ el('tourRosterStatus').textContent='Teilnahmen werden geladen …';
  try{
   const data=checked(await db.rpc('kug_tour_participants',{p_tour:tourId}));
   if(!current())return;
@@ -1829,22 +2166,22 @@ async function loadTourParticipants(t){
  }catch{
   if(current()){
    el('tourRosterContent').replaceChildren();
-   el('tourRosterStatus').textContent='Teilnehmerliste konnte nicht geladen werden. Bitte aktualisieren.';
+   el('tourRosterStatus').textContent='Teilnahmeliste konnte nicht geladen werden. Bitte aktualisieren.';
   }
  }finally{if(current())el('tourRosterRefresh').disabled=false;}
 }
 function openTour(id){if(!id||!tours.some(t=>t.id===id))return;selectedTourId=id;renderDetail();showPage('tourdetail');}
-function renderDetail(){const t=tours.find(x=>x.id===selectedTourId);loadTourParticipants(t);const r=myRegs.find(x=>x.tour_id===selectedTourId);const join=el('joinTour'),leave=el('leaveTour');join.hidden=false;join.disabled=true;leave.hidden=true;leave.disabled=true;leave.textContent='Anmeldung zurückziehen';const roleBox=el('rideRoleBox'),role=el('rideRole');roleBox.hidden=true;el('saveRideRole').hidden=true;role.value=r?.participation_role||'';
+function renderDetail(){const t=tours.find(x=>x.id===selectedTourId);syncAlbums();loadTourParticipants(t);const r=myRegs.find(x=>x.tour_id===selectedTourId);const join=el('joinTour'),leave=el('leaveTour');join.hidden=false;join.disabled=true;leave.hidden=true;leave.disabled=true;leave.textContent='Anmeldung zurückziehen';const roleBox=el('rideRoleBox'),role=el('rideRole');roleBox.hidden=true;el('saveRideRole').hidden=true;role.value=r?.participation_role||'';
  const route=el('detailRoute');route.hidden=true;route.removeAttribute('href');setMapLink('detailMeetingMap',t?.cancelled_at?'':t?.meeting_point,true);el('detailTag').textContent=t?.cancelled_at?'ABGESAGT':'Gemeinsame Ausfahrt';el('detailTag').className=t?.cancelled_at?'tag cancelled':'tag';el('tourStatus').className=t?.cancelled_at?'notice cancelled-note':'notice';
  if(!t){el('detailTitle').textContent='Tour nicht verfügbar';el('detailDates').textContent='';el('detailDescription').textContent='';detailImageRevision++;el('detailImage').hidden=true;el('tourStatus').textContent='Bitte kehre zur Tourenübersicht zurück.';return;}
- setDetailImage(t);const lines=['📅 '+dates(t),'👥 '+(t.starts_on===t.ends_on?'Reguläre Plätze: ':'Maximal ')+t.capacity+(t.starts_on===t.ends_on?'':' Teilnehmer')];
+ setDetailImage(t);const lines=['📅 '+dates(t),'👥 '+(t.starts_on===t.ends_on?'Reguläre Plätze: ':'Maximal ')+t.capacity+(t.starts_on===t.ends_on?'':' Personen')];
  if(t.meeting_point)lines.push('📍 Treffpunkt: '+t.meeting_point);
  if(t.departure_time)lines.push('🕒 Abfahrt: '+String(t.departure_time).slice(0,5)+' Uhr');
  if(t.registration_deadline)lines.push('📝 Anmeldeschluss: '+dateLabel(t.registration_deadline));
  el('detailTitle').textContent=t.title;el('detailDates').textContent=lines.join('\n');el('detailDescription').textContent=t.description||'Eine gemeinsame Ausfahrt von Kurven & Genuss.';
  const href=safeHttps(t.route_url);if(href&&!t.cancelled_at){route.href=href;route.hidden=false;}
  if(t.cancelled_at){join.hidden=true;leave.hidden=true;el('tourStatus').textContent='Diese Tour wurde abgesagt.'+(t.cancellation_reason?'\n'+t.cancellation_reason:'')+(r?'\nDeine bisherige Anmeldung bleibt gespeichert.':'');return;}
- if(r){roleBox.hidden=!approved||!!r.attended||t.starts_on<=today();el('saveRideRole').hidden=roleBox.hidden;join.hidden=true;leave.hidden=!!r.attended||t.starts_on<=today();leave.disabled=leave.hidden;if(r.approval_status==='pending'){leave.textContent='Anfrage zurückziehen';el('tourStatus').textContent=r.status==='registered'?'Deine Anmeldung wartet auf die Bestätigung durch das Orga-Team. Dein Platz ist vorläufig reserviert.':'Deine Anfrage wartet auf die Bestätigung durch das Orga-Team. Du stehst vorläufig auf der Warteliste.';return;}el('tourStatus').textContent=r.status==='waitlist'?'Du stehst auf der Warteliste. Bei einem freien Platz kannst du automatisch nachrücken.':r.attended?'Deine Teilnahme wurde bestätigt.':r.vip_extra?'Du hast einen festen Zusatzplatz.':'Du hast einen festen Teilnehmerplatz.';return;}
+ if(r){roleBox.hidden=!approved||!!r.attended||t.starts_on<=today();el('saveRideRole').hidden=roleBox.hidden;join.hidden=true;leave.hidden=!!r.attended||t.starts_on<=today();leave.disabled=leave.hidden;if(r.approval_status==='pending'){leave.textContent='Anfrage zurückziehen';el('tourStatus').textContent=r.status==='registered'?'Deine Anmeldung wartet auf die Bestätigung durch das Orga-Team. Dein Platz ist vorläufig reserviert.':'Deine Anfrage wartet auf die Bestätigung durch das Orga-Team. Du stehst vorläufig auf der Warteliste.';return;}el('tourStatus').textContent=r.status==='waitlist'?'Du stehst auf der Warteliste. Bei einem freien Platz kannst du automatisch nachrücken.':r.attended?'Deine Teilnahme wurde bestätigt.':r.vip_extra?'Du hast einen festen Zusatzplatz.':'Du hast einen festen Platz.';return;}
  if(!member){join.disabled=false;join.textContent='Einloggen zur Anmeldung';el('tourStatus').textContent='Bitte melde dich zuerst im Mitgliederbereich an.';return;}
  join.textContent=needsTourApproval()?'Touranmeldung anfragen':'Zur Tour anmelden';if(!approved){el('tourStatus').textContent='Anmeldung erst nach Mitgliederfreischaltung möglich.';return;}
  if(!registrationAvailable(t)){el('tourStatus').textContent=deadlineExpired(t)?'Der Anmeldeschluss ist vorbei.':'Die Anmeldung ist geschlossen.';return;}roleBox.hidden=false;join.disabled=false;el('tourStatus').textContent=needsTourApproval()?'Deine Anfrage muss vom Orga-Team bestätigt werden. Ein freier Platz wird bis zur Entscheidung reserviert; sonst kommst du vorläufig auf die Warteliste.':priorityEligible(t)?'Die Anmeldung ist geöffnet. Mit deinem Status bekommst du auch bei einer ausgebuchten Tagestour einen festen Zusatzplatz.':'Die Anmeldung ist geöffnet. Sind alle Plätze belegt, kommst du auf die Warteliste.';}
@@ -1883,7 +2220,7 @@ async function deleteMember(userId){
  const target=directory.find(m=>m.member_id===userId);
  if(!isAdmin||!member||!target||target.is_admin||userId===member.id||memberDeleteBusy)return;
  const label=target.display_name?(target.display_name+(target.email?' ('+target.email+')':'')):(target.email||'Mitglied');
- if(!confirm('Mitglied „'+label+'“ endgültig löschen?\n\nDas Benutzerkonto und die Anmeldungen werden gelöscht. Bestätigte Teilnahmen bleiben nur als anonyme Jahressumme erhalten.'))return;
+ if(!confirm('Mitglied „'+label+'“ endgültig löschen?\n\nDas Mitgliedskonto und die Anmeldungen werden gelöscht. Bestätigte Teilnahmen bleiben nur als anonyme Jahressumme erhalten.'))return;
  if(prompt('Zum endgültigen Löschen bitte LÖSCHEN eingeben:')?.trim()!=='LÖSCHEN')return;
  const caller=member.id;memberDeleteBusy=true;renderMembers();el('memberAdminMsg').textContent='Mitglied wird gelöscht …';
  try{
@@ -1914,7 +2251,7 @@ el('tourForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!isAdmin||tourSaving||tourLifecycleBusy||regMutationBusy||imageProcessing||el('tourSaveBtn').disabled)return;
  const select=el('adminTourSelect'),name=el('tourName').value.trim(),start=el('tourStart').value,end=el('tourEnd').value,cap=Number(el('tourCapacity').value),deadline=el('tourDeadline').value;
  const rawRoute=el('tourRouteUrl').value.trim(),route=safeHttps(rawRoute);
- if(!name||!start||!end||end<start||!Number.isInteger(cap)||cap<1||cap>10000){el('tourAdminMsg').textContent='Bitte prüfe Name, Datum und Teilnehmerlimit.';return;}
+ if(!name||!start||!end||end<start||!Number.isInteger(cap)||cap<1||cap>10000){el('tourAdminMsg').textContent='Bitte prüfe Name, Datum und Personenlimit.';return;}
  if(deadline&&deadline>=start){el('tourAdminMsg').textContent='Der Anmeldeschluss muss vor Tourbeginn liegen.';return;}
  if(rawRoute&&!route){el('tourAdminMsg').textContent='Bitte verwende einen gültigen HTTPS-Routenlink.';return;}
  const id=select.value||'tour-'+crypto.randomUUID();
@@ -1980,7 +2317,7 @@ function addSelectedRegistration(){
  const t=currentAdminTour(),id=el('regMemberSelect').value,m=eligibleRegMembers().find(x=>x.member_id===id);
  if(!isAdmin||!manualTourAvailable(t)||!m||el('addRegistrationBtn').disabled)return;
  if(!confirm((m.display_name||m.email||'Mitglied')+' für „'+t.title+'“ anmelden? Die Platzvergabe erfolgt automatisch.'))return;
- const role=el('adminRideRole').value;if(!['driver','passenger'].includes(role)){el('adminRegActionMsg').textContent='Bitte Fahrttyp auswählen.';return;}return runRegistrationAction('kug_admin_add_registration_with_terms',{p_tour:t.id,p_user:id,p_participation_role:role,p_terms_version:null},'Mitglied angemeldet. Der Platzstatus steht in der Teilnehmerliste.');
+ const role=el('adminRideRole').value;if(!['driver','passenger'].includes(role)){el('adminRegActionMsg').textContent='Bitte Fahrttyp auswählen.';return;}return runRegistrationAction('kug_admin_add_registration_with_terms',{p_tour:t.id,p_user:id,p_participation_role:role,p_terms_version:null},'Mitglied angemeldet. Der Platzstatus steht in der Teilnahmeliste.');
 }
 function removeSelectedRegistration(userId){
  const t=currentAdminTour(),r=currentRegRows()?.find(x=>x.user_id===userId),m=directory.find(x=>x.member_id===userId);
@@ -2024,7 +2361,7 @@ function renderRegistrationRows(t,rows){
    root.append(n);
   }
  }
- section('Offene Freigaben',pending);section('Feste Teilnehmer',registered);section('Warteliste',waiting);
+ section('Offene Freigaben',pending);section('Bestätigte Plätze',registered);section('Warteliste',waiting);
  if(!rows.length)blank('adminRegistrations','Noch keine Anmeldungen.');
 }
 async function loadAdminRegistrations(){
@@ -2032,7 +2369,7 @@ async function loadAdminRegistrations(){
  const id=el('adminTourSelect').value,t=tours.find(x=>x.id===id),tick=++regRevision;
  adminRegCount=null;adminRegRows=null;adminRegTourId=null;updateLifecycleButtons();updateRegistrationButtons();
  if(!t){el('adminRegSummary').textContent='Bitte zuerst eine Tour auswählen.';el('adminRegistrations').replaceChildren();el('termsAuditRows').replaceChildren();return;}
- blank('adminRegistrations','Lade Teilnehmer …');blank('termsAuditRows','Lade Zustimmungen …');
+ blank('adminRegistrations','Lade Teilnahmen …');blank('termsAuditRows','Lade Zustimmungen …');
  try{
   const [regResult,auditResult]=await Promise.all([db.from('registrations').select('user_id,status,attended,queue_no,participation_role,vip_extra,approval_status,terms_version,terms_accepted_at,terms_source').eq('tour_id',id).order('queue_no'),db.from('kug_terms_acceptance_log').select('user_id,version,accepted_at,source,recorded_by').eq('tour_id',id).order('accepted_at',{ascending:false})]);const rows=checked(regResult)||[];
   if(tick!==regRevision||!isAdmin||el('adminTourSelect').value!==id)return;
@@ -2043,7 +2380,7 @@ async function loadAdminRegistrations(){
    if(auditResult.error)blank('termsAuditRows','Zustimmungsnachweise konnten nicht geladen werden.');
    else if(!auditResult.data?.length)blank('termsAuditRows','Noch keine dokumentierten Zustimmungen.');
    else for(const entry of auditResult.data){const person=directory.find(m=>m.member_id===entry.user_id),actor=directory.find(m=>m.member_id===entry.recorded_by);const row=textNode('div','','member-entry');row.append(textNode('strong',person?.display_name||'Mitglied'),textNode('span',new Date(entry.accepted_at).toLocaleString('de-AT',{timeZone:'Europe/Vienna',dateStyle:'short',timeStyle:'short'})+' Uhr · Version '+entry.version+(entry.source==='orga'?' · Orga: '+(actor?.display_name||'Orga-Team'):' · selbst bestätigt'),'meta'));audit.append(row);}
- }catch(e){if(tick===regRevision){adminRegCount=null;adminRegRows=null;adminRegTourId=null;el('tourDeleteHint').textContent='Anmeldungen konnten nicht geprüft werden. Löschen nicht verfügbar.';updateLifecycleButtons();updateRegistrationButtons();message('adminRegistrations',e,'Teilnehmer konnten nicht geladen werden.');}}
+ }catch(e){if(tick===regRevision){adminRegCount=null;adminRegRows=null;adminRegTourId=null;el('tourDeleteHint').textContent='Anmeldungen konnten nicht geprüft werden. Löschen nicht verfügbar.';updateLifecycleButtons();updateRegistrationButtons();message('adminRegistrations',e,'Teilnahmen konnten nicht geladen werden.');}}
 }
 async function loadAdminStats(){
  if(!isAdmin)return;
