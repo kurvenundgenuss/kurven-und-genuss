@@ -183,6 +183,9 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 .merch-hero{margin:10px 0 16px;padding:22px 18px;border:1px solid #34658b;border-radius:16px;background:linear-gradient(125deg,#0d2136,#124d76);box-shadow:0 12px 25px #0003}.merch-kicker{display:block;color:#a6e2ff;font-weight:800;font-size:12px;letter-spacing:1.6px}.merch-hero h1{font-size:30px;margin:6px 0}.merch-hero p{margin:0;color:#e3f0fa}.merch-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.merch-toolbar button{min-width:0;margin:0;font-size:13px;padding:12px 7px}.merch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.merch-product{min-width:0;display:flex;flex-direction:column;border:1px solid #284965;border-radius:14px;overflow:hidden;background:#0c263d}.merch-product-media{aspect-ratio:1.2;background:#102e48;display:flex;align-items:center;justify-content:center;overflow:hidden}.merch-product-media img{width:100%;height:100%;object-fit:contain;background:#132a3c}.merch-placeholder{font-size:36px;color:#b1d5e9}.merch-product-body{padding:10px;display:flex;flex-direction:column;flex:1;gap:6px}.merch-product h3{margin:0;font-size:15px;overflow-wrap:anywhere}.merch-product .merch-price{color:#a5e7ff;font-size:20px;font-weight:800;white-space:nowrap}.merch-product p{font-size:12px;line-height:1.4;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}.merch-product label{display:block;font-size:12px;color:#b5cde0}.merch-product select,.merch-product input{min-width:0;width:100%;font-size:14px;padding:8px 6px;margin:0}.merch-product .primary{font-size:12px;margin-top:auto;padding:12px 6px}.merch-total{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #284965;margin:12px 0;padding-top:12px;font-weight:700}.merch-total strong{font-size:21px;color:#a5e7ff}.merch-cart-row{padding:10px 0;border-bottom:1px solid #284965;overflow-wrap:anywhere}.merch-cart-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:6px}.merch-cart-controls input{width:72px;margin:0;padding:8px}.merch-cart-controls button{width:auto;margin:0;padding:7px 10px}.merch-order-line{display:flex;justify-content:space-between;gap:8px;align-items:start;padding:6px 0;overflow-wrap:anywhere}.merch-order-line span:last-child{flex:none}.merch-preview{max-height:180px;width:100%;object-fit:contain;border-radius:10px;background:#102b42;margin-top:10px}.merch-admin-head{display:flex;gap:10px;align-items:center}.merch-admin-head img{width:70px;height:70px;object-fit:contain;border-radius:8px;background:#102b42}.merch-order-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}.merch-order-head strong{overflow-wrap:anywhere}.merch-admin-head>div{min-width:0;overflow-wrap:anywhere}.merch-status-new{color:#ffe0a6}.merch-status-completed{color:#a6f1c7}.merch-status-cancelled{color:#ffb5b5}.merch-shop-tile{grid-column:span 3;min-height:76px}.merch-shop-tile .clean-tile-content{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:11px}.merch-shop-tile .clean-tile-content svg{margin:0;flex:none}.merch-shop-tile .clean-tile-content small{display:block;text-align:left}.merch-shop-tile strong{display:block;text-align:left}
 @media(min-width:650px){.merch-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
+
+.gallery-protected .gallery-photo,.gallery-protected .gallery-stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.gallery-protected .gallery-photo img,.gallery-protected .gallery-stage img{pointer-events:none;-webkit-user-drag:none}
 </style>
 </head>
 <body class="home-view">
@@ -642,6 +645,7 @@ function clearGalleryPrivate(){
  if(el('gallery').classList.contains('active'))renderGallery();
 }
 function syncGalleryAccess(){
+ syncGalleryProtection();
  el('galleryAdmin').hidden=!galleryAdminAllowed();el('galleryGuestHint').hidden=galleryAllowed();if(!galleryAdminAllowed()&&galleryMutationBusy){galleryMutationBusy=false;setGalleryBusy(false);el('galleryUploadForm').reset();}
  if(!el('gallery').classList.contains('active'))return;
  const key=galleryKey();if(galleryViewKey!==key){closeGalleryPhoto();clearGalleryCache();galleryRows=[];galleryViewKey=null;loadGallery(true);}
@@ -658,12 +662,13 @@ async function resolveGalleryImage(row){
  const url=await galleryCache.get(path);return galleryCacheEpoch===tick&&galleryKey()===key?url:'';
 }
 function renderGallery(){
+ syncGalleryProtection();
  if(galleryObserver)galleryObserver.disconnect();
  const list=el('photoGallery');list.replaceChildren();galleryLastAdmin=galleryAdminAllowed();
  for(const [index,row] of galleryRows.entries()){
   if(row.source_kind!=='sample'&&!galleryAllowed())continue;
   const item=textNode('div','','gallery-item'),btn=textNode('button','','gallery-photo'),placeholder=textNode('span','Foto wird geladen …','gallery-photo-placeholder'),img=document.createElement('img');
-  btn.type='button';btn.setAttribute('aria-label','Foto vergrößern: '+galleryCaption(row));btn.onclick=()=>openGalleryPhoto(index);img.alt=galleryCaption(row);img.hidden=true;img.decoding='async';
+  btn.type='button';btn.setAttribute('aria-label','Foto vergrößern: '+galleryCaption(row));btn.onclick=()=>openGalleryPhoto(index);img.alt=galleryCaption(row);img.hidden=true;img.decoding='async';img.draggable=galleryAdminAllowed();
   img.onload=()=>{img.hidden=false;placeholder.hidden=true;};img.onerror=()=>{img.hidden=true;placeholder.hidden=false;placeholder.textContent='Foto nicht verfügbar';};
   btn.append(placeholder,img);item.append(btn);
   const load=()=>{const key=galleryKey(),tick=galleryCacheEpoch;resolveGalleryImage(row).then(url=>{if(!btn.isConnected||key!==galleryKey()||tick!==galleryCacheEpoch)return;if(url)img.src=url;else placeholder.textContent='Foto nicht verfügbar';});};
@@ -708,6 +713,19 @@ async function showGalleryPhoto(index){
  const large=row.source_kind==='sample'?galleryLargeUrl(original):original;
  img.onload=()=>{if(tick!==galleryImageTick)return;img.hidden=false;status.hidden=true;status.textContent='';};
  img.onerror=()=>{if(tick!==galleryImageTick)return;if(img.getAttribute('src')!==original&&large!==original){img.src=original;return;}img.hidden=true;status.hidden=false;status.textContent='Das Foto konnte nicht geladen werden.';};img.src=large;
+}
+
+function syncGalleryProtection(){
+ const protect=!galleryAdminAllowed();
+ for(const root of [el('gallery'),el('galleryLightbox')]){
+  root.classList.toggle('gallery-protected',protect);
+  for(const img of root.querySelectorAll('img'))img.draggable=!protect;
+ }
+}
+for(const root of [el('photoGallery'),el('galleryStage')]){
+ for(const type of ['contextmenu','dragstart','copy','cut']){
+  root.addEventListener(type,event=>{if(!galleryAdminAllowed())event.preventDefault();});
+ }
 }
 function moveGalleryPhoto(step){if(el('galleryLightbox').open)showGalleryPhoto(galleryIndex+step);}
 function closeGalleryPhoto(){const dialog=el('galleryLightbox');if(dialog.open)dialog.close();}
