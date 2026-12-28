@@ -22,8 +22,9 @@ self.addEventListener('push', event => {
  const title=typeof data.title==='string'?data.title.slice(0,100):'Kurven & Genuss';
  const body=typeof data.body==='string'?data.body.slice(0,160):'Du hast eine neue persönliche Mitteilung.';
  const tag=typeof data.tag==='string'?data.tag.slice(0,80):'kug-notification';
+ const notification=/^kug-([1-9][0-9]{0,17})$/.exec(tag)?.[1]||null;
  event.waitUntil((async()=>{
-  await self.registration.showNotification(title,{body,tag,icon:'./icon-192.png',badge:'./icon-192.png',data:{type:'KUG_OPEN_NOTIFICATIONS'}});
+  await self.registration.showNotification(title,{body,tag,icon:'./icon-192.png',badge:'./icon-192.png',data:{type:'KUG_OPEN_NOTIFICATIONS',notification}});
   try {
     if('setAppBadge' in self.navigator && Number.isInteger(data.unread_count) && data.unread_count>=0){
       if(data.unread_count===0 && 'clearAppBadge' in self.navigator)await self.navigator.clearAppBadge();
@@ -40,7 +41,11 @@ self.addEventListener('notificationclick',event=>{
  event.waitUntil((async()=>{
   const scope=new URL(self.registration.scope);
   const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
-  for(const client of clients){const u=new URL(client.url);if(u.origin===scope.origin&&u.pathname.startsWith(scope.pathname)){await client.focus();client.postMessage({type:'KUG_OPEN_NOTIFICATIONS'});return;}}
-  await self.clients.openWindow(new URL('./?notifications=1',scope).href);
+  const notification=event.notification.data?.notification;
+  const id=typeof notification==='string'&&/^[1-9][0-9]{0,17}$/.test(notification)?notification:null;
+  for(const client of clients){const u=new URL(client.url);if(u.origin===scope.origin&&u.pathname.startsWith(scope.pathname)){await client.focus();client.postMessage({type:'KUG_OPEN_NOTIFICATIONS',notification:id});return;}}
+  const target=new URL('./?notifications=1',scope);
+  if(id)target.searchParams.set('notification',id);
+  await self.clients.openWindow(target.href);
  })());
 });
