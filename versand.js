@@ -208,7 +208,7 @@ async function openPendingNotification(){
   const row=checked(await db.from('kug_notifications').select('id,user_id,tour_id,event_id,kind,read_at')
     .eq('id',id).eq('user_id',user).maybeSingle());
   if(member?.id!==user||!approved)return;
-  if(row?.kind==='head_broadcast'&&(row.tour_id||row.event_id)){
+  if(['head_broadcast','tour_details_changed','tour_day_before'].includes(row?.kind)&&(row.tour_id||row.event_id)){
    if(!row.read_at)await markNotificationRead(row.id);
    if(member?.id!==user||!approved)return;
    if(row.event_id){await openNotificationEvent(row.event_id);return;}

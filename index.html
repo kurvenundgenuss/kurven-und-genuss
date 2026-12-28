@@ -332,7 +332,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
  </section>
  <div class="notice" id="tourStatus" role="status">Anmeldung nur für freigeschaltete Mitglieder. Der Termin ist vorläufig.</div>
  <div id="rideRoleBox" hidden><label class="field" for="rideRole">Ich nehme teil als</label><select id="rideRole"><option value="">Bitte auswählen</option><option value="driver">Fahrer:in</option><option value="passenger">Sozia / Sozius</option></select><button class="secondary" id="saveRideRole" type="button" hidden onclick="saveRideRole()">Fahrttyp speichern</button></div><button class="primary" id="joinTour" disabled onclick="changeRegistration(true)">✓ Zur Tour anmelden</button>
- <button id="notifyTourParticipants" class="secondary" type="button" hidden>Teilnehmende benachrichtigen</button><button class="secondary" id="leaveTour" onclick="changeRegistration(false)" hidden>Anmeldung zurückziehen</button>
+ <button id="editSelectedTour" class="secondary" type="button" onclick="openAdminTour(selectedTourId)" hidden>Tour bearbeiten</button><button id="notifyTourParticipants" class="secondary" type="button" hidden>Teilnehmende benachrichtigen</button><button class="secondary" id="leaveTour" onclick="changeRegistration(false)" hidden>Anmeldung zurückziehen</button>
 </section>
 <section id="suggestions" class="page">
  <button class="back" type="button" onclick="showPage('home')">← Zurück</button><h1>Tourenvorschläge</h1><p class="description">Du hast eine schöne Route entdeckt? Teile deine Idee mit dem Orga-Team!</p>
@@ -515,12 +515,15 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
    </div>
    <label class="field" for="tourMeetingPoint">Abfahrtsort / Treffpunkt</label><input id="tourMeetingPoint" maxlength="240" placeholder="Name, Straße, Ort">
    <a id="tourMeetingPreview" class="secondary" target="_blank" rel="noopener noreferrer" hidden>In Google Maps prüfen ↗</a>
-   <label class="field" for="tourDepartureTime">Abfahrtszeit</label><input type="time" id="tourDepartureTime">
+   <label class="field" for="tourDepartureTime">Abfahrtszeit</label><input type="time" id="tourDepartureTime" aria-describedby="tourReminderHint">
+   <p class="form-note" id="tourReminderHint">Mit eingetragener Abfahrtszeit erhalten bestätigte Teilnehmende 24 Stunden vorher eine Erinnerung.</p>
    <label class="field" for="tourCapacity">Maximale Personenzahl *</label><input id="tourCapacity" type="number" min="1" max="10000" step="1" required>
-   <label class="field" for="tourDeadline">Anmeldeschluss</label><input type="date" id="tourDeadline">
-   <p class="form-note">Anmeldung bis einschließlich dieses Tages, spätestens am Tag vor Tourbeginn. Ohne Datum gilt die bisherige Regel.</p>
+   <label class="field" for="tourDeadline">Anmeldeschluss</label><input type="date" id="tourDeadline" aria-describedby="tourDeadlineHint tourDeadlineError">
+   <p class="form-note" id="tourDeadlineHint">Anmeldung bis einschließlich dieses Tages, spätestens am Tag vor Tourbeginn. Ohne Datum gilt die bisherige Regel.</p>
+   <p class="form-note" id="tourDeadlineError" role="status" hidden></p>
    <label class="field" for="tourRouteUrl">Routenlink</label><input type="url" id="tourRouteUrl" maxlength="2048" placeholder="https://…" inputmode="url" autocapitalize="off" spellcheck="false">
    <label class="checkrow"><input type="checkbox" id="tourOpen">Online-Anmeldung geöffnet</label>
+   <p id="tourUpdateNotice" class="form-note" hidden>Wichtige Änderungen werden bestätigten Teilnehmenden automatisch mitgeteilt. Anmeldungen und Warteliste bleiben bestehen.</p>
    <button class="primary" type="submit" id="tourSaveBtn">Tour speichern</button><p id="tourAdminMsg" class="form-note" role="status"></p>
   </form>
   <div id="tourLifecycle" hidden>
@@ -1191,7 +1194,16 @@ function registrationAvailable(t){
 }
 function deadlineExpired(t){return !!t.registration_deadline&&t.registration_deadline<today();}
 function previousDay(s){const d=new Date(s+'T12:00:00Z');if(Number.isNaN(d.getTime()))return '';d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10);}
-function updateDateLimits(){const start=el('tourStart').value;el('tourEnd').min=start;el('tourDeadline').max=previousDay(start);}
+function validateTourDeadline(){
+ const start=el('tourStart').value,deadline=el('tourDeadline'),notice=el('tourDeadlineError');
+ const invalid=!!(start&&deadline.value&&deadline.value>=start);
+ const text=invalid?'Der Anmeldeschluss muss vor Tourbeginn liegen. Bitte ändere oder entferne ihn.':'';
+ deadline.setCustomValidity(text);notice.textContent=text;notice.hidden=!invalid;
+ return !invalid;
+}
+function updateDateLimits(){
+ const start=el('tourStart').value;el('tourEnd').min=start;el('tourDeadline').max=previousDay(start);validateTourDeadline();
+}
 const tourImageBucket='kug-tour-images', imageRefPrefix='kug-file:';
 let imageEpoch=0, imageCache=new Map(), imageObjectUrls=new Set(), detailImageRevision=0;
 let imagePickRevision=0, formImageRef=null, formImageBlob=null, formImagePreviewUrl=null, formImageUploadedRef=null, imageProcessing=false, tourSaving=false, tourLifecycleBusy=false, adminRegCount=null, regMutationBusy=false, adminRegRows=null, adminRegTourId=null;
@@ -1269,7 +1281,7 @@ async function runTourLifecycle(kind,t,reason=null){
 function changeTourCancellation(cancel){
  const t=tours.find(x=>x.id===el('adminTourSelect').value);if(!isAdmin||!t||!!t.cancelled_at===cancel||tourSaving||tourLifecycleBusy||regMutationBusy||imageProcessing)return;
  const reason=el('cancelReason').value.trim().slice(0,400)||null;
- if(!confirm(cancel?'Tour „'+t.title+'“ wirklich absagen? Die Anmeldung wird geschlossen. Anmeldungen bleiben gespeichert.':'Tour „'+t.title+'“ wieder aktivieren? Die Anmeldung bleibt zunächst geschlossen.'))return;
+ if(!confirm(cancel?'Tour „'+t.title+'“ wirklich absagen? Die Anmeldung wird geschlossen. Bestätigte Teilnehmende werden informiert. Anmeldungen und Warteliste bleiben gespeichert.':'Tour „'+t.title+'“ wieder aktivieren? Die Anmeldung bleibt zunächst geschlossen.'))return;
  return runTourLifecycle(cancel?'cancel':'restore',t,reason);
 }
 function deleteSelectedTour(){
@@ -2252,7 +2264,7 @@ async function loadTourParticipants(t){
  }finally{if(current())el('tourRosterRefresh').disabled=false;}
 }
 function openTour(id){if(!id||!tours.some(t=>t.id===id))return;selectedTourId=id;renderDetail();showPage('tourdetail');}
-function renderDetail(){const t=tours.find(x=>x.id===selectedTourId);el('notifyTourParticipants').hidden=!t||!broadcastAllowed();syncAlbums();loadTourParticipants(t);const r=myRegs.find(x=>x.tour_id===selectedTourId);const join=el('joinTour'),leave=el('leaveTour');join.hidden=false;join.disabled=true;leave.hidden=true;leave.disabled=true;leave.textContent='Anmeldung zurückziehen';const roleBox=el('rideRoleBox'),role=el('rideRole');roleBox.hidden=true;el('saveRideRole').hidden=true;role.value=r?.participation_role||'';
+function renderDetail(){const t=tours.find(x=>x.id===selectedTourId);el('editSelectedTour').hidden=!t||!isAdmin;el('notifyTourParticipants').hidden=!t||!broadcastAllowed();syncAlbums();loadTourParticipants(t);const r=myRegs.find(x=>x.tour_id===selectedTourId);const join=el('joinTour'),leave=el('leaveTour');join.hidden=false;join.disabled=true;leave.hidden=true;leave.disabled=true;leave.textContent='Anmeldung zurückziehen';const roleBox=el('rideRoleBox'),role=el('rideRole');roleBox.hidden=true;el('saveRideRole').hidden=true;role.value=r?.participation_role||'';
  const route=el('detailRoute');route.hidden=true;route.removeAttribute('href');setMapLink('detailMeetingMap',t?.cancelled_at?'':t?.meeting_point,true);el('detailTag').textContent=t?.cancelled_at?'ABGESAGT':'Gemeinsame Ausfahrt';el('detailTag').className=t?.cancelled_at?'tag cancelled':'tag';el('tourStatus').className=t?.cancelled_at?'notice cancelled-note':'notice';
  if(!t){el('detailTitle').textContent='Tour nicht verfügbar';el('detailDates').textContent='';el('detailDescription').textContent='';detailImageRevision++;el('detailImage').hidden=true;el('tourStatus').textContent='Bitte kehre zur Tourenübersicht zurück.';return;}
  setDetailImage(t);const lines=['📅 '+dates(t),'👥 '+(t.starts_on===t.ends_on?'Reguläre Plätze: ':'Maximal ')+t.capacity+(t.starts_on===t.ends_on?'':' Personen')];
@@ -2348,21 +2360,26 @@ function openAdminTour(id){if(!isAdmin||!tours.some(t=>t.id===id))return;adminFo
 function syncAdminTours(){const n=el('adminTourSelect'),old=adminFocusTourId||n.value;adminFocusTourId=null;n.replaceChildren(new Option('Neue Tour anlegen',''));for(const t of tours)n.add(new Option((t.cancelled_at?'[ABGESAGT] ':'')+t.title,t.id));if(tours.some(t=>t.id===old))n.value=old;else if(old===''&&n.dataset.loaded==='yes')n.value='';else n.value=tours[0]?.id||'';n.dataset.loaded='yes';fillTourForm();}
 function fillTourForm(){
  const t=tours.find(x=>x.id===el('adminTourSelect').value);
- el('tourFormHeading').textContent=t?'Tour bearbeiten':'Neue Tour anlegen';
+ el('tourFormHeading').textContent=t?'Tour bearbeiten':'Neue Tour anlegen';el('tourUpdateNotice').hidden=!t;
  el('tourName').value=t?.title||'';el('tourDescription').value=t?.description||'';resetTourImage(t?.image_url||null);
- el('tourStart').value=t?.starts_on||today();el('tourEnd').value=t?.ends_on||today();el('tourMeetingPoint').value=t?.meeting_point||'';setMapLink('tourMeetingPreview',t?.meeting_point,false);
+ el('tourStart').value=t?.starts_on||today();el('tourStart').dataset.previousStart=el('tourStart').value;el('tourEnd').value=t?.ends_on||today();el('tourMeetingPoint').value=t?.meeting_point||'';setMapLink('tourMeetingPreview',t?.meeting_point,false);
  el('tourDepartureTime').value=t?.departure_time?String(t.departure_time).slice(0,5):'';
  el('tourCapacity').value=t?.capacity||10;el('tourDeadline').value=t?.registration_deadline||'';el('tourRouteUrl').value=t?.route_url||'';el('tourOpen').checked=!!t?.open&&!t?.cancelled_at;updateDateLimits();renderLifecycle(t);
 }
 function chooseAdminTour(){fillTourForm();el('tourAdminMsg').textContent='';el('tourActionMsg').textContent='';el('adminRegActionMsg').textContent='';el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();loadAdminRegistrations();}
 function newAdminTour(){if(!isAdmin||el('tourSaveBtn').disabled)return;el('adminTourSelect').value='';chooseAdminTour();el('tourName').focus();}
-el('tourStart').addEventListener('change',()=>{updateDateLimits();if(el('tourEnd').value<el('tourStart').value)el('tourEnd').value=el('tourStart').value;});
+el('tourStart').addEventListener('change',()=>{
+ const start=el('tourStart'),end=el('tourEnd');
+ if(end.value===start.dataset.previousStart||end.value<start.value)end.value=start.value;
+ start.dataset.previousStart=start.value;updateDateLimits();
+});
+el('tourDeadline').addEventListener('input',validateTourDeadline);
 el('tourForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!isAdmin||tourSaving||tourLifecycleBusy||regMutationBusy||imageProcessing||el('tourSaveBtn').disabled)return;
  const select=el('adminTourSelect'),name=el('tourName').value.trim(),start=el('tourStart').value,end=el('tourEnd').value,cap=Number(el('tourCapacity').value),deadline=el('tourDeadline').value;
  const rawRoute=el('tourRouteUrl').value.trim(),route=safeHttps(rawRoute);
  if(!name||!start||!end||end<start||!Number.isInteger(cap)||cap<1||cap>10000){el('tourAdminMsg').textContent='Bitte prüfe Name, Datum und Personenlimit.';return;}
- if(deadline&&deadline>=start){el('tourAdminMsg').textContent='Der Anmeldeschluss muss vor Tourbeginn liegen.';return;}
+ if(!validateTourDeadline()){el('tourDeadline').reportValidity();return;}
  if(rawRoute&&!route){el('tourAdminMsg').textContent='Bitte verwende einen gültigen HTTPS-Routenlink.';return;}
  const id=select.value||'tour-'+crypto.randomUUID();
  const args={p_id:id,p_title:name,p_start:start,p_end:end,p_capacity:cap,p_open:!tours.find(t=>t.id===select.value)?.cancelled_at&&el('tourOpen').checked,p_description:el('tourDescription').value.trim()||null,p_image_url:formImageRef,p_meeting_point:el('tourMeetingPoint').value.trim()||null,p_departure_time:el('tourDepartureTime').value||null,p_registration_deadline:deadline||null,p_route_url:route||null};
