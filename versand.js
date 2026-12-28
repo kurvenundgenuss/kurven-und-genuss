@@ -4,7 +4,7 @@ const broadcastRoles={head:'HEAD OF K&G',orga:'Orga-Team',vip:'VIP',merch:'Merch
 let broadcastRevision=0,broadcastPeopleRevision=0,broadcastCatalog=null,broadcastPreview=null,broadcastRequest=null,broadcastBusy=false,broadcastHistoryPage=0;
 let focusedNotificationEvent=null, pendingNotificationLink=null, notificationLinkBusy=false;
 
-function broadcastAllowed(){return !!(db&&member&&approved&&profile?.is_head&&!recoveryMode&&!recoveryPending);}
+function broadcastAllowed(){return !!(db&&member&&approved&&isAdmin&&!recoveryMode&&!recoveryPending);}
 function syncBroadcastAccess(){
  el('broadcastOpenCard').hidden=!broadcastAllowed();
  if(!broadcastAllowed()&&el('broadcastDialog').open)clearBroadcast();
@@ -153,6 +153,7 @@ async function loadBroadcastHistory(page=0){
     'Push-Aufträge: '+row.sent+' zugestellt · '+row.pending+' ausstehend · '+row.failed+' fehlgeschlagen · '+row.skipped+' übersprungen'+(row.unavailable?' · '+row.unavailable+' nicht mehr nachverfolgbar':''):
     'Kein Push-Auftrag (kein registriertes Gerät)';
    card.append(textNode('h3',row.title),textNode('p',row.body,'news-copy'),
+    textNode('p','Gesendet von '+(row.sender_name||'Mitglied ohne Anzeigenamen'),'meta'),
     textNode('p',date+' · '+row.audience+' · '+row.recipient_count+' Empfänger:innen','meta'),
     textNode('p','Im Nachrichteneingang gespeichert. '+status,'meta'));
    for(const error of row.errors||[])card.append(textNode('p',error,'form-note'));
