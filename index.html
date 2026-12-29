@@ -217,8 +217,13 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 
 .broadcast-dialog{width:min(calc(100% - 1.5rem),38rem);max-height:calc(100dvh - 2rem);padding:1rem;border:1px solid #3b6485;border-radius:16px;background:#0d2438;color:#edf6ff;overflow:auto}
 .broadcast-dialog::backdrop{background:#030b14bb}
-.member-profile-summary{min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
-.member-profile-summary .role-badge-name{min-width:0}
+.community-names li,.community-names li:has(> .role-badges > :nth-child(5)){display:grid;grid-template-columns:42px minmax(0,1fr) minmax(0,auto);align-items:center;gap:10px;min-height:76px;text-align:left}
+.community-names li>.member-avatar,.community-names li:has(> .role-badges > :nth-child(5))>.member-avatar{grid-row:1;grid-column:1;justify-self:start}
+.community-names li>.member-profile-summary{grid-column:2}
+.community-names li>.role-badges,.community-names li:has(> .role-badges > :nth-child(5))>.role-badges{grid-row:1;grid-column:3;justify-self:end;justify-content:flex-end;max-width:min(38vw,180px);gap:5px}
+.member-profile-summary{min-width:0;display:grid;gap:2px;overflow-wrap:anywhere;text-align:left}
+.notification-actions .notification-trash{width:auto;min-width:44px;min-height:44px;margin-left:auto}
+.member-profile-summary>.role-badge-name,.member-profile-summary>.meta{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #townGate button{margin-top:.65rem}
 .broadcast-header{display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem}
 .broadcast-header h2{margin:.35rem 0 1rem}.broadcast-header button{width:auto;flex:none}
@@ -374,6 +379,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
  <div class="notification-header"><h1>Benachrichtigungen</h1><button id="notificationReload" class="secondary" type="button" onclick="loadNotifications()" aria-label="Nachrichten aktualisieren">↻</button></div>
  <p id="notificationStatus" class="notification-state" role="status">Bitte melde dich an.</p>
  <button id="notificationLogin" class="primary" type="button" onclick="showPage('profile')">Anmelden</button>
+ <button id="notificationDeleteRead" class="secondary" type="button" onclick="deleteNotifications(null)" hidden>Alle gelesenen Benachrichtigungen löschen</button>
  <button id="notificationReadAll" class="secondary" type="button" onclick="markNotificationRead(null)" hidden>Alle als gelesen markieren</button>
  <div id="deliverySettings" class="list-card" hidden>
  <h2>Benachrichtigungen einstellen</h2>
@@ -1920,8 +1926,8 @@ function renderCommunity(){
  else for(const row of rows){
   const item=textNode('li','');
   const summary=textNode('span','','member-profile-summary');
-   summary.append(textNode('span',row.nickname,'role-badge-name'));
-   if(row.town)summary.append(textNode('span',row.town,'meta'));
+   const nickname=textNode('span',row.nickname,'role-badge-name');nickname.title=row.nickname;summary.append(nickname);
+   if(row.town){const town=textNode('span',row.town,'meta');town.title=row.town;summary.append(town);}
    item.append(avatarTile(row.nickname,row.avatar_path),summary);
   if(row.badges.length)item.append(renderRoleBadges(row.badges));
   el('communityNames').append(item);
@@ -1960,6 +1966,8 @@ function renderNotifications(){
  renderDeliveryPreferences();setNotificationBadge();const access=!!member&&approved, own=access&&notificationUser===member.id;
  el('notificationLogin').hidden=!!member;el('notificationReload').disabled=!access||notificationBusy||notificationAction;
  el('notificationReadAll').hidden=!own||!notificationCount;el('notificationReadAll').disabled=notificationAction;
+ el('notificationDeleteRead').hidden=!own||!notificationLoaded||notificationTotal<=notificationCount;
+ el('notificationDeleteRead').disabled=notificationAction;
  el('notificationMore').hidden=!own||notificationRows.length>=notificationTotal;el('notificationMore').disabled=notificationBusy||notificationAction;
  const list=el('notificationList');list.replaceChildren();
  if(!access){el('notificationStatus').textContent=member?'Benachrichtigungen sind nach der Mitgliederfreischaltung verfügbar.':'Bitte melde dich an, um persönliche Nachrichten zu sehen.';return;}
@@ -1977,6 +1985,8 @@ function renderNotifications(){
   if(row.tour_id&&tours.some(t=>t.id===row.tour_id)){const b=button('Tour ansehen',async()=>{if(!row.read_at)await markNotificationRead(row.id);if(member?.id===row.user_id&&approved)openTour(row.tour_id);});b.disabled=notificationAction;actions.append(b);}
   if(row.event_id){const b=button('Event ansehen',async()=>{if(!row.read_at)await markNotificationRead(row.id);if(member?.id===row.user_id&&approved)openNotificationEvent(row.event_id);});b.disabled=notificationAction;actions.append(b);}
   if(!row.read_at){const b=button('Als gelesen markieren',()=>markNotificationRead(row.id));b.disabled=notificationAction;actions.append(b);}
+  const trash=button('🗑',()=>deleteNotifications(row.id));trash.classList.add('notification-trash');
+  trash.setAttribute('aria-label','Benachrichtigung löschen');trash.title='Benachrichtigung löschen';trash.disabled=notificationAction;actions.append(trash);
   card.append(actions);list.append(card);
  }
 }
@@ -2001,6 +2011,16 @@ async function markNotificationRead(id){
  const user=member.id;notificationRevision++;notificationBusy=false;notificationAction=true;renderNotifications();
  try{checked(await db.rpc('kug_mark_notification_read',{p_id:id}));if(member?.id!==user||!approved)return;notificationAction=false;await loadNotifications();}
  catch(e){if(member?.id===user){notificationAction=false;notificationError=true;renderNotifications();}}
+}
+async function deleteNotifications(id){
+ if(!db||!member||!approved||notificationAction||notificationUser!==member.id)return;
+ if(id===null&&!confirm('Alle gelesenen Benachrichtigungen löschen?'))return;
+ const user=member.id;notificationRevision++;notificationBusy=false;notificationAction=true;renderNotifications();
+ try{
+  checked(await db.rpc('kug_delete_notifications', {p_id:id}));
+  if(member?.id!==user||!approved)return;
+  notificationAction=false;await loadNotifications();
+ }catch(error){if(member?.id===user){notificationAction=false;notificationError=true;renderNotifications();}}
 }
 el('notificationMore').addEventListener('click',()=>{notificationLimit+=30;loadNotifications();});
 // Im Vordergrund regelmäßig aktualisieren; keine Anmeldedaten im Browser speichern.
