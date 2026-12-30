@@ -32,12 +32,57 @@ function parseTourGpx(bytes){
   return {segments,km:Math.round(meters/10)/100};
 }
 
+const activeTourMaps=new Map();
 function clearTourMap(id){
+  const active=activeTourMaps.get(id);
+  if(active){active.observer.disconnect();active.map.remove();activeTourMaps.delete(id);}
   el(id).replaceChildren();
   el(id).hidden=true;
 }
 
 function drawTourMap(id,segments){
+  if(!globalThis.L){drawTourOutline(id,segments);return;}
+  clearTourMap(id);
+  const root=el(id),surface=document.createElement('div'),note=document.createElement('p');
+  surface.className='tour-map-interactive';
+  surface.setAttribute('aria-label','Interaktive Karte der Tour');
+  note.className='tour-map-note';note.hidden=true;note.setAttribute('role','status');
+  root.append(surface,note);root.hidden=false;
+  const map=L.map(surface,{scrollWheelZoom:false,boxZoom:false,attributionControl:true});
+  map.attributionControl.setPrefix(false);
+  const route=L.polyline(segments,{color:'#192b39',weight:8,interactive:false}).addTo(map);
+  L.polyline(segments,{color:'#ffc948',weight:4,interactive:false}).addTo(map);
+  const start=segments[0][0],finish=segments.at(-1).at(-1);
+  function pin(point,label,color,direction){
+    L.circleMarker(point,{radius:6,color:'#fff',weight:2,fillColor:color,fillOpacity:1})
+      .addTo(map).bindTooltip(label,{permanent:true,direction,opacity:1});
+  }
+  pin(start,'Start','#197742','right');
+  pin(finish,'Ziel','#a82339','left');
+  const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:19,referrerPolicy:'origin',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+  });
+  let fitted=false,available=false;
+  tiles.on('loading',()=>{available=false;});
+  tiles.on('tileload',()=>{available=true;note.hidden=true;});
+  tiles.on('load',()=>{
+    note.hidden=available;
+    note.textContent=available?'':'Die Straßenkarte ist derzeit nicht erreichbar. Die GPX-Strecke bleibt sichtbar.';
+  });
+  function fitWhenVisible(){
+    if(!surface.clientWidth||!surface.clientHeight)return;
+    map.invalidateSize();
+    if(fitted)return;
+    fitted=true;
+    map.fitBounds(route.getBounds(),{padding:[26,26],maxZoom:16,animate:false});
+    tiles.addTo(map);
+  }
+  const observer=new ResizeObserver(fitWhenVisible);
+  activeTourMaps.set(id,{map,observer});observer.observe(surface);
+  fitWhenVisible();
+}
+
+function drawTourOutline(id,segments){
   clearTourMap(id);
   const root=el(id);
   root.hidden=false;
@@ -49,6 +94,7 @@ function drawTourMap(id,segments){
   const scaleLon=Math.max(0.01,Math.cos((south+north)*Math.PI/360));
   const scale=Math.min(546/Math.max((east-west)*scaleLon,0.00001),246/Math.max(north-south,0.00001));
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.classList.add('gpx-outline');
   svg.setAttribute('viewBox','0 0 600 300');svg.setAttribute('role','img');
   svg.setAttribute('aria-label','GPX-Streckenverlauf, Norden oben');
   for(const line of segments){
@@ -57,7 +103,8 @@ function drawTourMap(id,segments){
     poly.setAttribute('fill','none');poly.setAttribute('stroke','#ffcf69');poly.setAttribute('stroke-width','4');
     poly.setAttribute('stroke-linejoin','round');svg.append(poly);
   }
-  root.append(svg);
+  const note=document.createElement('p');note.className='tour-map-note';note.textContent='Die Straßenkarte konnte nicht geladen werden.';
+  root.append(svg,note);
 }
 
 function displayTourGpx(prefix,bytes,label,serverKm){
