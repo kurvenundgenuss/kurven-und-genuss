@@ -558,7 +558,15 @@ button,a.secondary{overflow-wrap:anywhere}
 <section id="profile" class="page">
  <button class="back" type="button" onclick="showPage('home')">← Zurück</button><h1>Mein Bereich</h1>
  <div class="list-card"><strong>Mitgliederbereich</strong><p id="authStatus" class="auth-status" role="status">Verbindung wird aufgebaut …</p>
- <form id="authForm" class="auth-form"><div id="signupEmailHint" class="signup-email-notice" role="status"><strong id="signupEmailTitle">⚠️ Neu registriert?</strong><span id="signupEmailText">Bitte prüfe auch deinen Spam- oder Junk-Mail-Ordner auf die Bestätigungs-E-Mail.</span></div><label for="memberEmail">E-Mail-Adresse</label><input id="memberEmail" type="email" autocomplete="email" required><label for="memberPassword">Passwort</label><input id="memberPassword" type="password" autocomplete="current-password" required><div id="signupPasswordRepeat" hidden><label for="memberPasswordRepeat">Passwort wiederholen</label><input id="memberPasswordRepeat" type="password" autocomplete="new-password" minlength="8"></div><button class="forgot-password" id="forgotPassword" type="button" onclick="requestPasswordReset()">Passwort vergessen?</button><div id="signupTownField" hidden><label for="signupTown">Wohnort *</label><input id="signupTown" type="text" autocomplete="address-level2" minlength="2" maxlength="100" aria-describedby="signupTownHelp"><p class="form-note" id="signupTownHelp">Nur der Ort, ohne Straße, Hausnummer oder Postleitzahl. Sichtbar im Mitgliederprofil für eingeloggte, freigeschaltete Mitglieder.</p></div><div class="terms-consent" id="signupConsent" hidden><label><input id="signupTermsAgree" type="checkbox"><span>Ich habe die <button class="terms-link" type="button" onclick="showTerms()">Teilnahmebedingungen</button> gelesen und akzeptiere sie.</span></label></div><button class="primary" id="authSubmit" type="submit">Einloggen</button><button class="secondary" id="authModeButton" type="button" onclick="setSignupMode(!signupMode)">Mitgliedskonto erstellen</button></form>
+ <form id="authForm" class="auth-form"><div id="signupEmailHint" class="signup-email-notice" role="status"><strong id="signupEmailTitle">⚠️ Neu registriert?</strong><span id="signupEmailText">Bitte prüfe auch deinen Spam- oder Junk-Mail-Ordner auf die Bestätigungs-E-Mail.</span></div><label for="memberEmail">E-Mail-Adresse</label><input id="memberEmail" type="email" autocomplete="email" required><label for="memberPassword">Passwort</label><input id="memberPassword" type="password" autocomplete="current-password" required><div id="signupPasswordRepeat" hidden><label for="memberPasswordRepeat">Passwort wiederholen</label><input id="memberPasswordRepeat" type="password" autocomplete="new-password" minlength="8"></div><button class="forgot-password" id="forgotPassword" type="button" onclick="requestPasswordReset()">Passwort vergessen?</button><div id="signupTownField" hidden><label for="signupTown">Wohnort *</label><input id="signupTown" type="text" autocomplete="address-level2" minlength="2" maxlength="100" aria-describedby="signupTownHelp"><p class="form-note" id="signupTownHelp">Nur der Ort, ohne Straße, Hausnummer oder Postleitzahl. Sichtbar im Mitgliederprofil für eingeloggte, freigeschaltete Mitglieder.</p></div><section id="signupEmergency" hidden><h3>Notfallkontakt (freiwillig)</h3><aside class="notice emergency-safety">
+ <strong>Deine Sicherheit liegt uns am Herzen!</strong>
+ <p>Wir empfehlen dir ausdrücklich, einen Notfallkontakt zu hinterlegen. Sollte während einer gemeinsamen Motorradtour ein Unfall oder medizinischer Notfall eintreten, können wir schnellstmöglich eine von dir benannte Vertrauensperson verständigen.</p>
+ <p>Die Angabe ist freiwillig. Deine hinterlegten Notfallkontaktdaten sind ausschließlich für das Orga-Team und HEAD OF K&G zugänglich und dürfen nur im Notfall verwendet werden. Andere Mitglieder haben keinerlei Zugriff auf diese Daten.</p>
+ <p>Bitte informiere deine Kontaktperson darüber, dass du ihre Daten hinterlegst.</p>
+</aside><label class="field" for="signupEmergencyName">Name der Notfallkontaktperson</label>
+<input id="signupEmergencyName" type="text" maxlength="120" autocomplete="off">
+<label class="field" for="signupEmergencyPhone">Telefonnummer inklusive Ländervorwahl</label>
+<input id="signupEmergencyPhone" type="tel" inputmode="tel" maxlength="32" placeholder="+43 …" autocomplete="off"></section><div class="terms-consent" id="signupConsent" hidden><label><input id="signupTermsAgree" type="checkbox"><span>Ich habe die <button class="terms-link" type="button" onclick="showTerms()">Teilnahmebedingungen</button> gelesen und akzeptiere sie.</span></label></div><button class="primary" id="authSubmit" type="submit">Einloggen</button><button class="secondary" id="authModeButton" type="button" onclick="setSignupMode(!signupMode)">Mitgliedskonto erstellen</button></form>
  <form id="recoveryForm" class="auth-form" hidden><h2>Neues Passwort festlegen</h2><label for="newPassword">Neues Passwort</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required><label for="newPasswordRepeat">Neues Passwort wiederholen</label><input id="newPasswordRepeat" type="password" autocomplete="new-password" minlength="8" required><button class="primary" id="recoverySubmit" type="submit">Neues Passwort speichern</button><button class="secondary" id="recoveryCancel" type="button" onclick="cancelPasswordRecovery()">Abbrechen</button></form>
  <div id="memberPanel" hidden><div class="member-header"><strong id="memberIdentity"></strong><span id="memberRole" class="pill" hidden>Orga-Team</span></div><p id="memberApproval"></p><button class="secondary" id="adminLink" onclick="showPage('admin')" hidden>Orga-Bereich öffnen →</button><button class="secondary" id="memberApprovalsLink" onclick="showPage('memberapprovals')" hidden>Mitglieder freischalten</button><button class="secondary" onclick="showNotifications()">Benachrichtigungen verwalten</button><button class="secondary" onclick="signOut()">Abmelden</button></div></div>
  <div id="memberSettings" class="list-card" hidden><h2>Mein Profil</h2>
@@ -578,14 +586,15 @@ button,a.secondary{overflow-wrap:anywhere}
  <section id="ridePrefs" class="list-card ride-feature-card" hidden>
   <fieldset id="ridePrefsFields" class="ride-pref-fields" disabled>
    <form id="birthdayForm">
-    <h3>Geburtsdatum</h3>
-    <p class="form-note">Das Geburtsdatum ist freiwillig und bleibt privat.</p>
+    <h3>Geburtstagsgratulation</h3>
+    <p class="form-note">Das Geburtsdatum ist freiwillig und bleibt privat. Eine Gratulation erhältst nur du per Push, wenn du zugestimmt hast.</p>
     <div class="ride-day-grid">
      <div><label class="field" for="birthdayDay">Tag</label><input id="birthdayDay" type="number" min="1" max="31" inputmode="numeric"></div>
      <div><label class="field" for="birthdayMonth">Monat</label><input id="birthdayMonth" type="number" min="1" max="12" inputmode="numeric"></div>
     </div>
     <label class="field" for="birthdayYear">Geburtsjahr (optional)</label><input id="birthdayYear" type="number" min="1900" max="9999" step="1" autocomplete="bday-year" inputmode="numeric">
-    <button class="secondary" type="submit">Geburtsdatum speichern</button>
+    <label class="checkrow"><input id="birthdayAllowed" type="checkbox"> Persönliche Push-Gratulation erhalten</label>
+    <button class="secondary" type="submit">Geburtstagseinstellung speichern</button>
    </form>
    <form id="navigationPrefsForm">
     <label class="field" for="preferredNavigator">Bevorzugte Navigations-App</label>
@@ -595,6 +604,41 @@ button,a.secondary{overflow-wrap:anywhere}
   </fieldset>
   <p id="ridePrefsStatus" class="form-note" role="status"></p>
  </section>
+ <section class="list-card" id="profileEmergency" hidden>
+  <h2>Notfallkontakt (freiwillig)</h2>
+  <aside class="notice emergency-safety">
+ <strong>Deine Sicherheit liegt uns am Herzen!</strong>
+ <p>Wir empfehlen dir ausdrücklich, einen Notfallkontakt zu hinterlegen. Sollte während einer gemeinsamen Motorradtour ein Unfall oder medizinischer Notfall eintreten, können wir schnellstmöglich eine von dir benannte Vertrauensperson verständigen.</p>
+ <p>Die Angabe ist freiwillig. Deine hinterlegten Notfallkontaktdaten sind ausschließlich für das Orga-Team und HEAD OF K&G zugänglich und dürfen nur im Notfall verwendet werden. Andere Mitglieder haben keinerlei Zugriff auf diese Daten.</p>
+ <p>Bitte informiere deine Kontaktperson darüber, dass du ihre Daten hinterlegst.</p>
+</aside>
+  <form id="emergencyForm"><fieldset id="emergencyFields" disabled aria-label="Eigener Notfallkontakt">
+   <label class="field" for="profileEmergencyName">Name der Notfallkontaktperson</label>
+<input id="profileEmergencyName" type="text" maxlength="120" autocomplete="off">
+<label class="field" for="profileEmergencyPhone">Telefonnummer inklusive Ländervorwahl</label>
+<input id="profileEmergencyPhone" type="tel" inputmode="tel" maxlength="32" placeholder="+43 …" autocomplete="off">
+   <button class="secondary" type="submit">Notfallkontakt speichern</button>
+   <button class="danger-button" type="button" id="removeEmergency" hidden>Notfallkontakt löschen</button>
+  </fieldset></form>
+  <p class="form-note" id="emergencyProfileStatus" role="status"></p>
+ </section>
+ <section id="pushTopicCard" class="list-card" aria-labelledby="pushTopicTitle" hidden>
+  <h2 id="pushTopicTitle">Benachrichtigungseinstellungen</h2>
+  <button class="secondary" type="button" onclick="showPage('notifications')">Push auf diesem Gerät verwalten</button>
+  <form id="pushTopicForm">
+   <fieldset id="pushTopicFields" disabled>
+    <legend>Push-Themen</legend>
+    <label class="checkrow"><input type="checkbox" name="new_tours" checked> Neue Touren</label>
+    <label class="checkrow"><input type="checkbox" name="booking" checked> Bestätigung meiner Tourenanmeldung</label>
+    <label class="checkrow"><input type="checkbox" name="waitlist" checked> Nachrücken von der Warteliste</label>
+    <label class="checkrow"><input type="checkbox" name="reminders" checked> Erinnerung 24 Stunden vor Abfahrt</label>
+    <label class="checkrow"><input type="checkbox" name="changes" checked> Touränderungen und Absagen</label>
+    <button class="secondary" type="submit">Push-Themen speichern</button>
+   </fieldset>
+  </form>
+  <p class="form-note">Geburtstagsgrüße kannst du bei deinem Geburtsdatum aktivieren. Mitteilungen bleiben im App-Postfach sichtbar.</p>
+  <p id="pushTopicStatus" class="form-note" role="status"></p>
+ </section>
  <div id="memberStats" hidden><div class="list-card"><h2>Mein Tourenbuch</h2><label class="field" for="statsYear">Jahr</label><select id="statsYear" onchange="loadStats()"></select><div class="stat-number" id="myRideCount">–</div><div class="meta">Absolvierte Touren</div><p id="myRideKm" class="form-note"></p><p id="statsMsg" class="form-note" role="status"></p><h3>Meine absolvierten Touren</h3><div id="myTours"></div></div>
  <div class="list-card"><h2>Top 5 des Jahres</h2><div id="topFive"></div><p class="form-note">Es zählen bestätigte Teilnahmen. Sichtbar sind nur Mitglieder, die der Anzeige zugestimmt haben.</p></div></div>
 </section>
@@ -603,6 +647,11 @@ button,a.secondary{overflow-wrap:anywhere}
  <h1>Mitglieder freischalten</h1>
  <div class="list-card"><p id="memberApprovalsStatus" class="form-note" role="status"></p><div id="memberApprovalsRows"></div></div>
 </section>
+<dialog id="emergencyDialog" class="terms-dialog" aria-label="Notfallkontakt">
+ <h2 id="emergencyDialogTitle">Notfallkontakt</h2><p class="notice">Nur im Notfall verwenden.</p>
+ <p id="emergencyDialogName" role="status"></p><a id="emergencyDialogPhone" hidden></a>
+ <button type="button" class="secondary" id="closeEmergencyDialog">Schließen</button>
+</dialog>
 <section id="admin" class="page">
  <button class="back" type="button" onclick="showPage('profile')">← Mein Bereich</button><h1 class="admin-overview-heading">Orga-Bereich</h1><button id="directTourBack" type="button" class="back" onclick="showPage('tours')">← Zurück zu den Touren</button><p id="adminStatus" class="auth-status" role="status"></p>
  <div id="adminContent" hidden>
@@ -828,6 +877,8 @@ button,a.secondary{overflow-wrap:anywhere}
 <script src="./leaflet.js"></script>
 <script src="./tour-gpx-editor.js"></script>
 <script src="./tour-drafts.js"></script>
+<script src="./notification-topics.js"></script>
+<script src="./emergency-contact.js"></script>
 <script>
 // Tourdetails und Galerie lesen dieselben Alben über die Supabase-RPCs.
 const albumPageSize = 24;
@@ -1127,7 +1178,7 @@ function androidRecordPage(id){
  if(prev?.kugAndroidPage===next.kugAndroidPage&&prev?.tourId===next.tourId)return;
  history.pushState(next,'');
 }
-function showPage(id){
+function showPage(id){if(id!=='admin'&&el('emergencyDialog').open)el('emergencyDialog').close();
  if(recoveryMode)id='profile';
  if(id!==document.querySelector('.page.active')?.id&&el('galleryLightbox').open)closeGalleryPhoto();
  if(id!=='gallery'&&el('gallery').classList.contains('active')&&galleryMutationBusy&&galleryAdminAllowed())return;
@@ -1343,7 +1394,7 @@ function renderSignupEmailHint(){
  el('signupEmailText').textContent=signupMailSent?'Prüfe jetzt deinen Posteingang und unbedingt auch den Spam- oder Junk-Mail-Ordner. Öffne den Bestätigungslink. Danach wartet deine Mitgliedschaft auf die Freischaltung durch das Orga-Team.':signupMode?'Nach der Registrierung erhältst du eine Bestätigungs-E-Mail. Falls sie nicht im Posteingang ist, bitte unbedingt im Spam- oder Junk-Mail-Ordner nachsehen.':'Bitte prüfe auch deinen Spam- oder Junk-Mail-Ordner auf die Bestätigungs-E-Mail.';
 }
 function showTerms(){const menu=el('quickMenu');if(menu)menu.hidden=true;const dialog=el('termsDialog');if(!dialog.open){dialog.showModal();dialog.scrollTop=0;}}
-function setSignupMode(active){signupMode=active;if(active)signupMailSent=false;renderSignupEmailHint();el('signupTownField').hidden=!active;el('signupTown').required=active;el('signupTown').value='';el('signupTown').setCustomValidity('');el('signupConsent').hidden=!active;el('signupTermsAgree').required=active;el('signupTermsAgree').checked=false;el('signupPasswordRepeat').hidden=!active;el('memberPasswordRepeat').required=active;el('memberPasswordRepeat').value='';el('memberPasswordRepeat').setCustomValidity('');el('memberPassword').minLength=active?8:0;el('forgotPassword').hidden=active;el('authSubmit').textContent=active?'Mitgliedskonto erstellen':'Einloggen';el('authModeButton').textContent=active?'Zurück zum Einloggen':'Mitgliedskonto erstellen';el('memberPassword').autocomplete=active?'new-password':'current-password';authMsg(active?'Registriere dich mit deiner E-Mail-Adresse.':'Bitte melde dich an.');}
+function setSignupMode(active){signupMode=active;el('signupEmergency').hidden=!active;el('signupEmergencyName').value='';el('signupEmergencyPhone').value='';if(active)signupMailSent=false;renderSignupEmailHint();el('signupTownField').hidden=!active;el('signupTown').required=active;el('signupTown').value='';el('signupTown').setCustomValidity('');el('signupConsent').hidden=!active;el('signupTermsAgree').required=active;el('signupTermsAgree').checked=false;el('signupPasswordRepeat').hidden=!active;el('memberPasswordRepeat').required=active;el('memberPasswordRepeat').value='';el('memberPasswordRepeat').setCustomValidity('');el('memberPassword').minLength=active?8:0;el('forgotPassword').hidden=active;el('authSubmit').textContent=active?'Mitgliedskonto erstellen':'Einloggen';el('authModeButton').textContent=active?'Zurück zum Einloggen':'Mitgliedskonto erstellen';el('memberPassword').autocomplete=active?'new-password':'current-password';authMsg(active?'Registriere dich mit deiner E-Mail-Adresse.':'Bitte melde dich an.');}
 const defaultTourImage='https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1100';
 function safeHttps(value){try{const u=new URL(String(value||'').trim());return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}}
 function vipDayTour(t){return !!t&&t.starts_on===t.ends_on&&!!profile?.approved&&!!(profile.is_vip||profile.is_head);}
@@ -2318,13 +2369,13 @@ function checked(result){if(result.error)throw result.error;return result.data;}
 function message(id,error,fallbackText){el(id).textContent=fallbackText+(error?.message?' ('+error.message+')':'');}
 function epochOk(token){return token===revision;}
 function authVisible(){el('ridePrefs').hidden=!member||recoveryMode||recoveryPending;if(!el('ridePrefs').hidden)syncRideProfile();syncMemberApprovalAccess();syncBroadcastAccess();syncMerchAccess();syncGalleryAccess();syncAvatarAccess();syncEventAccess();syncSuggestionAccess();syncNewsAccess();renderCommunity();if(member){signupMailSent=false;if(signupMode)setSignupMode(false);}renderSignupEmailHint();renderNotifications();el('homeLogin').hidden=!!member;el('authForm').hidden=!!member||recoveryMode||recoveryPending;el('recoveryForm').hidden=!recoveryMode;el('memberPanel').hidden=!member||recoveryMode;el('memberSettings').hidden=!member||recoveryMode;el('memberStats').hidden=!approved||recoveryMode;el('adminLink').hidden=!isAdmin;const ownBadges=memberBadgeKeys(profile);el('memberRole').hidden=!ownBadges.length;el('memberRole').replaceChildren();if(ownBadges.length)el('memberRole').append(renderRoleBadges(ownBadges));el('adminContent').hidden=!isAdmin;}
-function clearPrivate(){clearTourDrafts();resetRideFeatures();clearPrivateTourGpx();closeTownGate();el('profileTown').value='';el('profileTownStatus').textContent='';clearMemberApprovals();clearBroadcast();focusedNotificationEvent=null;clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;roleControls={can_manage:false,protected_ids:[]};roleStatusBusy=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;clearCommunity();clearNewsAdmin();clearNewsComments();clearSuggestionPrivate();clearEventPrivate();clearAvatarPrivate();clearGalleryPrivate();clearMerchPrivate();}
+function clearPrivate(){clearEmergencyContact();clearPushTopics();clearTourDrafts();resetRideFeatures();clearPrivateTourGpx();closeTownGate();el('profileTown').value='';el('profileTownStatus').textContent='';clearMemberApprovals();clearBroadcast();focusedNotificationEvent=null;clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;roleControls={can_manage:false,protected_ids:[]};roleStatusBusy=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;clearCommunity();clearNewsAdmin();clearNewsComments();clearSuggestionPrivate();clearEventPrivate();clearAvatarPrivate();clearGalleryPrivate();clearMerchPrivate();}
 function resetSession(){member=null;clearPrivate();tours=[];selectedTourId=null;nextTourId=null;liveTours=false;authVisible();if(!publicTourBusy)loadPublicNextTour();if(el('admin').classList.contains('active'))showPage('profile');}
 function fillYears(id){const n=el(id),y=Number(today().slice(0,4));for(let i=y+2;i>=y-5;i--){const o=new Option(String(i),String(i));n.add(o);}n.value=String(y);}
 fillYears('statsYear');fillYears('adminYear');
 async function login(e){e.preventDefault();if(!ready())return;authMsg('Anmeldung läuft …');try{checked(await db.auth.signInWithPassword(credentials()));el('memberPassword').value='';await refreshMember();}catch(e){message('authStatus',e,'Anmeldung fehlgeschlagen.');}}
 el('authForm').addEventListener('submit',e=>{if(signupMode){e.preventDefault();signUp();}else login(e);});
-async function signUp(){if(!signupMode||!el('authForm').reportValidity()||!ready())return;if(!el('signupTermsAgree').checked){authMsg('Bitte lies und akzeptiere die Teilnahmebedingungen.');el('signupTermsAgree').focus();return;}if(el('memberPassword').value.length<8){authMsg('Bitte ein Passwort mit mindestens 8 Zeichen wählen.');return;}if(el('memberPassword').value!==el('memberPasswordRepeat').value){authMsg('Die Passwörter stimmen nicht überein.');el('memberPasswordRepeat').focus();return;}const town=readTown('signupTown');if(!town)return;authMsg('Konto wird erstellt …');try{const data=checked(await db.auth.signUp({...credentials(),options:{emailRedirectTo:location.origin+location.pathname,data:{kug_terms_accepted:true,kug_terms_version:TERMS_VERSION,kug_town:town}}}));el('memberPassword').value='';setSignupMode(false);signupMailSent=!data.session;renderSignupEmailHint();if(data.session)await refreshMember();else{authMsg('Bitte bestätige deine E-Mail-Adresse.');el('signupEmailHint').scrollIntoView({behavior:'smooth',block:'center'});}}catch(e){message('authStatus',e,'Registrierung fehlgeschlagen.');}}
+async function signUp(){if(!signupMode||!el('authForm').reportValidity()||!ready())return;if(!el('signupTermsAgree').checked){authMsg('Bitte lies und akzeptiere die Teilnahmebedingungen.');el('signupTermsAgree').focus();return;}if(el('memberPassword').value.length<8){authMsg('Bitte ein Passwort mit mindestens 8 Zeichen wählen.');return;}if(el('memberPassword').value!==el('memberPasswordRepeat').value){authMsg('Die Passwörter stimmen nicht überein.');el('memberPasswordRepeat').focus();return;}const town=readTown('signupTown');if(!town)return;let emergency;try{emergency=readEmergencyContact('signup');}catch(error){authMsg(error.message);return;}authMsg('Konto wird erstellt …');try{const data=checked(await db.auth.signUp({...credentials(),options:{emailRedirectTo:location.origin+location.pathname,data:{kug_terms_accepted:true,kug_terms_version:TERMS_VERSION,kug_town:town,...(emergency?{kug_signup_emergency:emergency}:{})}}}));el('memberPassword').value='';setSignupMode(false);signupMailSent=!data.session;renderSignupEmailHint();if(data.session)await refreshMember();else{authMsg('Bitte bestätige deine E-Mail-Adresse.');el('signupEmailHint').scrollIntoView({behavior:'smooth',block:'center'});}}catch(e){message('authStatus',e,'Registrierung fehlgeschlagen.');}}
 async function requestPasswordReset(){
  if(signupMode||member||resetRequestBusy||!ready())return;
  const email=el('memberEmail');
@@ -2411,7 +2462,7 @@ async function refreshMember(preserveTourEditor=false){if(recoveryMode||recovery
  if(!epochOk(token))return;profile=checked(p);tours=checked(ts)||[];myRegs=checked(rs)||[];liveTours=true;if(approved&&!profile?.approved){clearImageCache();clearAvatarPrivate();}approved=!!profile?.approved;isAdmin=approved&&!!(profile?.is_admin||profile?.is_head);if(!approved)clearCommunity();authVisible();loadCommunityCount();if(approved&&el('community').classList.contains('active'))loadCommunity();
  el('memberIdentity').textContent=profile?.display_name||u.email||'Mitglied';el('memberApproval').textContent=approved?'Mitgliedschaft freigeschaltet':'Deine Mitgliedschaft wartet auf Freischaltung.';el('memberApproval').className=approved?'pill ok':'pill wait';
  el('displayName').value=profile?.display_name||'';el('rankingOptIn').checked=!!profile?.show_in_ranking;authMsg('Du bist eingeloggt.');
- renderTours();renderDetail();loadNotifications();openPendingNotification();if(el('notifications').classList.contains('active'))loadDeliveryPreferences();if(approved&&el('profile').classList.contains('active'))loadStats();if(isAdmin&&el('admin').classList.contains('active')){if(preserveTourEditor)loadAdminRegistrations();else loadAdmin();}if(!isAdmin&&el('admin').classList.contains('active'))showPage('profile');if(isAdmin&&el('newsadmin').classList.contains('active')&&newsAdminOwner!==u.id)loadNewsAdmin(0);
+ renderTours();renderDetail();loadNotifications();openPendingNotification();if(el('notifications').classList.contains('active'))loadDeliveryPreferences();if(el('profile').classList.contains('active')){loadEmergencyContact();loadPushTopics();if(approved)loadStats();}if(isAdmin&&el('admin').classList.contains('active')){if(preserveTourEditor)loadAdminRegistrations();else loadAdmin();}if(!isAdmin&&el('admin').classList.contains('active'))showPage('profile');if(isAdmin&&el('newsadmin').classList.contains('active')&&newsAdminOwner!==u.id)loadNewsAdmin(0);
  }catch(e){if(!epochOk(token))return;resetSession();message('authStatus',e,'Mitgliedsdaten konnten nicht geladen werden.');renderTours();renderDetail();}}
 function clearHomeAvailability(){
  homeAvailabilityRevision++;
@@ -2761,6 +2812,7 @@ function renderMembers(){
    const del=button('Mitglied löschen',()=>deleteMember(m.member_id));del.classList.add('member-delete');del.disabled=memberDeleteBusy;
    controls.append(del);n.append(controls);
   }
+  n.append(button('Notfallkontakt anzeigen',()=>showAdminEmergency(m.member_id,m.display_name)));
   root.append(n);
  }
 }
@@ -3287,7 +3339,7 @@ if(androidBackEnabled){
 setupBroadcast();el('notifyTourParticipants').onclick=()=>openBroadcast('tour',selectedTourId);
 const tourListHeroImage=el('home').querySelector('.design-hero>img')?.cloneNode();
 if(tourListHeroImage){tourListHeroImage.removeAttribute('id');tourListHeroImage.alt='';el('tourListHero').append(tourListHeroImage);}
-setupRideFeatures();bindTourGpxEditor();bindTourDrafts();renderTours();renderDetail();loadCommunityCount();renderCommunity();if(!db){publicTourState='error';renderHomeTour();}if(recoveryPending){showPage('profile');authVisible();authMsg('Link zum Zurücksetzen wird geprüft …');}
+setupRideFeatures();bindTourGpxEditor();bindTourDrafts();bindPushTopics();bindEmergencyContact();renderTours();renderDetail();loadCommunityCount();renderCommunity();if(!db){publicTourState='error';renderHomeTour();}if(recoveryPending){showPage('profile');authVisible();authMsg('Link zum Zurücksetzen wird geprüft …');}
 if(db){db.auth.onAuthStateChange((event)=>{
  if(event==='PASSWORD_RECOVERY'){setTimeout(beginPasswordRecovery,0);return;}
  if(event==='SIGNED_OUT'){endPasswordRecovery();revision++;resetSession();renderTours();renderDetail();if(!recoveryBusy)authMsg('Du bist abgemeldet.');return;}

@@ -5,6 +5,7 @@ function resetRideFeatures(){
   ++rideProfileVersion;
   rideProfileOwner=null;
   ridePreferences=null;
+  el('birthdayAllowed').checked=false;
   if(el('tourNavigationDialog').open)el('tourNavigationDialog').close();
   for(const id of ['rideCheckinRows','rideReviewRows','routeActions'])el(id).replaceChildren();
   ++routeDialogVersion;
@@ -52,6 +53,7 @@ async function syncRideProfile(force=false){
     el('birthdayDay').value=prefs.day??'';
     el('birthdayYear').value=prefs.year??'';
     el('preferredNavigator').value=prefs.navigator||'';
+    el('birthdayAllowed').checked=!!prefs.birthday_push;
     el('ridePrefsFields').disabled=false;
     const years=el('statsYear');
     for(const year of history.data||[]){
@@ -85,7 +87,7 @@ async function saveRidePreferences(rpc,args){
 }
 function saveRideBirthday(event){
   event.preventDefault();
-  return saveRidePreferences('kug_save_birthdate',{
+  return saveRidePreferences('kug_save_birthday',{p_enabled:el('birthdayAllowed').checked,
     p_month:el('birthdayMonth').valueAsNumber||null,p_day:el('birthdayDay').valueAsNumber||null,
     p_year:el('birthdayYear').valueAsNumber||null
   });
