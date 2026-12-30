@@ -115,7 +115,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 #tourLifecycle h3{margin-top:0}
 .danger-button{width:100%;padding:13px;border:1px solid #bd626b;border-radius:12px;background:#572632;color:#ffe4e4;font-weight:700;margin:8px 0 0}
 #cancelReason{min-height:80px}
-#tourDeleteHint{margin-top:8px}
+#leaveTour:not([hidden]){display:block;width:100%;margin-top:12px;min-height:44px;border:1px solid #ff8694;color:#fff4f5;background:#722b38}
 #manualRegistration{border-top:1px solid #365573;border-bottom:1px solid #365573;padding:14px 0;margin:12px 0}
 #manualRegistration h3{margin:0 0 6px}
 #manualRegistration input,#manualRegistration select{display:block;min-width:0;max-width:100%;width:100%;font-size:16px}
@@ -411,7 +411,7 @@ button,a.secondary{overflow-wrap:anywhere}
  </section>
  <div id="detailOwnRegistration"><div id="ownTourRegistration"><div class="notice" id="tourStatus" role="status">Anmeldung nur für freigeschaltete Mitglieder. Der Termin ist vorläufig.</div>
  <div id="rideRoleBox" hidden><label class="field" for="rideRole">Ich nehme teil als</label><select id="rideRole"><option value="">Bitte auswählen</option><option value="driver">Fahrer:in</option><option value="passenger">Sozia / Sozius</option></select><button class="secondary" id="saveRideRole" type="button" hidden onclick="saveRideRole()">Fahrttyp speichern</button></div><button class="primary" id="joinTour" disabled onclick="changeRegistration(true)">✓ Zur Tour anmelden</button>
- <button class="secondary" id="leaveTour" type="button" onclick="changeRegistration(false)" hidden>Anmeldung zurückziehen</button></div></div>
+ <button class="secondary" id="leaveTour" type="button" onclick="changeRegistration(false)" hidden>Von der Tour abmelden</button></div></div>
  <button id="editSelectedTour" class="secondary" type="button" onclick="openAdminTour(selectedTourId)" hidden>Tour bearbeiten</button><button id="notifyTourParticipants" class="secondary" type="button" hidden>Teilnehmende benachrichtigen</button>
 </section>
 <section id="suggestions" class="page">
@@ -660,8 +660,7 @@ button,a.secondary{overflow-wrap:anywhere}
    <p class="form-note" id="cancelledReasonText" hidden></p>
    <button id="cancelTourBtn" class="danger-button" type="button" onclick="changeTourCancellation(true)">Tour absagen</button>
    <button id="restoreTourBtn" class="secondary" type="button" onclick="changeTourCancellation(false)" hidden>Tour wieder aktivieren</button>
-   <button id="deleteTourBtn" class="danger-button" type="button" onclick="deleteSelectedTour()" disabled>Tour löschen</button>
-   <p class="form-note" id="tourDeleteHint">Löschen nur ohne Anmeldungen möglich.</p>
+   <button id="deleteTourBtn" class="danger-button" type="button" onclick="deleteSelectedTour()" disabled hidden>Abgesagte Tour endgültig löschen</button>
    <p class="form-note" id="tourActionMsg" role="status"></p>
   </div>
  </div>
@@ -1340,7 +1339,7 @@ function updateDateLimits(){
 }
 const tourImageBucket='kug-tour-images', imageRefPrefix='kug-file:';
 let imageEpoch=0, imageCache=new Map(), imageObjectUrls=new Set(), detailImageRevision=0;
-let imagePickRevision=0, formImageRef=null, formImageBlob=null, formImagePreviewUrl=null, formImageUploadedRef=null, imageProcessing=false, tourSaving=false, tourLifecycleBusy=false, adminRegCount=null, regMutationBusy=false, adminRegRows=null, adminRegTourId=null;
+let imagePickRevision=0, formImageRef=null, formImageBlob=null, formImagePreviewUrl=null, formImageUploadedRef=null, imageProcessing=false, tourSaving=false, tourLifecycleBusy=false, regMutationBusy=false, adminRegRows=null, adminRegTourId=null;
 function storageImagePath(ref){if(typeof ref!=='string'||!ref.startsWith(imageRefPrefix))return '';const p=ref.slice(imageRefPrefix.length);return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$/i.test(p)?p:'';}
 function mapsUrl(place,directions=true){const value=String(place||'').trim();return value?'https://www.google.com/maps/'+(directions?'dir/?api=1&destination=':'search/?api=1&query=')+encodeURIComponent(value):'';}
 function setMapLink(id,place,directions){const a=el(id),href=mapsUrl(place,directions);a.hidden=!href;if(href)a.href=href;else a.removeAttribute('href');}
@@ -1373,14 +1372,15 @@ function tourListImage(t){
 }
 function revokeFormImagePreview(){if(formImagePreviewUrl){URL.revokeObjectURL(formImagePreviewUrl);formImagePreviewUrl=null;}}
 function setImageFormBusy(){const busy=tourSaving||tourLifecycleBusy||regMutationBusy;el('tourSaveBtn').disabled=busy||imageProcessing;el('tourImageFile').disabled=busy;el('removeTourImage').disabled=busy;el('newTourBtn').disabled=busy;el('adminTourSelect').disabled=busy;updateLifecycleButtons();updateRegistrationButtons();}
-function updateLifecycleButtons(){const busy=tourSaving||tourLifecycleBusy||regMutationBusy||imageProcessing,t=tours.find(x=>x.id===el('adminTourSelect').value);el('markTourDeparted').disabled=busy||!t;el('cancelTourBtn').disabled=busy||!t;el('restoreTourBtn').disabled=busy||!t;el('deleteTourBtn').disabled=busy||!t||adminRegCount!==0;}
+function canDeleteCancelledTour(t){return approved&&!!profile?.is_head&&!!t?.cancelled_at;}
+function updateLifecycleButtons(){const busy=tourSaving||tourLifecycleBusy||regMutationBusy||imageProcessing,t=tours.find(x=>x.id===el('adminTourSelect').value);el('markTourDeparted').disabled=busy||!t;el('cancelTourBtn').disabled=busy||!t;el('restoreTourBtn').disabled=busy||!t;const remove=el('deleteTourBtn');remove.hidden=!canDeleteCancelledTour(t);remove.disabled=busy||remove.hidden;}
 function renderLifecycle(t){
- adminRegCount=null;el('tourLifecycle').hidden=!t;el('cancelReason').value='';
+ el('tourLifecycle').hidden=!t;el('cancelReason').value='';
  const cancelled=!!t?.cancelled_at;el('tourOpen').disabled=cancelled;el('adminTourState').textContent=cancelled?'ABGESAGT':'Aktiv';el('adminTourState').className=cancelled?'pill cancelled':'pill ok';
  el('cancelReasonBox').hidden=cancelled;el('cancelTourBtn').hidden=cancelled;el('restoreTourBtn').hidden=!cancelled;
  el('cancelledReasonText').hidden=!cancelled||!t?.cancellation_reason;el('cancelledReasonText').textContent=t?.cancellation_reason||'';
  el('markTourDeparted').hidden=!t||cancelled||t.starts_on!==today()||!!t.actual_departure_at;
- el('tourDeleteHint').textContent='Prüfe Anmeldungen …';updateLifecycleButtons();
+ updateLifecycleButtons();
 }
 el('markTourDeparted').onclick=async()=>{
  const t=currentAdminTour();
@@ -1393,7 +1393,7 @@ el('markTourDeparted').onclick=async()=>{
  finally{tourLifecycleBusy=false;setImageFormBusy();}
 };
 async function runTourLifecycle(kind,t,reason=null){
- if(!isAdmin||tourSaving||tourLifecycleBusy||regMutationBusy||imageProcessing||!t)return;
+ if(!isAdmin||tourSaving||tourLifecycleBusy||regMutationBusy||imageProcessing||!t||(kind==='delete'&&!canDeleteCancelledTour(t)))return;
  const userId=member?.id, select=el('adminTourSelect');
  tourLifecycleBusy=true;setImageFormBusy();el('tourActionMsg').textContent='Änderung wird gespeichert …';
  try{
@@ -1403,12 +1403,10 @@ async function runTourLifecycle(kind,t,reason=null){
   }else checked(await db.rpc('admin_cancel_tour',{p_id:t.id,p_cancelled:kind==='cancel',p_reason:kind==='cancel'?reason:null}));
   await refreshMember();
   if(!isAdmin||member?.id!==userId)return;
-  if(kind==='delete'){el('tourAdminMsg').textContent='Tour gelöscht.';}else el('tourActionMsg').textContent=kind==='cancel'?'Tour abgesagt. Anmeldungen bleiben gespeichert.':'Tour wieder aktiviert. Die Anmeldung bleibt geschlossen.';
+  if(kind==='delete'){showPage('tours');el('tourListStatus').textContent='Abgesagte Tour endgültig gelöscht.';}else el('tourActionMsg').textContent=kind==='cancel'?'Tour abgesagt. Anmeldungen bleiben gespeichert.':'Tour wieder aktiviert. Die Anmeldung bleibt geschlossen.';
  }catch(e){
   if(isAdmin&&member?.id===userId){
-   if(kind==='delete'&&e?.code==='23503'&&e.message?.includes('album_photos_tour_fkey')){
-    el('tourActionMsg').textContent='Die Tour enthält Albumfotos. Lösche die Fotos vor dem Löschen der Tour. Ein Album zu einer abgesagten Tour wird nach der Reaktivierung wieder sichtbar.';
-   }else message('tourActionMsg',e,'Änderung fehlgeschlagen.');
+   message('tourActionMsg',e,'Änderung fehlgeschlagen.');
   }
  }finally{tourLifecycleBusy=false;setImageFormBusy();}
 }
@@ -1419,8 +1417,8 @@ function changeTourCancellation(cancel){
  return runTourLifecycle(cancel?'cancel':'restore',t,reason);
 }
 function deleteSelectedTour(){
- const t=tours.find(x=>x.id===el('adminTourSelect').value);if(!isAdmin||!t||adminRegCount!==0||tourSaving||tourLifecycleBusy||regMutationBusy||imageProcessing)return;
- if(!confirm('Tour „'+t.title+'“ endgültig löschen? Die Tour kann nicht wiederhergestellt werden.'))return;
+ const t=tours.find(x=>x.id===el('adminTourSelect').value);if(!canDeleteCancelledTour(t)||tourSaving||tourLifecycleBusy||regMutationBusy||imageProcessing)return;
+ if(!confirm('Tour „'+t.title+'“ endgültig löschen? Die Tour, alle Anmeldungen und die Warteliste werden dauerhaft entfernt.'))return;
  return runTourLifecycle('delete',t);
 }
 function showFormImage(url){const img=el('tourImagePreview');img.hidden=!url;img.onerror=()=>{img.hidden=true;};if(url)img.src=url;else img.removeAttribute('src');}
@@ -2301,7 +2299,7 @@ function checked(result){if(result.error)throw result.error;return result.data;}
 function message(id,error,fallbackText){el(id).textContent=fallbackText+(error?.message?' ('+error.message+')':'');}
 function epochOk(token){return token===revision;}
 function authVisible(){el('ridePrefs').hidden=!member||recoveryMode||recoveryPending;if(!el('ridePrefs').hidden)syncRideProfile();syncMemberApprovalAccess();syncBroadcastAccess();syncMerchAccess();syncGalleryAccess();syncAvatarAccess();syncEventAccess();syncSuggestionAccess();syncNewsAccess();renderCommunity();if(member){signupMailSent=false;if(signupMode)setSignupMode(false);}renderSignupEmailHint();renderNotifications();el('homeLogin').hidden=!!member;el('authForm').hidden=!!member||recoveryMode||recoveryPending;el('recoveryForm').hidden=!recoveryMode;el('memberPanel').hidden=!member||recoveryMode;el('memberSettings').hidden=!member||recoveryMode;el('memberStats').hidden=!approved||recoveryMode;el('adminLink').hidden=!isAdmin;const ownBadges=memberBadgeKeys(profile);el('memberRole').hidden=!ownBadges.length;el('memberRole').replaceChildren();if(ownBadges.length)el('memberRole').append(renderRoleBadges(ownBadges));el('adminContent').hidden=!isAdmin;}
-function clearPrivate(){resetRideFeatures();clearPrivateTourGpx();closeTownGate();el('profileTown').value='';el('profileTownStatus').textContent='';clearMemberApprovals();clearBroadcast();focusedNotificationEvent=null;clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;adminRegCount=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;roleControls={can_manage:false,protected_ids:[]};roleStatusBusy=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;clearCommunity();clearNewsAdmin();clearNewsComments();clearSuggestionPrivate();clearEventPrivate();clearAvatarPrivate();clearGalleryPrivate();clearMerchPrivate();}
+function clearPrivate(){resetRideFeatures();clearPrivateTourGpx();closeTownGate();el('profileTown').value='';el('profileTownStatus').textContent='';clearMemberApprovals();clearBroadcast();focusedNotificationEvent=null;clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;roleControls={can_manage:false,protected_ids:[]};roleStatusBusy=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;clearCommunity();clearNewsAdmin();clearNewsComments();clearSuggestionPrivate();clearEventPrivate();clearAvatarPrivate();clearGalleryPrivate();clearMerchPrivate();}
 function resetSession(){member=null;clearPrivate();tours=[];selectedTourId=null;nextTourId=null;liveTours=false;authVisible();if(!publicTourBusy)loadPublicNextTour();if(el('admin').classList.contains('active'))showPage('profile');}
 function fillYears(id){const n=el(id),y=Number(today().slice(0,4));for(let i=y+2;i>=y-5;i--){const o=new Option(String(i),String(i));n.add(o);}n.value=String(y);}
 fillYears('statsYear');fillYears('adminYear');
@@ -2620,18 +2618,42 @@ function mountOwnTourRegistration(inEditor){
  if(controls.parentElement!==slot)slot.append(controls);
  controls.hidden=inEditor&&!ownRegistrationTour();
 }
+function canLeaveTour(t,registration){
+ return !!t&&!!registration&&!registration.attended&&(!!t.cancelled_at||(!t.actual_departure_at&&t.starts_on>=today()));
+}
 function renderOwnTourRegistration(t){
- const r=myRegs.find(x=>x.tour_id===t?.id);const join=el('joinTour'),leave=el('leaveTour');join.hidden=false;join.disabled=true;leave.hidden=true;leave.disabled=true;leave.textContent='Anmeldung zurückziehen';const roleBox=el('rideRoleBox'),role=el('rideRole');roleBox.hidden=true;el('saveRideRole').hidden=true;role.value=r?.participation_role||'';
+ const r=myRegs.find(x=>x.tour_id===t?.id);const join=el('joinTour'),leave=el('leaveTour');join.hidden=false;join.disabled=true;leave.hidden=true;leave.disabled=true;leave.textContent='Von der Tour abmelden';const roleBox=el('rideRoleBox'),role=el('rideRole');roleBox.hidden=true;el('saveRideRole').hidden=true;role.value=r?.participation_role||'';
  el('ownTourRegistration').hidden=!t;
  if(!t){join.hidden=true;return;}
  el('tourStatus').className=t.cancelled_at?'notice cancelled-note':'notice';
  if(t.actual_departure_at&&!r&&!t.cancelled_at){join.hidden=true;el('tourStatus').textContent='Diese Tour ist bereits abgefahren.';return;}
- if(t.cancelled_at){join.hidden=true;leave.hidden=true;el('tourStatus').textContent='Diese Tour wurde abgesagt.'+(t.cancellation_reason?'\n'+t.cancellation_reason:'')+(r?'\nDeine bisherige Anmeldung bleibt gespeichert.':'');return;}
- if(r){roleBox.hidden=!approved||!!r.attended||t.starts_on<=today();el('saveRideRole').hidden=roleBox.hidden;join.hidden=true;leave.hidden=!!r.attended||t.starts_on<=today();leave.disabled=leave.hidden;if(r.approval_status==='pending'){leave.textContent='Anfrage zurückziehen';el('tourStatus').textContent=r.status==='registered'?'Deine Anmeldung wartet auf die Bestätigung durch das Orga-Team. Dein Platz ist vorläufig reserviert.':'Deine Anfrage wartet auf die Bestätigung durch das Orga-Team. Du stehst vorläufig auf der Warteliste.';return;}el('tourStatus').textContent=r.status==='waitlist'?'Du stehst auf der Warteliste. Bei einem freien Platz kannst du automatisch nachrücken.':r.attended?'Deine Teilnahme wurde bestätigt.':r.vip_extra?'Du hast einen festen Zusatzplatz.':'Du hast einen festen Platz.';return;}
+ if(t.cancelled_at){join.hidden=true;leave.hidden=!canLeaveTour(t,r);leave.disabled=leave.hidden;el('tourStatus').textContent='Diese Tour wurde abgesagt.'+(t.cancellation_reason?'\n'+t.cancellation_reason:'')+(r?'\nDeine bisherige Anmeldung bleibt gespeichert.':'');return;}
+ if(r){roleBox.hidden=!approved||!!r.attended||t.starts_on<=today();el('saveRideRole').hidden=roleBox.hidden;join.hidden=true;leave.hidden=!canLeaveTour(t,r);leave.disabled=leave.hidden;if(r.approval_status==='pending'){leave.textContent='Touranfrage zurückziehen';el('tourStatus').textContent=r.status==='registered'?'Deine Anmeldung wartet auf die Bestätigung durch das Orga-Team. Dein Platz ist vorläufig reserviert.':'Deine Anfrage wartet auf die Bestätigung durch das Orga-Team. Du stehst vorläufig auf der Warteliste.';return;}el('tourStatus').textContent=r.status==='waitlist'?'Du stehst auf der Warteliste. Bei einem freien Platz kannst du automatisch nachrücken.':r.attended?'Deine Teilnahme wurde bestätigt.':r.vip_extra?'Du hast einen festen Zusatzplatz.':'Du hast einen festen Platz.';return;}
  if(!member){join.disabled=false;join.textContent='Einloggen zur Anmeldung';el('tourStatus').textContent='Bitte melde dich zuerst im Mitgliederbereich an.';return;}
  join.textContent=needsTourApproval()?'Touranmeldung anfragen':'Zur Tour anmelden';if(!approved){el('tourStatus').textContent='Anmeldung erst nach Mitgliederfreischaltung möglich.';return;}
  if(!registrationAvailable(t)){el('tourStatus').textContent='Die Anmeldung ist geschlossen.';return;}roleBox.hidden=false;join.disabled=false;el('tourStatus').textContent=needsTourApproval()?'Deine Anfrage muss vom Orga-Team bestätigt werden. Ein freier Platz wird bis zur Entscheidung reserviert; sonst kommst du vorläufig auf die Warteliste.':vipDayTour(t)?'Als VIP ist die Anmeldung bis zur Abfahrt möglich. Auch bei einer ausgebuchten Tagestour erhältst du einen festen Zusatzplatz.':priorityEligible(t)?'Die Anmeldung ist geöffnet. Mit deinem Status bekommst du auch bei einer ausgebuchten Tagestour einen festen Zusatzplatz.':'Die Anmeldung ist geöffnet. Sind alle Plätze belegt, kommst du auf die Warteliste.';}
-async function changeRegistration(join){if(!member){showPage('profile');return;}if(!db||!liveTours||join&&(!approved||!registrationAvailable(ownRegistrationTour())))return;const role=el('rideRole').value;if(join&&!['driver','passenger'].includes(role)){el('tourStatus').textContent='Bitte Fahrer:in oder Sozia / Sozius auswählen.';return;}const id=ownRegistrationTour()?.id,u=member.id;if(!id)return;el('joinTour').disabled=el('leaveTour').disabled=true;try{const q=join?db.from('registrations').insert({tour_id:id,user_id:u,participation_role:role}):db.from('registrations').delete().eq('tour_id',id).eq('user_id',u).select('tour_id');const data=checked(await q);await refreshMember(true);if(!join&&!data?.length)el('tourStatus').textContent='Abmeldung nicht möglich. Bitte wende dich an das Orga-Team.';}catch(e){renderDetail();message('tourStatus',e,'Anmeldung konnte nicht geändert werden.');}}
+let ownRegistrationBusy=false;
+async function changeRegistration(join){
+ if(!member){showPage('profile');return;}
+ const tour=ownRegistrationTour(),user=member.id;
+ if(!db||!liveTours||!tour||ownRegistrationBusy)return;
+ const own=myRegs.find(row=>row.tour_id===tour.id),role=el('rideRole').value;
+ if(join&&(!approved||!registrationAvailable(tour)))return;
+ if(!join&&!canLeaveTour(tour,own))return;
+ if(join&&!['driver','passenger'].includes(role)){el('tourStatus').textContent='Bitte Fahrer:in oder Sozia / Sozius auswählen.';return;}
+ const stillHere=()=>member?.id===user&&ownRegistrationTour()?.id===tour.id;
+ ownRegistrationBusy=true;el('joinTour').disabled=el('leaveTour').disabled=true;
+ try{
+  const result=join?await db.from('registrations').insert({tour_id:tour.id,user_id:user,participation_role:role}):
+   await db.from('registrations').delete().eq('tour_id',tour.id).eq('user_id',user).select('tour_id');
+  const rows=checked(result);
+  ownRegistrationBusy=false;
+  await refreshMember(true);
+  if(!join&&stillHere())el('tourStatus').textContent=rows?.length?'Du bist von dieser Tour abgemeldet.':'Deine Anmeldung konnte nicht storniert werden. Bitte aktualisiere die Seite.';
+ }catch(error){
+  if(stillHere()){renderOwnTourRegistration(ownRegistrationTour());message('tourStatus',error,'Anmeldung konnte nicht geändert werden.');}
+ }finally{ownRegistrationBusy=false;}
+}
 async function saveRideRole(){const role=el('rideRole').value;const id=ownRegistrationTour()?.id;if(!id||!member||!approved||!['driver','passenger'].includes(role))return;try{const rows=checked(await db.from('registrations').update({participation_role:role}).eq('tour_id',id).eq('user_id',member.id).select('tour_id'));if(!rows?.length)throw Error('Änderung nicht möglich');await refreshMember(true);}catch(e){message('tourStatus',e,'Fahrttyp konnte nicht gespeichert werden.');}}
 el('profileForm').addEventListener('submit',async e=>{e.preventDefault();if(!member)return;const name=el('displayName').value.trim();if(!name){el('profileMsg').textContent='Bitte gib einen Nickname ein.';return;}try{checked(await db.from('members').update({display_name:name,show_in_ranking:el('rankingOptIn').checked}).eq('id',member.id).select('id').single());await refreshMember();el('profileMsg').textContent='Profil gespeichert.';}catch(e){if(e?.code==='23505')el('profileMsg').textContent='Dieser Nickname ist bereits vergeben. Bitte wähle einen anderen Namen.';else message('profileMsg',e,'Profil konnte nicht gespeichert werden.');}});
 function renderStatsRows(id,rows,empty){const root=el(id);root.replaceChildren();if(!rows.length){root.append(textNode('p',empty,'meta'));return;}for(const [i,r] of rows.entries()){const n=textNode('div','','stats-row');n.append(textNode('span',(id==='topFive'?(i+1)+'. ':'')+(r.display_name||'Unbenannt')),textNode('strong',String(r.rides)));root.append(n);}}
@@ -2897,20 +2919,19 @@ function renderRegistrationRows(t,rows){
 async function loadAdminRegistrations(){
  if(!isAdmin)return;
  const id=el('adminTourSelect').value,t=tours.find(x=>x.id===id),tick=++regRevision;
- adminRegCount=null;adminRegRows=null;adminRegTourId=null;updateLifecycleButtons();updateRegistrationButtons();
+ adminRegRows=null;adminRegTourId=null;updateLifecycleButtons();updateRegistrationButtons();
  if(!t){el('adminRegSummary').textContent='Bitte zuerst eine Tour auswählen.';el('adminRegistrations').replaceChildren();el('termsAuditRows').replaceChildren();return;}
  blank('adminRegistrations','Lade Teilnahmen …');blank('termsAuditRows','Lade Zustimmungen …');
  try{
   const [regResult,auditResult]=await Promise.all([db.from('registrations').select('user_id,status,attended,queue_no,participation_role,vip_extra,approval_status,terms_version,terms_accepted_at,terms_source').eq('tour_id',id).order('queue_no'),db.from('kug_terms_acceptance_log').select('user_id,version,accepted_at,source,recorded_by').eq('tour_id',id).order('accepted_at',{ascending:false})]);const rows=checked(regResult)||[];
   if(tick!==regRevision||!isAdmin||el('adminTourSelect').value!==id)return;
-  adminRegCount=rows.length;adminRegRows=rows;adminRegTourId=id;
-  el('tourDeleteHint').textContent=adminRegCount?'Löschen nicht möglich: Es sind Anmeldungen gespeichert. Bitte Tour absagen.':'Diese Tour hat keine Anmeldungen und kann gelöscht werden.';
+  adminRegRows=rows;adminRegTourId=id;
   updateLifecycleButtons();renderRegistrationRows(t,rows);fillRegistrationMemberSelect();
    const audit=el('termsAuditRows');audit.replaceChildren();
    if(auditResult.error)blank('termsAuditRows','Zustimmungsnachweise konnten nicht geladen werden.');
    else if(!auditResult.data?.length)blank('termsAuditRows','Noch keine dokumentierten Zustimmungen.');
    else for(const entry of auditResult.data){const person=directory.find(m=>m.member_id===entry.user_id),actor=directory.find(m=>m.member_id===entry.recorded_by);const row=textNode('div','','member-entry');row.append(textNode('strong',person?.display_name||'Mitglied'),textNode('span',new Date(entry.accepted_at).toLocaleString('de-AT',{timeZone:'Europe/Vienna',dateStyle:'short',timeStyle:'short'})+' Uhr · Version '+entry.version+(entry.source==='orga'?' · Orga: '+(actor?.display_name||'Orga-Team'):' · selbst bestätigt'),'meta'));audit.append(row);}
- }catch(e){if(tick===regRevision){adminRegCount=null;adminRegRows=null;adminRegTourId=null;el('tourDeleteHint').textContent='Anmeldungen konnten nicht geprüft werden. Löschen nicht verfügbar.';updateLifecycleButtons();updateRegistrationButtons();message('adminRegistrations',e,'Teilnahmen konnten nicht geladen werden.');}}
+ }catch(e){if(tick===regRevision){adminRegRows=null;adminRegTourId=null;updateLifecycleButtons();updateRegistrationButtons();message('adminRegistrations',e,'Teilnahmen konnten nicht geladen werden.');}}
 }
 async function loadAdminStats(){
  if(!isAdmin)return;
