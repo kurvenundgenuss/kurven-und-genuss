@@ -33,3 +33,11 @@
 .tour-map-interactive .leaflet-control-zoom a{width:36px;height:36px;line-height:36px}
 .tour-map-interactive .leaflet-tooltip{color:#102338;font-weight:700}
 .tour-map-note{margin:6px 0;color:#cee4f5;font-size:.83rem}
+.tour-list-tabs.has-drafts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tour-overview-draft{width:100%;margin:0 0 8px;padding:12px;min-height:44px;text-align:left}
+.tour-overview-draft .meta{display:block;margin-top:3px}
+.tour-editor-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.tour-editor-actions button{margin:0;min-height:44px}
+.tour-editor-actions .primary{grid-column:1/-1}
+.tour-preview-dialog{width:min(94vw,720px);max-height:90dvh}
+.tour-preview-dialog .details{white-space:pre-line}

@@ -341,13 +341,26 @@ button,a.secondary{overflow-wrap:anywhere}
   <h1>Touren</h1>
   <button id="newTourFromList" class="primary" type="button" onclick="newAdminTour()" hidden>＋ Neue Tour erstellen</button>
  </div>
- <div class="tour-list-tabs" role="tablist" aria-label="Touren nach Zeitraum">
+ <div id="tourPeriodTabs" class="tour-list-tabs" role="tablist" aria-label="Touren nach Zeitraum">
   <button id="tourUpcoming" type="button" role="tab" aria-selected="true" aria-controls="tourList">Bevorstehende Touren <span id="tourUpcomingCount">0</span></button>
   <button id="tourPast" type="button" role="tab" aria-selected="false" aria-controls="tourList" tabindex="-1">Vergangene Touren <span id="tourPastCount">0</span></button>
+  <button id="tourDrafts" type="button" role="tab" aria-selected="false" aria-controls="tourList" tabindex="-1" hidden>Entwürfe <span id="tourDraftCount">0</span></button>
  </div>
  <div id="tourList" role="tabpanel" aria-labelledby="tourUpcoming" tabindex="0"></div>
  <p id="tourListStatus" class="form-note" role="status"></p>
 </section>
+<dialog id="tourPreviewDialog" class="terms-dialog tour-preview-dialog" aria-label="Tourenvorschau">
+ <button class="back" type="button" id="closeTourPreview">← Zur Bearbeitung</button>
+ <p class="form-note">Vorschau für Mitglieder</p>
+ <img id="previewTourImage" class="tour-image" alt="Motorrad auf Tour" referrerpolicy="no-referrer" hidden>
+ <span id="previewTourTag" class="tag"></span>
+ <h1 id="previewTourTitle" class="tour-title"></h1>
+ <div id="previewTourDates" class="details"></div>
+ <p id="previewTourDescription" class="description"></p>
+ <section id="previewGpxCard" class="list-card" hidden><h2>Strecke</h2><p id="previewGpxSummary" class="form-note"></p><div id="previewGpxMap" class="tour-gpx-map" hidden></div></section>
+ <button class="primary" id="previewNavigation" type="button" disabled hidden>Navigation starten</button>
+ <button class="primary" id="previewRegistration" type="button" disabled>Zur Tour anmelden</button>
+</dialog>
 <section id="tourdetail" class="page">
  <button class="back" type="button" onclick="showPage('tours')">← Zurück zu den Touren</button>
  <img id="detailImage" class="tour-image" src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1100" alt="Motorrad auf Tour" referrerpolicy="no-referrer">
@@ -647,7 +660,12 @@ button,a.secondary{overflow-wrap:anywhere}
     <p class="form-note" id="tourReminderHint">Mit eingetragener Abfahrtszeit erhalten bestätigte Teilnehmende 24 Stunden vorher eine Erinnerung.</p>
    </details>
    <p id="tourUpdateNotice" class="form-note" hidden>Wichtige Änderungen werden bestätigten Teilnehmenden automatisch mitgeteilt. Anmeldungen und Warteliste bleiben bestehen.</p>
-   <button class="primary" type="submit" id="tourSaveBtn">Tour speichern</button><p id="tourAdminMsg" class="form-note" role="status"></p>
+   <div class="tour-editor-actions">
+    <button class="secondary" type="button" id="tourPreviewBtn">Vorschau</button>
+    <button class="secondary" type="button" id="saveTourDraftBtn">Als Entwurf speichern</button>
+    <button class="secondary" type="button" id="duplicateTourBtn" hidden>Als Entwurf duplizieren</button>
+    <button class="primary" type="submit" id="tourSaveBtn">Tour veröffentlichen</button>
+   </div><p id="tourAdminMsg" class="form-note" role="status"></p>
   </form>
   <div id="tourLifecycle" hidden>
    <button id="markTourDeparted" class="secondary" type="button" hidden>Abfahrt bestätigen</button>
@@ -809,6 +827,7 @@ button,a.secondary{overflow-wrap:anywhere}
 <script src="./tour-features.js"></script>
 <script src="./leaflet.js"></script>
 <script src="./tour-gpx-editor.js"></script>
+<script src="./tour-drafts.js"></script>
 <script>
 // Tourdetails und Galerie lesen dieselben Alben über die Supabase-RPCs.
 const albumPageSize = 24;
@@ -1137,7 +1156,7 @@ function showPage(id){
  clearCommunity();
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  const page=document.getElementById(id); if(page){page.classList.add('active');androidRecordPage(id);}
- if(id==='tours')renderTourCards();
+ if(id==='tours'){renderTourCards();if(isAdmin)loadTourDrafts();}
  document.querySelectorAll('nav button').forEach(b=>{const selected=b.dataset.page===(id==='tourdetail'?'tours':(id==='admin'||id==='memberapprovals')?'profile':id==='newsadmin'?'news':id==='suggestadmin'?'suggestions':(id==='eventadmin'||id==='merch'||id==='merchadmin')?'home':id); b.classList.toggle('active',selected); if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  document.body.classList.toggle('home-view',id==='home');
  syncAlbums();
@@ -1371,7 +1390,7 @@ function tourListImage(t){
  return img;
 }
 function revokeFormImagePreview(){if(formImagePreviewUrl){URL.revokeObjectURL(formImagePreviewUrl);formImagePreviewUrl=null;}}
-function setImageFormBusy(){const busy=tourSaving||tourLifecycleBusy||regMutationBusy;el('tourSaveBtn').disabled=busy||imageProcessing;el('tourImageFile').disabled=busy;el('removeTourImage').disabled=busy;el('newTourBtn').disabled=busy;el('adminTourSelect').disabled=busy;updateLifecycleButtons();updateRegistrationButtons();}
+function setImageFormBusy(){const busy=tourSaving||tourLifecycleBusy||regMutationBusy;for(const id of ['saveTourDraftBtn','duplicateTourBtn','tourPreviewBtn'])el(id).disabled=busy||imageProcessing;el('tourSaveBtn').disabled=busy||imageProcessing;el('tourImageFile').disabled=busy;el('removeTourImage').disabled=busy;el('newTourBtn').disabled=busy;el('adminTourSelect').disabled=busy;updateLifecycleButtons();updateRegistrationButtons();}
 function canDeleteCancelledTour(t){return approved&&!!profile?.is_head&&!!t?.cancelled_at;}
 function updateLifecycleButtons(){const busy=tourSaving||tourLifecycleBusy||regMutationBusy||imageProcessing,t=tours.find(x=>x.id===el('adminTourSelect').value);el('markTourDeparted').disabled=busy||!t;el('cancelTourBtn').disabled=busy||!t;el('restoreTourBtn').disabled=busy||!t;const remove=el('deleteTourBtn');remove.hidden=!canDeleteCancelledTour(t);remove.disabled=busy||remove.hidden;}
 function renderLifecycle(t){
@@ -2299,7 +2318,7 @@ function checked(result){if(result.error)throw result.error;return result.data;}
 function message(id,error,fallbackText){el(id).textContent=fallbackText+(error?.message?' ('+error.message+')':'');}
 function epochOk(token){return token===revision;}
 function authVisible(){el('ridePrefs').hidden=!member||recoveryMode||recoveryPending;if(!el('ridePrefs').hidden)syncRideProfile();syncMemberApprovalAccess();syncBroadcastAccess();syncMerchAccess();syncGalleryAccess();syncAvatarAccess();syncEventAccess();syncSuggestionAccess();syncNewsAccess();renderCommunity();if(member){signupMailSent=false;if(signupMode)setSignupMode(false);}renderSignupEmailHint();renderNotifications();el('homeLogin').hidden=!!member;el('authForm').hidden=!!member||recoveryMode||recoveryPending;el('recoveryForm').hidden=!recoveryMode;el('memberPanel').hidden=!member||recoveryMode;el('memberSettings').hidden=!member||recoveryMode;el('memberStats').hidden=!approved||recoveryMode;el('adminLink').hidden=!isAdmin;const ownBadges=memberBadgeKeys(profile);el('memberRole').hidden=!ownBadges.length;el('memberRole').replaceChildren();if(ownBadges.length)el('memberRole').append(renderRoleBadges(ownBadges));el('adminContent').hidden=!isAdmin;}
-function clearPrivate(){resetRideFeatures();clearPrivateTourGpx();closeTownGate();el('profileTown').value='';el('profileTownStatus').textContent='';clearMemberApprovals();clearBroadcast();focusedNotificationEvent=null;clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;roleControls={can_manage:false,protected_ids:[]};roleStatusBusy=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;clearCommunity();clearNewsAdmin();clearNewsComments();clearSuggestionPrivate();clearEventPrivate();clearAvatarPrivate();clearGalleryPrivate();clearMerchPrivate();}
+function clearPrivate(){clearTourDrafts();resetRideFeatures();clearPrivateTourGpx();closeTownGate();el('profileTown').value='';el('profileTownStatus').textContent='';clearMemberApprovals();clearBroadcast();focusedNotificationEvent=null;clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;roleControls={can_manage:false,protected_ids:[]};roleStatusBusy=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;clearCommunity();clearNewsAdmin();clearNewsComments();clearSuggestionPrivate();clearEventPrivate();clearAvatarPrivate();clearGalleryPrivate();clearMerchPrivate();}
 function resetSession(){member=null;clearPrivate();tours=[];selectedTourId=null;nextTourId=null;liveTours=false;authVisible();if(!publicTourBusy)loadPublicNextTour();if(el('admin').classList.contains('active'))showPage('profile');}
 function fillYears(id){const n=el(id),y=Number(today().slice(0,4));for(let i=y+2;i>=y-5;i--){const o=new Option(String(i),String(i));n.add(o);}n.value=String(y);}
 fillYears('statsYear');fillYears('adminYear');
@@ -2477,21 +2496,27 @@ function tourOrder(a,b){
 }
 function setTourPeriod(period,focus=false){
  tourListPeriod=period;renderTourCards();
- if(focus)el(period==='past'?'tourPast':'tourUpcoming').focus({preventScroll:true});
+ if(focus)el(tourPeriodButtons.find(([,key])=>key===period)[0]).focus({preventScroll:true});
 }
-for(const [id,period] of [['tourUpcoming','upcoming'],['tourPast','past']]){
+for(const [id,period] of tourPeriodButtons){
  const tab=el(id);
  tab.addEventListener('click',()=>setTourPeriod(period));
  tab.addEventListener('keydown',event=>{
-  const target=event.key==='Home'?'upcoming':event.key==='End'?'past':
-   ['ArrowLeft','ArrowRight'].includes(event.key)?(period==='past'?'upcoming':'past'):null;
+  const periods=isAdmin?['upcoming','past','drafts']:['upcoming','past'];
+  const index=periods.indexOf(period);
+  const target=event.key==='Home'?periods[0]:event.key==='End'?periods.at(-1):
+   event.key==='ArrowRight'?periods[(index+1)%periods.length]:
+   event.key==='ArrowLeft'?periods[(index+periods.length-1)%periods.length]:null;
   if(target){event.preventDefault();setTourPeriod(target,true);}
  });
 }
-function renderTours(){renderHomeTour();renderTourCards();}
+function renderTours(){renderHomeTour();renderTourCards();if(isAdmin&&el('tours').classList.contains('active'))loadTourDrafts();}
 function renderTourCards(){
  const root=el('tourList'),revision=++tourListRevision,sorted=[...tours].sort(tourOrder);
  root.replaceChildren();
+ if(!isAdmin&&tourListPeriod==='drafts')tourListPeriod='upcoming';
+ syncTourDraftTab(root);
+ if(tourListPeriod==='drafts'){renderTourDraftCards(root);return;}
  const upcoming=sorted.filter(t=>t.ends_on>=today());
  const past=sorted.filter(t=>t.ends_on<today()).reverse();
  const future=tourListPeriod==='upcoming';
@@ -2602,12 +2627,17 @@ function openTour(id,edit=isAdmin){if(!id||!tours.some(t=>t.id===id))return;if(e
 function renderDetail(){const t=tours.find(x=>x.id===selectedTourId);syncTourFeatures(t);loadDetailTourGpx(t);el('editSelectedTour').hidden=!t||!isAdmin;el('notifyTourParticipants').hidden=!t||!broadcastAllowed();syncAlbums();loadTourParticipants(t);renderOwnTourRegistration(ownRegistrationTour());
  const route=el('detailRoute');route.hidden=true;route.removeAttribute('href');setMapLink('detailMeetingMap',t?.cancelled_at?'':t?.meeting_point,true);el('detailTag').textContent=t?.cancelled_at?'ABGESAGT':'Gemeinsame Ausfahrt';el('detailTag').className=t?.cancelled_at?'tag cancelled':'tag';
  if(!t){el('detailTitle').textContent='Tour nicht verfügbar';el('detailDates').textContent='';el('detailDescription').textContent='';detailImageRevision++;el('detailImage').hidden=true;return;}
- setDetailImage(t);const lines=['📅 '+dates(t),'👥 '+(t.starts_on===t.ends_on?'Reguläre Plätze: ':'Maximal ')+t.capacity+(t.starts_on===t.ends_on?'':' Personen')];
+ setDetailImage(t);el('detailDates').textContent=tourFacts(t);
+ el('detailTitle').textContent=t.title;el('detailDescription').textContent=t.description||'Eine gemeinsame Ausfahrt von Kurven & Genuss.';
+ const href=safeHttps(t.route_url);if(href&&!t.cancelled_at){route.href=href;route.hidden=false;}
+}
+function tourFacts(t){const lines=[];
+ if(t.starts_on)lines.push('📅 '+dates({...t,ends_on:t.ends_on||t.starts_on}));
+ if(t.capacity)lines.push('👥 '+(t.starts_on===t.ends_on?'Reguläre Plätze: ':'Maximal ')+t.capacity+(t.starts_on===t.ends_on?'':' Personen'));
  if(t.meeting_point)lines.push('📍 Treffpunkt: '+t.meeting_point);
  if(t.departure_time)lines.push('🕒 Abfahrt: '+String(t.departure_time).slice(0,5)+' Uhr');
  if(t.hotel_information)lines.push('Hotel: '+t.hotel_information);
- el('detailTitle').textContent=t.title;el('detailDates').textContent=lines.join('\n');el('detailDescription').textContent=t.description||'Eine gemeinsame Ausfahrt von Kurven & Genuss.';
- const href=safeHttps(t.route_url);if(href&&!t.cancelled_at){route.href=href;route.hidden=false;}
+ return lines.join('\n');
 }
 function ownRegistrationTour(){
  const id=el('admin').classList.contains('direct-tour')?el('adminTourSelect').value:selectedTourId;
@@ -2752,7 +2782,7 @@ async function deleteMember(userId){
 }
 async function adminAction(name,args){if(!isAdmin)return;try{checked(await db.rpc(name,args));await refreshMember();el('adminStatus').textContent='Änderung gespeichert.';}catch(e){message('adminStatus',e,'Änderung fehlgeschlagen.');}}
 let adminFocusTourId=null;
-function openAdminTour(id){if(!isAdmin||!tours.some(t=>t.id===id))return;el('tourForm').querySelectorAll('details').forEach(section=>{section.open=false;});adminFocusTourId=id;showPage('admin');el('admin').classList.add('direct-tour');syncAdminTours();loadAdminRegistrations();}
+function openAdminTour(id){if(!isAdmin||!tours.some(t=>t.id===id))return;resetTourDraftEditor();el('tourForm').querySelectorAll('details').forEach(section=>{section.open=false;});adminFocusTourId=id;showPage('admin');el('admin').classList.add('direct-tour');syncAdminTours();loadAdminRegistrations();}
 function renderAdminTourLists(){
  const sorted=[...tours].sort((a,b)=>a.starts_on.localeCompare(b.starts_on)
   ||(a.departure_time||'23:59:59').localeCompare(b.departure_time||'23:59:59')
@@ -2775,14 +2805,14 @@ function renderAdminTourLists(){
   }
  }
 }
-function syncAdminTours(){renderAdminTourLists();const n=el('adminTourSelect'),old=adminFocusTourId||n.value;adminFocusTourId=null;n.replaceChildren(new Option('Neue Tour anlegen',''));for(const t of tours)n.add(new Option((t.cancelled_at?'[ABGESAGT] ':'')+t.title,t.id));if(tours.some(t=>t.id===old))n.value=old;else if(old===''&&n.dataset.loaded==='yes')n.value='';else n.value=tours[0]?.id||'';n.dataset.loaded='yes';fillTourForm();syncAdminOwnRegistration();}
+function syncAdminTours(){renderAdminTourLists();if(tourDraftId)return;const n=el('adminTourSelect'),old=adminFocusTourId||n.value;adminFocusTourId=null;n.replaceChildren(new Option('Neue Tour anlegen',''));for(const t of tours)n.add(new Option((t.cancelled_at?'[ABGESAGT] ':'')+t.title,t.id));if(tours.some(t=>t.id===old))n.value=old;else if(old===''&&n.dataset.loaded==='yes')n.value='';else n.value=tours[0]?.id||'';n.dataset.loaded='yes';fillTourForm();syncAdminOwnRegistration();}
 function fillTourForm(){
  const t=tours.find(x=>x.id===el('adminTourSelect').value);
  el('tourFormHeading').textContent=t?'Tour bearbeiten':'Neue Tour anlegen';el('tourUpdateNotice').hidden=!t;
  el('tourName').value=t?.title||'';el('tourDescription').value=t?.description||'';resetTourImage(t?.image_url||null);
  el('tourStart').value=t?.starts_on||today();el('tourStart').dataset.previousStart=el('tourStart').value;el('tourEnd').value=t?.ends_on||today();el('tourMeetingPoint').value=t?.meeting_point||'';setMapLink('tourMeetingPreview',t?.meeting_point,false);
  el('tourDepartureTime').value=t?.departure_time?String(t.departure_time).slice(0,5):'';
- el('tourCapacity').value=t?.capacity||10;el('tourHotel').value=t?.hotel_information||'';updateCapacitySummary();loadAdminTourGpx(t?.id);el('tourOpen').checked=!!t?.open&&!t?.cancelled_at;updateDateLimits();renderLifecycle(t);
+ el('tourCapacity').value=t?.capacity||10;el('tourHotel').value=t?.hotel_information||'';updateCapacitySummary();loadAdminTourGpx(t?.id);el('tourOpen').checked=!!t?.open&&!t?.cancelled_at;updateDateLimits();renderLifecycle(t);syncTourDraftActions(t);
 }
 function syncAdminOwnRegistration(){
  if(!el('admin').classList.contains('direct-tour'))return;
@@ -2790,7 +2820,7 @@ function syncAdminOwnRegistration(){
  renderOwnTourRegistration(ownRegistrationTour());
 }
 function chooseAdminTour(){el('tourForm').querySelectorAll('details').forEach(section=>{section.open=false;});fillTourForm();syncAdminOwnRegistration();el('tourAdminMsg').textContent='';el('tourActionMsg').textContent='';el('adminRegActionMsg').textContent='';el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();loadAdminRegistrations();}
-function newAdminTour(){if(!isAdmin||el('tourSaveBtn').disabled)return;if(!el('admin').classList.contains('active'))showPage('admin');el('admin').classList.add('direct-tour');el('adminTourSelect').value='';el('adminTourSelect').dataset.loaded='yes';chooseAdminTour();window.scrollTo(0,0);el('tourName').focus({preventScroll:true});}
+function newAdminTour(){if(!isAdmin||el('tourSaveBtn').disabled)return;resetTourDraftEditor();if(!el('admin').classList.contains('active'))showPage('admin');el('admin').classList.add('direct-tour');el('adminTourSelect').value='';el('adminTourSelect').dataset.loaded='yes';chooseAdminTour();window.scrollTo(0,0);el('tourName').focus({preventScroll:true});}
 el('tourStart').addEventListener('change',()=>{
  const start=el('tourStart'),end=el('tourEnd');
  if(end.value===start.dataset.previousStart||end.value<start.value)end.value=start.value;
@@ -2806,18 +2836,24 @@ el('tourForm').addEventListener('submit',async e=>{
  const select=el('adminTourSelect'),name=el('tourName').value.trim(),start=el('tourStart').value,end=el('tourEnd').value,cap=Number(el('tourCapacity').value);
  if(!name||!start||!end||end<start||!Number.isInteger(cap)||cap<1||cap>10000){el('tourAdminMsg').textContent='Bitte prüfe Name, Datum und Personenlimit.';return;}
  if((el('adminGpxFile').files.length&&!tourGpxState.file)||(!tourGpxState.saved&&!tourGpxState.file)){el('tourAdminMsg').textContent='Bitte lade eine gültige GPX-Datei hoch.';return;}
- const id=select.value||'tour-'+crypto.randomUUID();
+ const isNew=!select.value;let id=select.value;
+ if(isNew&&!el('tourDepartureTime').value){el('tourAdminMsg').textContent='Bitte ergänze die Abfahrtszeit.';el('tourDepartureTime').focus();return;}
+ if(isNew&&!confirm('Tour „'+name+'“ jetzt für Mitglieder veröffentlichen?'))return;
  const args={p_id:id,p_title:name,p_start:start,p_end:end,p_capacity:cap,p_open:!tours.find(t=>t.id===select.value)?.cancelled_at&&el('tourOpen').checked,p_description:el('tourDescription').value.trim()||null,p_image_url:formImageRef,p_meeting_point:el('tourMeetingPoint').value.trim()||null,p_departure_time:el('tourDepartureTime').value||null,p_hotel_information:el('tourHotel').value.trim()||null,p_gpx:tourGpxState.file?.base64||null,p_gpx_name:tourGpxState.file?.name||null};
  const userId=member?.id;
  tourSaving=true;el('newTourBtn').disabled=select.disabled=true;setImageFormBusy();el('tourAdminMsg').textContent='Tour wird gespeichert …';
  try{
-  if(formImageBlob){
-   if(!formImageUploadedRef){el('tourAdminMsg').textContent='Titelbild wird hochgeladen …';const path=crypto.randomUUID()+'.jpg';checked(await db.storage.from(tourImageBucket).upload(path,formImageBlob,{contentType:'image/jpeg',cacheControl:'3600',upsert:false}));formImageUploadedRef=imageRefPrefix+path;}
-   args.p_image_url=formImageUploadedRef;
-  }
+  args.p_image_url=await uploadTourFormImage();
   if(!isAdmin||member?.id!==userId)throw Error('Sitzung hat sich geändert. Bitte erneut anmelden.');
   el('tourAdminMsg').textContent='Tour wird gespeichert …';
-  checked(await db.rpc('kug_save_tour_overview',args));if(!select.value)select.add(new Option(name,id));select.value=id;lastGpxTour=null;await loadAdminTourGpx(id,true);
+  if(isNew){
+   const payload=tourDraftPayload(args.p_image_url);
+   if(!tourDraftId)tourDraftId=checked(await db.rpc('kug_save_tour_draft',{p_id:null,p_payload:payload}));
+   id=checked(await db.rpc('kug_publish_tour_draft',{p_id:tourDraftId,p_payload:payload}));
+   resetTourDraftEditor();
+  }
+  else checked(await db.rpc('kug_save_tour_overview',args));
+  if(!select.value)select.add(new Option(name,id));select.value=id;lastGpxTour=null;await loadAdminTourGpx(id,true);
   await refreshMember();if(isAdmin&&member?.id===userId)openTour(id,false);
  }
  catch(e){message('tourAdminMsg',e,'Tour konnte nicht gespeichert werden.');}
@@ -3251,7 +3287,7 @@ if(androidBackEnabled){
 setupBroadcast();el('notifyTourParticipants').onclick=()=>openBroadcast('tour',selectedTourId);
 const tourListHeroImage=el('home').querySelector('.design-hero>img')?.cloneNode();
 if(tourListHeroImage){tourListHeroImage.removeAttribute('id');tourListHeroImage.alt='';el('tourListHero').append(tourListHeroImage);}
-setupRideFeatures();bindTourGpxEditor();renderTours();renderDetail();loadCommunityCount();renderCommunity();if(!db){publicTourState='error';renderHomeTour();}if(recoveryPending){showPage('profile');authVisible();authMsg('Link zum Zurücksetzen wird geprüft …');}
+setupRideFeatures();bindTourGpxEditor();bindTourDrafts();renderTours();renderDetail();loadCommunityCount();renderCommunity();if(!db){publicTourState='error';renderHomeTour();}if(recoveryPending){showPage('profile');authVisible();authMsg('Link zum Zurücksetzen wird geprüft …');}
 if(db){db.auth.onAuthStateChange((event)=>{
  if(event==='PASSWORD_RECOVERY'){setTimeout(beginPasswordRecovery,0);return;}
  if(event==='SIGNED_OUT'){endPasswordRecovery();revision++;resetSession();renderTours();renderDetail();if(!recoveryBusy)authMsg('Du bist abgemeldet.');return;}

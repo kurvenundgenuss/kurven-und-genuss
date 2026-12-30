@@ -141,7 +141,7 @@ async function loadAdminTourGpx(id,force=false){
 
 async function pickAdminTourGpx(){
   const file=el('adminGpxFile').files[0];
-  if(!file){await loadAdminTourGpx(tourGpxState.id,true);return;}
+  if(!file){if(tourGpxState.id)await loadAdminTourGpx(tourGpxState.id,true);return;}
   const revision=++tourGpxState.version;
   tourGpxState.file=null;
   el('adminGpxSummary').textContent='GPX-Datei wird geprüft …';
@@ -150,7 +150,7 @@ async function pickAdminTourGpx(){
     const bytes=new Uint8Array(await file.arrayBuffer());
     if(revision!==tourGpxState.version)return;
     displayTourGpx('adminGpx',bytes,file.name);
-    tourGpxState.file={name:file.name,base64:encodeTourGpx(bytes)};
+    tourGpxState.file={name:file.name,base64:encodeTourGpx(bytes)};if(!tourGpxState.id)el('removeAdminGpx').hidden=false;
   }catch(error){
     if(revision!==tourGpxState.version)return;
     clearTourMap('adminGpxMap');
@@ -160,6 +160,7 @@ async function pickAdminTourGpx(){
 
 async function removeAdminTourGpx(){
   const id=tourGpxState.id;
+  if(!id&&isAdmin){await loadAdminTourGpx(null,true);return;}
   if(!id||!isAdmin||!tourGpxState.saved||!confirm('GPX-Datei entfernen und die Online-Anmeldung schließen? Bestehende Anmeldungen bleiben erhalten.'))return;
   el('removeAdminGpx').disabled=true;
   try{
