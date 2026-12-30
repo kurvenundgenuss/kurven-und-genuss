@@ -7,6 +7,8 @@ function resetRideFeatures(){
   ridePreferences=null;
   if(el('tourNavigationDialog').open)el('tourNavigationDialog').close();
   for(const id of ['rideCheckinRows','rideReviewRows','routeActions'])el(id).replaceChildren();
+  ++routeDialogVersion;
+  routeDialogData=null;
   for(const id of ['birthdayMonth','birthdayDay','birthdayYear','preferredNavigator'])el(id).value='';
   el('ridePrefsStatus').textContent='';
   el('ridePrefsFields').disabled=true;
@@ -19,6 +21,7 @@ function setupRideFeatures(){
   for(const [key,provider] of Object.entries(TourNavigation)) {
     el('navigationProvider').append(new Option(provider.name,key));
     el('preferredNavigator').append(new Option(provider.name,key));
+    if(key==='google')continue;
     const field=document.createElement('input');field.type='url';field.id='route-link-'+key;field.maxLength=2048;
     const label=textNode('label',provider.name+'-Freigabelink (optional)','field');
     label.htmlFor=field.id;el('routeProviderLinks').append(label,field);
@@ -208,10 +211,11 @@ async function openTourNavigation(){
       ridePreferences?Promise.resolve({data:ridePreferences}):db.rpc('kug_my_ride_preferences')
     ]);
     if(request!==routeDialogVersion||member?.id!==owner||rideFeatureTour?.id!==tour.id||!modal.open)return;
-    routeDialogData={tour,route:checked(route)||{}};
+    routeDialogData={tour,route:checked(route)||{},file:null};
     el('navigationProvider').value=checked(prefs)?.navigator||'';
     el('routeEditorToggle').hidden=!isAdmin;
     renderNavigationActions();
+    if(routeDialogData.route.has_gpx)await loadNavigationGpx(routeDialogData,request);
   }catch(error){
     if(request===routeDialogVersion&&modal.open)message('routeStatus',error,'Route konnte nicht geladen werden.');
   }
@@ -231,34 +235,56 @@ function renderNavigationActions(){
     const a=textNode('a',action.label,'primary');
     a.href=action.href;a.target='_blank';a.rel='noopener noreferrer';menu.append(a);
   }
-  if(route.has_gpx)menu.append(button('Original-GPX herunterladen',downloadTourGpx));
+  if(route.has_gpx){
+    if(!routeDialogData.file){
+      menu.append(textNode('p',routeDialogData.fileError||'Original-GPX wird geladen …','form-note'));
+      return;
+    }
+    if(el('navigationProvider').value!=='google'&&navigator.canShare?.({files:[routeDialogData.file]})){
+      menu.append(button('GPX für '+provider.name+' teilen',()=>shareTourGpx(provider)));
+    }
+    menu.append(button('Original-GPX herunterladen',downloadTourGpx));
+  }
 }
-async function downloadTourGpx(){
-  const data=routeDialogData;
-  if(!data||!approved)return;
+async function loadNavigationGpx(data,version){
   try{
     const encoded=checked(await db.rpc('kug_tour_gpx',{p_tour:data.tour.id}));
-    if(data!==routeDialogData||!el('tourNavigationDialog').open)return;
+    if(version!==routeDialogVersion||data!==routeDialogData||!el('tourNavigationDialog').open)return;
     if(!encoded)throw Error('Keine GPX-Datei verfügbar.');
-    const content=Uint8Array.from(atob(encoded),letter=>letter.charCodeAt(0));
-    const href=URL.createObjectURL(new Blob([content],{type:'application/gpx+xml'}));
-    const a=document.createElement('a');a.href=href;
-    a.download=(data.tour.title.replace(/[^\p{L}\p{N}-]+/gu,'-').slice(0,80)||'tour')+'.gpx';
-    el('tourNavigationDialog').append(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(href),30000);
-  }catch(error){if(data===routeDialogData)message('routeStatus',error,'GPX-Datei konnte nicht geladen werden.');}
+    const content=decodeTourGpx(encoded);
+    const name=(data.tour.title.replace(/[^\p{L}\p{N}-]+/gu,'-').slice(0,80)||'tour')+'.gpx';
+    data.file=new File([content],name,{type:'application/gpx+xml'});
+    try {data.route.gpxSegments=parseTourGpx(content).segments;} catch {/* Original remains available. */}
+    renderNavigationActions();
+  }catch{
+    if(data===routeDialogData){data.fileError='GPX-Datei konnte nicht geladen werden. Öffne die Navigation erneut.';renderNavigationActions();}
+  }
+}
+function downloadTourGpx(){
+  const file=routeDialogData?.file;
+  if(!file||!approved)return;
+  const href=URL.createObjectURL(file);
+  const a=document.createElement('a');a.href=href;a.download=file.name;
+  el('tourNavigationDialog').append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(href),30000);
+}
+async function shareTourGpx(provider){
+  const file=routeDialogData?.file;
+  if(!file||!approved)return;
+  try{
+    await navigator.share({files:[file]});
+  }catch(error){
+    if(error.name!=='AbortError')message('routeStatus',error,'GPX konnte nicht geteilt werden. Lade die Datei für '+provider.name+' herunter.');
+  }
 }
 function showTourRouteEditor(){
   if(!routeDialogData||!isAdmin)return;
   const route=routeDialogData.route;
   el('routeEditorForm').reset();
-  el('routeDestination').value=route.destination||'';
   el('routeManualKm').value=route.manual_km??'';
-  for(let i=0;i<3;i++)el('routeVia'+i).value=route.waypoints?.[i]||'';
-  for(const key of Object.keys(TourNavigation))el('route-link-'+key).value=route.links?.[key]||'';
-  el('removeTourGpx').closest('label').hidden=!route.has_gpx;
+  for(const key of Object.keys(TourNavigation).filter(key=>key!=='google'))el('route-link-'+key).value=route.links?.[key]||'';
   el('routeEditor').hidden=false;
-  el('routeDestination').focus();
+  el('route-link-calimoto').focus();
 }
 async function saveTourRoute(event){
   event.preventDefault();
@@ -266,23 +292,19 @@ async function saveTourRoute(event){
   if(!data||!isAdmin||el('routeEditorSave').disabled)return;
   el('routeEditorSave').disabled=true;
   try{
-    const file=el('tourGpxFile').files[0];
-    if(file?.size>524288)throw Error('Die GPX-Datei darf höchstens 512 KiB groß sein.');
-    const bytes=file?new Uint8Array(await file.arrayBuffer()):null;
     if(data!==routeDialogData||!el('tourNavigationDialog').open)return;
-    const links={};
+    const links=data.route.links?.google?{google:data.route.links.google}:{};
     for(const [key,provider] of Object.entries(TourNavigation)){
+      if(key==='google')continue;
       const value=el('route-link-'+key).value.trim();
       if(!value)continue;
       if(!provider.action({route_url:value},{}))throw Error('Bitte einen gültigen '+provider.name+'-Freigabelink angeben.');
       links[key]=value;
     }
-    const pieces=[];
-    if(bytes)for(let i=0;i<bytes.length;i+=8192)pieces.push(String.fromCharCode(...bytes.subarray(i,i+8192)));
     checked(await db.rpc('kug_save_tour_route_and_distance',{
-      p_tour:data.tour.id,p_destination:el('routeDestination').value,
-      p_waypoints:[0,1,2].map(i=>el('routeVia'+i).value.trim()).filter(Boolean),
-      p_gpx:bytes?btoa(pieces.join('')):null,p_remove_gpx:el('removeTourGpx').checked,p_links:links,
+      p_tour:data.tour.id,p_destination:data.route.destination??null,
+      p_waypoints:data.route.waypoints||[],
+      p_gpx:null,p_remove_gpx:false,p_links:links,
       p_km:Number.isFinite(el('routeManualKm').valueAsNumber)?el('routeManualKm').valueAsNumber:null
     }));
     if(data===routeDialogData&&el('tourNavigationDialog').open)await openTourNavigation();

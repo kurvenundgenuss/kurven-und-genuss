@@ -241,6 +241,10 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 .ride-feature-card textarea{min-height:90px}
 #routeActions{display:grid;gap:.5rem;margin:.5rem 0}
 #routeActions a{text-align:center}
+.tour-gpx-map svg{display:block;width:100%;height:auto;background:#102d45;border-radius:12px;pointer-events:none}
+#admin.direct-tour>#adminContent>.list-card:not(#adminTourCard):not(#adminTourRegistrationsCard){display:none}
+#admin.direct-tour .admin-overview-heading,#admin.direct-tour #adminStatus{display:none}
+#admin:not(.direct-tour) #directTourBack,#admin:not(.direct-tour) #viewAdminTour{display:none}
 </style>
 </head>
 <body class="home-view">
@@ -333,7 +337,8 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
   <p id="tourRosterStatus" class="form-note" role="status"></p>
   <div id="tourRosterContent"></div>
  </section>
- <button id="tourNavigation" class="primary" type="button" onclick="openTourNavigation()" hidden>Navigation starten</button>
+ <section id="detailGpxCard" class="list-card" hidden><h2>Strecke</h2><p id="detailGpxSummary" class="form-note"></p><div id="detailGpxMap" class="tour-gpx-map" hidden></div></section>
+<button id="tourNavigation" class="primary" type="button" onclick="openTourNavigation()" hidden>Navigation starten</button>
  <section id="rideCheckin" class="list-card ride-feature-card" hidden>
   <h2>Touren-Check-in</h2><p class="form-note">Hake ab, wer tatsächlich mitgefahren ist. Korrekturen sind auch später möglich.</p>
   <p id="rideCheckinStatus" class="form-note" role="status"></p><div id="rideCheckinRows"></div>
@@ -358,14 +363,8 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
   <button id="routeEditorToggle" class="secondary" type="button" onclick="showTourRouteEditor()" hidden>Routendaten bearbeiten</button>
   <section id="routeEditor" hidden>
    <form id="routeEditorForm">
-    <label class="field" for="routeDestination">Ziel (für Google Maps)</label><input id="routeDestination" maxlength="160">
-    <label class="field" for="routeVia0">Zwischenziel 1</label><input id="routeVia0" maxlength="160">
-    <label class="field" for="routeVia1">Zwischenziel 2</label><input id="routeVia1" maxlength="160">
-    <label class="field" for="routeVia2">Zwischenziel 3</label><input id="routeVia2" maxlength="160">
     <div id="routeProviderLinks"></div>
     <label class="field" for="routeManualKm">Tourkilometer manuell (optional)</label><input id="routeManualKm" type="number" step="0.01" min="0.01" max="10000" inputmode="decimal">
-    <label class="field" for="tourGpxFile">Original-GPX (bis 512 KiB)</label><input type="file" id="tourGpxFile" accept=".gpx,application/gpx+xml">
-    <label class="checkrow"><input type="checkbox" id="removeTourGpx"> Gespeicherte GPX-Datei entfernen</label>
     <p id="routeEditStatus" class="form-note" role="status"></p>
     <button id="routeEditorSave" class="primary" type="submit">Routendaten speichern</button>
    </form>
@@ -567,7 +566,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
  <div class="list-card"><p id="memberApprovalsStatus" class="form-note" role="status"></p><div id="memberApprovalsRows"></div></div>
 </section>
 <section id="admin" class="page">
- <button class="back" type="button" onclick="showPage('profile')">← Mein Bereich</button><h1>Orga-Bereich</h1><p id="adminStatus" class="auth-status" role="status"></p>
+ <button class="back" type="button" onclick="showPage('profile')">← Mein Bereich</button><h1 class="admin-overview-heading">Orga-Bereich</h1><button id="directTourBack" type="button" class="back" onclick="showPage('tours')">← Zurück zu den Touren</button><p id="adminStatus" class="auth-status" role="status"></p>
  <div id="adminContent" hidden>
  <div class="list-card" id="broadcastOpenCard" hidden><h2>Benachrichtigungen versenden</h2><button id="broadcastOpen" class="secondary" type="button">Mitteilung erstellen</button></div>
  <div class="list-card"><h2>News</h2><button class="secondary" type="button" onclick="showPage('newsadmin')">News verwalten →</button></div>
@@ -575,7 +574,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
  <div class="list-card"><h2>Events</h2><button class="secondary" type="button" onclick="showPage('eventadmin')">Events verwalten →</button></div>
  <div class="list-card"><h2>Merch-Shop</h2><button class="secondary" type="button" onclick="showPage('merchadmin')">Artikel &amp; Bestellungen verwalten →</button></div>
  <div class="list-card"><h2>Mitglieder verwalten</h2><div class="admin-actions"><button class="secondary" onclick="setMemberFilter('pending')">Nicht freigeschaltete Mitglieder</button><button class="secondary" onclick="setMemberFilter('all')">Alle Mitglieder</button></div><p id="memberAdminMsg" class="form-note" role="status"></p><div id="adminMembers"></div></div>
- <div class="list-card"><h2>Touren verwalten</h2>
+ <div id="adminTourCard" class="list-card"><h2>Touren verwalten</h2><button id="viewAdminTour" class="secondary" type="button" onclick="openTour(el('adminTourSelect').value,false)">Tour ansehen</button>
   <button type="button" class="primary" id="newTourBtn" onclick="newAdminTour()">＋ Neue Tour erstellen</button>
   <label class="field" for="adminTourSelect">Tour auswählen</label><select id="adminTourSelect" onchange="chooseAdminTour()"></select>
   <form id="tourForm">
@@ -599,7 +598,11 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
    <label class="field" for="tourDeadline">Anmeldeschluss</label><input type="date" id="tourDeadline" aria-describedby="tourDeadlineHint tourDeadlineError">
    <p class="form-note" id="tourDeadlineHint">Anmeldung bis einschließlich dieses Tages, spätestens am Tag vor Tourbeginn. Ohne Datum gilt die bisherige Regel.</p>
    <p class="form-note" id="tourDeadlineError" role="status" hidden></p>
-   <label class="field" for="tourRouteUrl">Routenlink</label><input type="url" id="tourRouteUrl" maxlength="2048" placeholder="https://…" inputmode="url" autocapitalize="off" spellcheck="false">
+   <label class="field" for="adminGpxFile">GPX-Route *</label>
+   <input type="file" id="adminGpxFile" accept=".gpx,application/gpx+xml" aria-describedby="adminGpxSummary">
+   <p id="adminGpxSummary" class="form-note" role="status">GPX-Datei auswählen.</p>
+   <div id="adminGpxMap" class="tour-gpx-map" hidden></div>
+   <button id="removeAdminGpx" type="button" class="secondary" hidden>GPX-Datei entfernen</button>
    <label class="checkrow"><input type="checkbox" id="tourOpen">Online-Anmeldung geöffnet</label>
    <p id="tourUpdateNotice" class="form-note" hidden>Wichtige Änderungen werden bestätigten Teilnehmenden automatisch mitgeteilt. Anmeldungen und Warteliste bleiben bestehen.</p>
    <button class="primary" type="submit" id="tourSaveBtn">Tour speichern</button><p id="tourAdminMsg" class="form-note" role="status"></p>
@@ -620,7 +623,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
    <p class="form-note" id="tourActionMsg" role="status"></p>
   </div>
  </div>
- <div class="list-card"><h2>Teilnahmen & Warteliste</h2>
+ <div id="adminTourRegistrationsCard" class="list-card"><h2>Teilnahmen & Warteliste</h2>
   <p id="adminRegSummary" class="description"></p>
   <div id="manualRegistration" hidden>
    <h3>Mitglied manuell anmelden</h3>
@@ -763,6 +766,7 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 <script src="freischaltung.js"></script>
 <script src="./tour-navigation.js"></script>
 <script src="./tour-features.js"></script>
+<script src="./tour-gpx-editor.js"></script>
 <script>
 // Tourdetails und Galerie lesen dieselben Alben über die Supabase-RPCs.
 const albumPageSize = 24;
@@ -1062,7 +1066,7 @@ function androidRecordPage(id){
  if(prev?.kugAndroidPage===next.kugAndroidPage&&prev?.tourId===next.tourId)return;
  history.pushState(next,'');
 }
-function showPage(id){
+function showPage(id){el('admin').classList.remove('direct-tour');
  if(recoveryMode)id='profile';
  if(id!==document.querySelector('.page.active')?.id&&el('galleryLightbox').open)closeGalleryPhoto();
  if(id!=='gallery'&&el('gallery').classList.contains('active')&&galleryMutationBusy&&galleryAdminAllowed())return;
@@ -2192,7 +2196,7 @@ function checked(result){if(result.error)throw result.error;return result.data;}
 function message(id,error,fallbackText){el(id).textContent=fallbackText+(error?.message?' ('+error.message+')':'');}
 function epochOk(token){return token===revision;}
 function authVisible(){el('ridePrefs').hidden=!member||recoveryMode||recoveryPending;if(!el('ridePrefs').hidden)syncRideProfile();syncMemberApprovalAccess();syncBroadcastAccess();syncMerchAccess();syncGalleryAccess();syncAvatarAccess();syncEventAccess();syncSuggestionAccess();syncNewsAccess();renderCommunity();if(member){signupMailSent=false;if(signupMode)setSignupMode(false);}renderSignupEmailHint();renderNotifications();el('homeLogin').hidden=!!member;el('authForm').hidden=!!member||recoveryMode||recoveryPending;el('recoveryForm').hidden=!recoveryMode;el('memberPanel').hidden=!member||recoveryMode;el('memberSettings').hidden=!member||recoveryMode;el('memberStats').hidden=!approved||recoveryMode;el('adminLink').hidden=!isAdmin;const ownBadges=memberBadgeKeys(profile);el('memberRole').hidden=!ownBadges.length;el('memberRole').replaceChildren();if(ownBadges.length)el('memberRole').append(renderRoleBadges(ownBadges));el('adminContent').hidden=!isAdmin;}
-function clearPrivate(){resetRideFeatures();closeTownGate();el('profileTown').value='';el('profileTownStatus').textContent='';clearMemberApprovals();clearBroadcast();focusedNotificationEvent=null;clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;adminRegCount=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;roleControls={can_manage:false,protected_ids:[]};roleStatusBusy=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;clearCommunity();clearNewsAdmin();clearNewsComments();clearSuggestionPrivate();clearEventPrivate();clearAvatarPrivate();clearGalleryPrivate();clearMerchPrivate();}
+function clearPrivate(){resetRideFeatures();clearPrivateTourGpx();closeTownGate();el('profileTown').value='';el('profileTownStatus').textContent='';clearMemberApprovals();clearBroadcast();focusedNotificationEvent=null;clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;adminRegCount=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;roleControls={can_manage:false,protected_ids:[]};roleStatusBusy=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;clearCommunity();clearNewsAdmin();clearNewsComments();clearSuggestionPrivate();clearEventPrivate();clearAvatarPrivate();clearGalleryPrivate();clearMerchPrivate();}
 function resetSession(){member=null;clearPrivate();tours=[];selectedTourId=null;nextTourId=null;liveTours=false;authVisible();if(!publicTourBusy)loadPublicNextTour();if(el('admin').classList.contains('active'))showPage('profile');}
 function fillYears(id){const n=el(id),y=Number(today().slice(0,4));for(let i=y+2;i>=y-5;i--){const o=new Option(String(i),String(i));n.add(o);}n.value=String(y);}
 fillYears('statsYear');fillYears('adminYear');
@@ -2415,8 +2419,8 @@ async function loadTourParticipants(t){
   }
  }finally{if(current())el('tourRosterRefresh').disabled=false;}
 }
-function openTour(id){if(!id||!tours.some(t=>t.id===id))return;selectedTourId=id;renderDetail();showPage('tourdetail');}
-function renderDetail(){const t=tours.find(x=>x.id===selectedTourId);syncTourFeatures(t);el('editSelectedTour').hidden=!t||!isAdmin;el('notifyTourParticipants').hidden=!t||!broadcastAllowed();syncAlbums();loadTourParticipants(t);const r=myRegs.find(x=>x.tour_id===selectedTourId);const join=el('joinTour'),leave=el('leaveTour');join.hidden=false;join.disabled=true;leave.hidden=true;leave.disabled=true;leave.textContent='Anmeldung zurückziehen';const roleBox=el('rideRoleBox'),role=el('rideRole');roleBox.hidden=true;el('saveRideRole').hidden=true;role.value=r?.participation_role||'';
+function openTour(id,edit=isAdmin){if(!id||!tours.some(t=>t.id===id))return;if(edit&&isAdmin){openAdminTour(id);return;}selectedTourId=id;renderDetail();showPage('tourdetail');}
+function renderDetail(){const t=tours.find(x=>x.id===selectedTourId);syncTourFeatures(t);loadDetailTourGpx(t);el('editSelectedTour').hidden=!t||!isAdmin;el('notifyTourParticipants').hidden=!t||!broadcastAllowed();syncAlbums();loadTourParticipants(t);const r=myRegs.find(x=>x.tour_id===selectedTourId);const join=el('joinTour'),leave=el('leaveTour');join.hidden=false;join.disabled=true;leave.hidden=true;leave.disabled=true;leave.textContent='Anmeldung zurückziehen';const roleBox=el('rideRoleBox'),role=el('rideRole');roleBox.hidden=true;el('saveRideRole').hidden=true;role.value=r?.participation_role||'';
  const route=el('detailRoute');route.hidden=true;route.removeAttribute('href');setMapLink('detailMeetingMap',t?.cancelled_at?'':t?.meeting_point,true);el('detailTag').textContent=t?.cancelled_at?'ABGESAGT':'Gemeinsame Ausfahrt';el('detailTag').className=t?.cancelled_at?'tag cancelled':'tag';el('tourStatus').className=t?.cancelled_at?'notice cancelled-note':'notice';
  if(!t){el('detailTitle').textContent='Tour nicht verfügbar';el('detailDates').textContent='';el('detailDescription').textContent='';detailImageRevision++;el('detailImage').hidden=true;el('tourStatus').textContent='Bitte kehre zur Tourenübersicht zurück.';return;}
  setDetailImage(t);const lines=['📅 '+dates(t),'👥 '+(t.starts_on===t.ends_on?'Reguläre Plätze: ':'Maximal ')+t.capacity+(t.starts_on===t.ends_on?'':' Personen')];
@@ -2530,7 +2534,7 @@ async function deleteMember(userId){
 }
 async function adminAction(name,args){if(!isAdmin)return;try{checked(await db.rpc(name,args));await refreshMember();el('adminStatus').textContent='Änderung gespeichert.';}catch(e){message('adminStatus',e,'Änderung fehlgeschlagen.');}}
 let adminFocusTourId=null;
-function openAdminTour(id){if(!isAdmin||!tours.some(t=>t.id===id))return;adminFocusTourId=id;showPage('admin');}
+function openAdminTour(id){if(!isAdmin||!tours.some(t=>t.id===id))return;adminFocusTourId=id;showPage('admin');el('admin').classList.add('direct-tour');syncAdminTours();loadAdminRegistrations();}
 function syncAdminTours(){const n=el('adminTourSelect'),old=adminFocusTourId||n.value;adminFocusTourId=null;n.replaceChildren(new Option('Neue Tour anlegen',''));for(const t of tours)n.add(new Option((t.cancelled_at?'[ABGESAGT] ':'')+t.title,t.id));if(tours.some(t=>t.id===old))n.value=old;else if(old===''&&n.dataset.loaded==='yes')n.value='';else n.value=tours[0]?.id||'';n.dataset.loaded='yes';fillTourForm();}
 function fillTourForm(){
  const t=tours.find(x=>x.id===el('adminTourSelect').value);
@@ -2538,7 +2542,7 @@ function fillTourForm(){
  el('tourName').value=t?.title||'';el('tourDescription').value=t?.description||'';resetTourImage(t?.image_url||null);
  el('tourStart').value=t?.starts_on||today();el('tourStart').dataset.previousStart=el('tourStart').value;el('tourEnd').value=t?.ends_on||today();el('tourMeetingPoint').value=t?.meeting_point||'';setMapLink('tourMeetingPreview',t?.meeting_point,false);
  el('tourDepartureTime').value=t?.departure_time?String(t.departure_time).slice(0,5):'';
- el('tourCapacity').value=t?.capacity||10;el('tourDeadline').value=t?.registration_deadline||'';el('tourRouteUrl').value=t?.route_url||'';el('tourOpen').checked=!!t?.open&&!t?.cancelled_at;updateDateLimits();renderLifecycle(t);
+ el('tourCapacity').value=t?.capacity||10;el('tourDeadline').value=t?.registration_deadline||'';loadAdminTourGpx(t?.id);el('tourOpen').checked=!!t?.open&&!t?.cancelled_at;updateDateLimits();renderLifecycle(t);
 }
 function chooseAdminTour(){fillTourForm();el('tourAdminMsg').textContent='';el('tourActionMsg').textContent='';el('adminRegActionMsg').textContent='';el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();loadAdminRegistrations();}
 function newAdminTour(){if(!isAdmin||el('tourSaveBtn').disabled)return;el('adminTourSelect').value='';chooseAdminTour();el('tourName').focus();}
@@ -2551,12 +2555,11 @@ el('tourDeadline').addEventListener('input',validateTourDeadline);
 el('tourForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!isAdmin||tourSaving||tourLifecycleBusy||regMutationBusy||imageProcessing||el('tourSaveBtn').disabled)return;
  const select=el('adminTourSelect'),name=el('tourName').value.trim(),start=el('tourStart').value,end=el('tourEnd').value,cap=Number(el('tourCapacity').value),deadline=el('tourDeadline').value;
- const rawRoute=el('tourRouteUrl').value.trim(),route=safeHttps(rawRoute);
  if(!name||!start||!end||end<start||!Number.isInteger(cap)||cap<1||cap>10000){el('tourAdminMsg').textContent='Bitte prüfe Name, Datum und Personenlimit.';return;}
  if(!validateTourDeadline()){el('tourDeadline').reportValidity();return;}
- if(rawRoute&&!route){el('tourAdminMsg').textContent='Bitte verwende einen gültigen HTTPS-Routenlink.';return;}
+ if((el('adminGpxFile').files.length&&!tourGpxState.file)||(!tourGpxState.saved&&!tourGpxState.file)){el('tourAdminMsg').textContent='Bitte lade eine gültige GPX-Datei hoch.';return;}
  const id=select.value||'tour-'+crypto.randomUUID();
- const args={p_id:id,p_title:name,p_start:start,p_end:end,p_capacity:cap,p_open:!tours.find(t=>t.id===select.value)?.cancelled_at&&el('tourOpen').checked,p_description:el('tourDescription').value.trim()||null,p_image_url:formImageRef,p_meeting_point:el('tourMeetingPoint').value.trim()||null,p_departure_time:el('tourDepartureTime').value||null,p_registration_deadline:deadline||null,p_route_url:route||null};
+ const args={p_id:id,p_title:name,p_start:start,p_end:end,p_capacity:cap,p_open:!tours.find(t=>t.id===select.value)?.cancelled_at&&el('tourOpen').checked,p_description:el('tourDescription').value.trim()||null,p_image_url:formImageRef,p_meeting_point:el('tourMeetingPoint').value.trim()||null,p_departure_time:el('tourDepartureTime').value||null,p_registration_deadline:deadline||null,p_gpx:tourGpxState.file?.base64||null,p_gpx_name:tourGpxState.file?.name||null};
  const userId=member?.id;
  tourSaving=true;el('newTourBtn').disabled=select.disabled=true;setImageFormBusy();el('tourAdminMsg').textContent='Tour wird gespeichert …';
  try{
@@ -2566,8 +2569,8 @@ el('tourForm').addEventListener('submit',async e=>{
   }
   if(!isAdmin||member?.id!==userId)throw Error('Sitzung hat sich geändert. Bitte erneut anmelden.');
   el('tourAdminMsg').textContent='Tour wird gespeichert …';
-  checked(await db.rpc('admin_save_tour_details',args));if(!select.value)select.add(new Option(name,id));select.value=id;
-  await refreshMember();if(isAdmin&&member?.id===userId)el('tourAdminMsg').textContent='Tour gespeichert.';
+  checked(await db.rpc('kug_save_tour_with_gpx',args));if(!select.value)select.add(new Option(name,id));select.value=id;lastGpxTour=null;await loadAdminTourGpx(id,true);
+  await refreshMember();if(isAdmin&&member?.id===userId)openTour(id,false);
  }
  catch(e){message('tourAdminMsg',e,'Tour konnte nicht gespeichert werden.');}
  finally{tourSaving=false;el('newTourBtn').disabled=select.disabled=false;setImageFormBusy();}
@@ -2999,7 +3002,7 @@ if(androidBackEnabled){
  });
 }
 setupBroadcast();el('notifyTourParticipants').onclick=()=>openBroadcast('tour',selectedTourId);
-setupRideFeatures();renderTours();renderDetail();loadCommunityCount();renderCommunity();if(!db){publicTourState='error';renderHomeTour();}if(recoveryPending){showPage('profile');authVisible();authMsg('Link zum Zurücksetzen wird geprüft …');}
+setupRideFeatures();bindTourGpxEditor();renderTours();renderDetail();loadCommunityCount();renderCommunity();if(!db){publicTourState='error';renderHomeTour();}if(recoveryPending){showPage('profile');authVisible();authMsg('Link zum Zurücksetzen wird geprüft …');}
 if(db){db.auth.onAuthStateChange((event)=>{
  if(event==='PASSWORD_RECOVERY'){setTimeout(beginPasswordRecovery,0);return;}
  if(event==='SIGNED_OUT'){endPasswordRecovery();revision++;resetSession();renderTours();renderDetail();if(!recoveryBusy)authMsg('Du bist abgemeldet.');return;}

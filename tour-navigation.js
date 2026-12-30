@@ -10,40 +10,28 @@ const TourNavigation = (() => {
     return null;
   };
   const link = (href, label) => href ? {href,label} : null;
-  const googleLink = (tour, route) => {
-    const saved = providerLink(route.links?.google || tour.route_url,['google.com','goo.gl']);
-    if (saved) {
-      const url=new URL(saved);
-      if ((url.hostname==='maps.app.goo.gl') ||
-          (url.hostname==='goo.gl' && url.pathname.startsWith('/maps/')) ||
-          (['google.com','www.google.com','maps.google.com'].includes(url.hostname) &&
-            url.pathname.startsWith('/maps/'))) return link(saved,'Geplanten Google-Maps-Link öffnen');
-    }
+  const googleLink = tour => {
     const meeting=tour.meeting_point?.trim();
-    const destination=route.destination?.trim();
-    if (!meeting && !destination) return null;
+    if(!meeting)return null;
     const url=new URL('https://www.google.com/maps/dir/');
     url.searchParams.set('api','1');
-    url.searchParams.set('destination',destination || meeting);
-    if (destination && meeting) url.searchParams.set('origin',meeting);
-    if (destination && route.waypoints?.length) url.searchParams.set('waypoints',route.waypoints.join('|'));
-    url.searchParams.set('travelmode','driving');
+    url.searchParams.set('destination',meeting);
     url.searchParams.set('dir_action','navigate');
-    if(url.href.length>2048){
-      if(!meeting)return null;
-      const fallback=new URL('https://www.google.com/maps/dir/');
-      fallback.searchParams.set('api','1');
-      fallback.searchParams.set('destination',meeting);
-      fallback.searchParams.set('dir_action','navigate');
-      return fallback.href.length<=2048?link(fallback.href,'Nur zum Treffpunkt in Google Maps'):null;
-    }
-    return link(url.toString(),destination?'Wegpunkte in Google Maps öffnen':'Zum Treffpunkt in Google Maps');
+    return link(url.toString(),'Zum Treffpunkt in Google Maps');
   };
   const providers = {
     calimoto:{
       name:'Calimoto',
       action:(tour,route={})=>link(providerLink(route.links?.calimoto || tour.route_url,['calimoto.com']),'Gespeicherten Calimoto-Link öffnen'),
       help:'Die GPX-Datei kannst du in Calimoto importieren. Vergleiche den berechneten Verlauf mit dem Originaltrack.'
+    },
+    kurviger:{
+      name:'Kurviger',
+      action:(tour,route={})=>{
+        const href=providerLink(route.links?.kurviger || tour.route_url,['kurviger.com','kurviger.de','kurv.gr']);
+        return link(href&&!new URL(href).hostname.startsWith('api.')?href:null,'Gespeicherten Kurviger-Link öffnen');
+      },
+      help:'Gerätetest auf dem iPhone steht aus. Kurviger importiert GPX-Dateien. Nutze den Track als Referenz für den Streckenverlauf.'
     },
     cardo:{
       name:'Cardo Ride',
@@ -52,7 +40,7 @@ const TourNavigation = (() => {
     },
     google:{
       name:'Google Maps', action:googleLink,
-      help:'Google Maps berechnet aus Treffpunkt, Zwischenzielen und Ziel eine eigene Strecke. Die GPX-Datei ist das Original für einen kompatiblen Routenplaner.'
+      help:'Google Maps führt zum Treffpunkt. Die Original-GPX steht separat zum Download bereit.'
     }
   };
   return Object.freeze(providers);
