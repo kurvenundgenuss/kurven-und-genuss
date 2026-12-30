@@ -231,6 +231,16 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 .broadcast-dialog legend{font-weight:700;margin-bottom:.3rem}.broadcast-dialog textarea{width:100%;margin-bottom:.65rem}
 .broadcast-choices{max-height:12rem;overflow:auto;padding-right:.3rem}.broadcast-choices .checkrow{padding-block:.4rem}
 .broadcast-dialog summary{cursor:pointer;font-weight:700;padding:.25rem 0}
+.ride-feature-card{margin-top:1rem}
+.ride-check-row{display:flex;align-items:center;gap:.65rem;min-height:44px;padding:.3rem 0;overflow-wrap:anywhere}
+.ride-check-row input{width:24px;height:24px;flex:none;margin:0}
+.ride-stars{color:#ffd278;font-size:1.15rem;letter-spacing:.1em}
+.ride-review-text{overflow-wrap:anywhere;white-space:pre-wrap}
+.ride-day-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.ride-pref-fields{padding:0;margin:0;border:0;min-width:0}
+.ride-feature-card textarea{min-height:90px}
+#routeActions{display:grid;gap:.5rem;margin:.5rem 0}
+#routeActions a{text-align:center}
 </style>
 </head>
 <body class="home-view">
@@ -323,6 +333,44 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
   <p id="tourRosterStatus" class="form-note" role="status"></p>
   <div id="tourRosterContent"></div>
  </section>
+ <button id="tourNavigation" class="primary" type="button" onclick="openTourNavigation()" hidden>Navigation starten</button>
+ <section id="rideCheckin" class="list-card ride-feature-card" hidden>
+  <h2>Touren-Check-in</h2><p class="form-note">Hake ab, wer tatsächlich mitgefahren ist. Korrekturen sind auch später möglich.</p>
+  <p id="rideCheckinStatus" class="form-note" role="status"></p><div id="rideCheckinRows"></div>
+ </section>
+ <section id="rideReviews" class="list-card ride-feature-card" hidden>
+  <h2>Tourenbewertungen</h2>
+  <p id="rideReviewStatus" class="form-note" role="status"></p>
+  <form id="rideReviewForm" hidden>
+   <label class="field" for="rideStars">Sterne</label>
+   <select id="rideStars" required><option value="">Bitte auswählen</option><option value="1">1 Stern</option><option value="2">2 Sterne</option><option value="3">3 Sterne</option><option value="4">4 Sterne</option><option value="5">5 Sterne</option></select>
+   <label class="field" for="rideComment">Kommentar (optional)</label><textarea id="rideComment" maxlength="500"></textarea>
+   <p class="form-note">Mit deinem Nickname für angemeldete Mitglieder sichtbar.</p>
+   <button id="rideReviewSave" class="primary" type="submit">Bewertung abgeben</button>
+  </form>
+  <div id="rideReviewRows"></div>
+  <button id="rideReviewsMore" class="secondary" type="button" onclick="loadRideReviews(rideDetailVersion,reviewOffset)" hidden>Weitere Bewertungen laden</button>
+ </section>
+ <dialog id="tourNavigationDialog" class="broadcast-dialog" aria-labelledby="tourNavigationTitle">
+  <div class="broadcast-header"><h2 id="tourNavigationTitle">Navigation starten</h2><form method="dialog"><button class="secondary" type="submit">Schließen</button></form></div>
+  <label class="field" for="navigationProvider">Anbieter</label><select id="navigationProvider"><option value="">Bitte auswählen</option></select>
+  <p id="routeStatus" class="form-note" role="status"></p><p id="routeDistance" class="form-note"></p><div id="routeActions"></div>
+  <button id="routeEditorToggle" class="secondary" type="button" onclick="showTourRouteEditor()" hidden>Routendaten bearbeiten</button>
+  <section id="routeEditor" hidden>
+   <form id="routeEditorForm">
+    <label class="field" for="routeDestination">Ziel (für Google Maps)</label><input id="routeDestination" maxlength="160">
+    <label class="field" for="routeVia0">Zwischenziel 1</label><input id="routeVia0" maxlength="160">
+    <label class="field" for="routeVia1">Zwischenziel 2</label><input id="routeVia1" maxlength="160">
+    <label class="field" for="routeVia2">Zwischenziel 3</label><input id="routeVia2" maxlength="160">
+    <div id="routeProviderLinks"></div>
+    <label class="field" for="routeManualKm">Tourkilometer manuell (optional)</label><input id="routeManualKm" type="number" step="0.01" min="0.01" max="10000" inputmode="decimal">
+    <label class="field" for="tourGpxFile">Original-GPX (bis 512 KiB)</label><input type="file" id="tourGpxFile" accept=".gpx,application/gpx+xml">
+    <label class="checkrow"><input type="checkbox" id="removeTourGpx"> Gespeicherte GPX-Datei entfernen</label>
+    <p id="routeEditStatus" class="form-note" role="status"></p>
+    <button id="routeEditorSave" class="primary" type="submit">Routendaten speichern</button>
+   </form>
+  </section>
+ </dialog>
  <section id="tourAlbum" class="list-card" aria-labelledby="tourAlbumTitle" hidden>
   <h2 id="tourAlbumTitle">Touralbum</h2>
   <form id="albumUpload" hidden>
@@ -490,7 +538,27 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
  </div>
  <form id="townProfileForm"><label class="field" for="profileTown">Wohnort *</label><input id="profileTown" type="text" autocomplete="address-level2" minlength="2" maxlength="100" required aria-describedby="profileTownHelp"><p class="form-note" id="profileTownHelp">Nur der Ort. Sichtbar für eingeloggte, freigeschaltete Mitglieder.</p><button class="secondary" type="submit">Wohnort speichern</button><p id="profileTownStatus" class="form-note" role="status"></p></form>
  <form id="profileForm"><label class="field" for="displayName">Nickname (Anzeigename)</label><input id="displayName" maxlength="80" required placeholder="Dein Nickname" aria-describedby="nicknameHelp"><p class="form-note" id="nicknameHelp">Wähle den Namen, unter dem dich andere Mitglieder sehen können.</p><label class="checkrow"><input type="checkbox" id="rankingOptIn">Mein Anzeigename darf in der Top-5-Fahrtenstatistik erscheinen.</label><button class="primary">Profil speichern</button></form><p id="profileMsg" class="form-note" role="status"></p></div>
- <div id="memberStats" hidden><div class="list-card"><h2>Meine Fahrtenstatistik</h2><label class="field" for="statsYear">Jahr</label><select id="statsYear" onchange="loadStats()"></select><div class="stat-number" id="myRideCount">–</div><div class="meta">Bestätigte Tourteilnahmen</div><p id="statsMsg" class="form-note" role="status"></p><h3>Meine Touren</h3><div id="myTours"></div></div>
+ <section id="ridePrefs" class="list-card ride-feature-card" hidden>
+  <fieldset id="ridePrefsFields" class="ride-pref-fields" disabled>
+   <form id="birthdayForm">
+    <h3>Geburtsdatum</h3>
+    <p class="form-note">Das Geburtsdatum ist freiwillig und bleibt privat.</p>
+    <div class="ride-day-grid">
+     <div><label class="field" for="birthdayDay">Tag</label><input id="birthdayDay" type="number" min="1" max="31" inputmode="numeric"></div>
+     <div><label class="field" for="birthdayMonth">Monat</label><input id="birthdayMonth" type="number" min="1" max="12" inputmode="numeric"></div>
+    </div>
+    <label class="field" for="birthdayYear">Geburtsjahr (optional)</label><input id="birthdayYear" type="number" min="1900" max="9999" step="1" autocomplete="bday-year" inputmode="numeric">
+    <button class="secondary" type="submit">Geburtsdatum speichern</button>
+   </form>
+   <form id="navigationPrefsForm">
+    <label class="field" for="preferredNavigator">Bevorzugte Navigations-App</label>
+    <select id="preferredNavigator"><option value="">Keine Vorauswahl</option></select>
+    <button class="secondary" type="submit">Navigations-App speichern</button>
+   </form>
+  </fieldset>
+  <p id="ridePrefsStatus" class="form-note" role="status"></p>
+ </section>
+ <div id="memberStats" hidden><div class="list-card"><h2>Mein Tourenbuch</h2><label class="field" for="statsYear">Jahr</label><select id="statsYear" onchange="loadStats()"></select><div class="stat-number" id="myRideCount">–</div><div class="meta">Absolvierte Touren</div><p id="myRideKm" class="form-note"></p><p id="statsMsg" class="form-note" role="status"></p><h3>Meine absolvierten Touren</h3><div id="myTours"></div></div>
  <div class="list-card"><h2>Top 5 des Jahres</h2><div id="topFive"></div><p class="form-note">Es zählen bestätigte Teilnahmen. Sichtbar sind nur Mitglieder, die der Anzeige zugestimmt haben.</p></div></div>
 </section>
 <section id="memberapprovals" class="page">
@@ -693,6 +761,8 @@ label.field{display:block;color:#b9c9dc;font-size:13px;font-weight:600;margin-to
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="versand.js"></script>
 <script src="freischaltung.js"></script>
+<script src="./tour-navigation.js"></script>
+<script src="./tour-features.js"></script>
 <script>
 // Tourdetails und Galerie lesen dieselben Alben über die Supabase-RPCs.
 const albumPageSize = 24;
@@ -2121,8 +2191,8 @@ function credentials(){return {email:el('memberEmail').value.trim(),password:el(
 function checked(result){if(result.error)throw result.error;return result.data;}
 function message(id,error,fallbackText){el(id).textContent=fallbackText+(error?.message?' ('+error.message+')':'');}
 function epochOk(token){return token===revision;}
-function authVisible(){syncMemberApprovalAccess();syncBroadcastAccess();syncMerchAccess();syncGalleryAccess();syncAvatarAccess();syncEventAccess();syncSuggestionAccess();syncNewsAccess();renderCommunity();if(member){signupMailSent=false;if(signupMode)setSignupMode(false);}renderSignupEmailHint();renderNotifications();el('homeLogin').hidden=!!member;el('authForm').hidden=!!member||recoveryMode||recoveryPending;el('recoveryForm').hidden=!recoveryMode;el('memberPanel').hidden=!member||recoveryMode;el('memberSettings').hidden=!member||recoveryMode;el('memberStats').hidden=!approved||recoveryMode;el('adminLink').hidden=!isAdmin;const ownBadges=memberBadgeKeys(profile);el('memberRole').hidden=!ownBadges.length;el('memberRole').replaceChildren();if(ownBadges.length)el('memberRole').append(renderRoleBadges(ownBadges));el('adminContent').hidden=!isAdmin;}
-function clearPrivate(){closeTownGate();el('profileTown').value='';el('profileTownStatus').textContent='';clearMemberApprovals();clearBroadcast();focusedNotificationEvent=null;clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;adminRegCount=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;roleControls={can_manage:false,protected_ids:[]};roleStatusBusy=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;clearCommunity();clearNewsAdmin();clearNewsComments();clearSuggestionPrivate();clearEventPrivate();clearAvatarPrivate();clearGalleryPrivate();clearMerchPrivate();}
+function authVisible(){el('ridePrefs').hidden=!member||recoveryMode||recoveryPending;if(!el('ridePrefs').hidden)syncRideProfile();syncMemberApprovalAccess();syncBroadcastAccess();syncMerchAccess();syncGalleryAccess();syncAvatarAccess();syncEventAccess();syncSuggestionAccess();syncNewsAccess();renderCommunity();if(member){signupMailSent=false;if(signupMode)setSignupMode(false);}renderSignupEmailHint();renderNotifications();el('homeLogin').hidden=!!member;el('authForm').hidden=!!member||recoveryMode||recoveryPending;el('recoveryForm').hidden=!recoveryMode;el('memberPanel').hidden=!member||recoveryMode;el('memberSettings').hidden=!member||recoveryMode;el('memberStats').hidden=!approved||recoveryMode;el('adminLink').hidden=!isAdmin;const ownBadges=memberBadgeKeys(profile);el('memberRole').hidden=!ownBadges.length;el('memberRole').replaceChildren();if(ownBadges.length)el('memberRole').append(renderRoleBadges(ownBadges));el('adminContent').hidden=!isAdmin;}
+function clearPrivate(){resetRideFeatures();closeTownGate();el('profileTown').value='';el('profileTownStatus').textContent='';clearMemberApprovals();clearBroadcast();focusedNotificationEvent=null;clearHomeAvailability();clearTourParticipants();clearNotifications();clearImageCache();adminRegRows=null;adminRegTourId=null;adminRegCount=null;el('regMemberSearch').value='';el('regMemberSelect').replaceChildren();el('manualRegistration').hidden=true;el('promoteWaitlistBtn').hidden=true;resetTourImage(null);profile=null;approved=false;isAdmin=false;roleControls={can_manage:false,protected_ids:[]};roleStatusBusy=false;myRegs=[];directory=[];statsRows=[];adminRevision++;statsRevision++;regRevision++;adminStatsRevision++;['adminMembers','memberAdminMsg','adminRegistrations','adminStats','myTours','topFive','memberIdentity','memberApproval','adminRegSummary','profileMsg','adminStatus','adminStatsMsg','statsMsg','tourAdminMsg','tourActionMsg','adminRegActionMsg'].forEach(id=>el(id).replaceChildren());el('displayName').value='';el('rankingOptIn').checked=false;el('myRideCount').textContent='–';el('exportStats').disabled=true;clearCommunity();clearNewsAdmin();clearNewsComments();clearSuggestionPrivate();clearEventPrivate();clearAvatarPrivate();clearGalleryPrivate();clearMerchPrivate();}
 function resetSession(){member=null;clearPrivate();tours=[];selectedTourId=null;nextTourId=null;liveTours=false;authVisible();if(!publicTourBusy)loadPublicNextTour();if(el('admin').classList.contains('active'))showPage('profile');}
 function fillYears(id){const n=el(id),y=Number(today().slice(0,4));for(let i=y+2;i>=y-5;i--){const o=new Option(String(i),String(i));n.add(o);}n.value=String(y);}
 fillYears('statsYear');fillYears('adminYear');
@@ -2346,7 +2416,7 @@ async function loadTourParticipants(t){
  }finally{if(current())el('tourRosterRefresh').disabled=false;}
 }
 function openTour(id){if(!id||!tours.some(t=>t.id===id))return;selectedTourId=id;renderDetail();showPage('tourdetail');}
-function renderDetail(){const t=tours.find(x=>x.id===selectedTourId);el('editSelectedTour').hidden=!t||!isAdmin;el('notifyTourParticipants').hidden=!t||!broadcastAllowed();syncAlbums();loadTourParticipants(t);const r=myRegs.find(x=>x.tour_id===selectedTourId);const join=el('joinTour'),leave=el('leaveTour');join.hidden=false;join.disabled=true;leave.hidden=true;leave.disabled=true;leave.textContent='Anmeldung zurückziehen';const roleBox=el('rideRoleBox'),role=el('rideRole');roleBox.hidden=true;el('saveRideRole').hidden=true;role.value=r?.participation_role||'';
+function renderDetail(){const t=tours.find(x=>x.id===selectedTourId);syncTourFeatures(t);el('editSelectedTour').hidden=!t||!isAdmin;el('notifyTourParticipants').hidden=!t||!broadcastAllowed();syncAlbums();loadTourParticipants(t);const r=myRegs.find(x=>x.tour_id===selectedTourId);const join=el('joinTour'),leave=el('leaveTour');join.hidden=false;join.disabled=true;leave.hidden=true;leave.disabled=true;leave.textContent='Anmeldung zurückziehen';const roleBox=el('rideRoleBox'),role=el('rideRole');roleBox.hidden=true;el('saveRideRole').hidden=true;role.value=r?.participation_role||'';
  const route=el('detailRoute');route.hidden=true;route.removeAttribute('href');setMapLink('detailMeetingMap',t?.cancelled_at?'':t?.meeting_point,true);el('detailTag').textContent=t?.cancelled_at?'ABGESAGT':'Gemeinsame Ausfahrt';el('detailTag').className=t?.cancelled_at?'tag cancelled':'tag';el('tourStatus').className=t?.cancelled_at?'notice cancelled-note':'notice';
  if(!t){el('detailTitle').textContent='Tour nicht verfügbar';el('detailDates').textContent='';el('detailDescription').textContent='';detailImageRevision++;el('detailImage').hidden=true;el('tourStatus').textContent='Bitte kehre zur Tourenübersicht zurück.';return;}
  setDetailImage(t);const lines=['📅 '+dates(t),'👥 '+(t.starts_on===t.ends_on?'Reguläre Plätze: ':'Maximal ')+t.capacity+(t.starts_on===t.ends_on?'':' Personen')];
@@ -2365,7 +2435,29 @@ async function changeRegistration(join){if(!member){showPage('profile');return;}
 async function saveRideRole(){const role=el('rideRole').value;if(!member||!approved||!['driver','passenger'].includes(role))return;try{const rows=checked(await db.from('registrations').update({participation_role:role}).eq('tour_id',selectedTourId).eq('user_id',member.id).select('tour_id'));if(!rows?.length)throw Error('Änderung nicht möglich');await refreshMember();}catch(e){message('tourStatus',e,'Fahrttyp konnte nicht gespeichert werden.');}}
 el('profileForm').addEventListener('submit',async e=>{e.preventDefault();if(!member)return;const name=el('displayName').value.trim();if(!name){el('profileMsg').textContent='Bitte gib einen Nickname ein.';return;}try{checked(await db.from('members').update({display_name:name,show_in_ranking:el('rankingOptIn').checked}).eq('id',member.id).select('id').single());await refreshMember();el('profileMsg').textContent='Profil gespeichert.';}catch(e){if(e?.code==='23505')el('profileMsg').textContent='Dieser Nickname ist bereits vergeben. Bitte wähle einen anderen Namen.';else message('profileMsg',e,'Profil konnte nicht gespeichert werden.');}});
 function renderStatsRows(id,rows,empty){const root=el(id);root.replaceChildren();if(!rows.length){root.append(textNode('p',empty,'meta'));return;}for(const [i,r] of rows.entries()){const n=textNode('div','','stats-row');n.append(textNode('span',(id==='topFive'?(i+1)+'. ':'')+(r.display_name||'Unbenannt')),textNode('strong',String(r.rides)));root.append(n);}}
-async function loadStats(){if(!approved||!member)return;const tick=++statsRevision,u=member.id,y=Number(el('statsYear').value);el('myRideCount').textContent='–';el('statsMsg').textContent='Lade Statistik …';blank('topFive','Lade …');const list=el('myTours');list.replaceChildren();const filtered=myRegs.map(r=>({...r,t:tours.find(t=>t.id===r.tour_id)})).filter(r=>r.t&&Number(r.t.starts_on.slice(0,4))===y).sort((a,b)=>b.t.starts_on.localeCompare(a.t.starts_on));for(const r of filtered){const n=textNode('div','','member-entry');n.append(textNode('strong',r.t.title),textNode('span',dates(r.t)+' · '+(r.t.cancelled_at?'Abgesagt':statusLabel(r)),'meta'));list.append(n);}if(!filtered.length)blank('myTours','Keine Touren in diesem Jahr.');try{const [cnt,top]=await Promise.all([db.rpc('my_year_stats',{p_year:y}),db.rpc('top_five',{p_year:y})]);if(tick!==statsRevision||member?.id!==u||!approved)return;el('myRideCount').textContent=String(checked(cnt));renderStatsRows('topFive',checked(top)||[],'Noch keine bestätigten Teilnahmen mit Freigabe für die Rangliste.');el('statsMsg').textContent='';}catch(e){if(tick===statsRevision)message('statsMsg',e,'Statistik konnte nicht geladen werden.');}}
+async function loadStats(){
+ if(!approved||!member)return;
+ const tick=++statsRevision,u=member.id,y=Number(el('statsYear').value);
+ el('myRideCount').textContent='–';el('myRideKm').textContent='';el('statsMsg').textContent='Lade Statistik …';
+ blank('topFive','Lade …');el('myTours').replaceChildren();
+ try{
+  const [book,top,distances]=await Promise.all([db.rpc('kug_my_ride_book',{p_year:y}),db.rpc('top_five',{p_year:y}),db.rpc('kug_my_ride_distances',{p_year:y})]);
+  if(tick!==statsRevision||member?.id!==u||!approved)return;
+  const rows=checked(book)||[];
+  el('myRideCount').textContent=String(rows.length);
+  const kmByTour=new Map((checked(distances)||[]).map(d=>[d.tour_id,d.km]));
+  const totals=[...kmByTour.values()].filter(km=>km!=null).map(Number);
+  el('myRideKm').textContent=totals.length?new Intl.NumberFormat('de-AT',{maximumFractionDigits:2}).format(totals.reduce((sum,km)=>sum+km,0))+' km erfasst · '+totals.length+' von '+rows.length+' Touren':'';
+  for(const ride of rows){
+   const item=textNode('div','','member-entry');
+   const km=kmByTour.get(ride.tour_id); item.append(textNode('strong',ride.title),textNode('span',dates(ride)+(km==null?'':' · '+new Intl.NumberFormat('de-AT',{maximumFractionDigits:2}).format(km)+' km'),'meta'));
+   el('myTours').append(item);
+  }
+  if(!rows.length)blank('myTours','Keine absolvierten Touren in diesem Jahr.');
+  renderStatsRows('topFive',checked(top)||[],'Noch keine bestätigten Teilnahmen mit Freigabe für die Rangliste.');
+  el('statsMsg').textContent='';
+ }catch(error){if(tick===statsRevision)message('statsMsg',error,'Statistik konnte nicht geladen werden.');}
+}
 async function loadAdmin(){if(!isAdmin)return;const tick=++adminRevision;el('adminStatus').textContent='Lade Verwaltung …';try{const [membersResult,termsResult,statusResult,controlsResult]=await Promise.all([db.rpc('admin_member_directory'),db.from('kug_account_terms_acceptance').select('user_id,version,accepted_at'),db.from('members').select('id,is_vip,is_paid_member,is_merch_admin,is_head,is_tour_security'),db.rpc('kug_role_controls')]);const data=checked(membersResult);if(tick!==adminRevision||!isAdmin)return;const acceptance=new Map((termsResult.data||[]).map(r=>[r.user_id,r]));const statuses=new Map((statusResult.data||[]).map(m=>[m.id,m]));roleControls=(!controlsResult.error&&!statusResult.error&&controlsResult.data)||{can_manage:false,protected_ids:[]};directory=(data||[]).map(m=>({...m,is_vip:!!statuses.get(m.member_id)?.is_vip,is_paid_member:!!statuses.get(m.member_id)?.is_paid_member,is_merch_admin:!!statuses.get(m.member_id)?.is_merch_admin,is_head:!!statuses.get(m.member_id)?.is_head,is_tour_security:!!statuses.get(m.member_id)?.is_tour_security,accountTerms:acceptance.get(m.member_id)||null,accountTermsError:!!termsResult.error}));renderMembers();syncAdminTours();loadAdminRegistrations();loadAdminStats();el('adminStatus').textContent=controlsResult.error||statusResult.error?'Statusverwaltung konnte nicht geladen werden.':'';}catch(e){if(tick===adminRevision)message('adminStatus',e,'Verwaltung konnte nicht geladen werden.');}}
 let memberDeleteBusy=false;
 function setMemberFilter(value){if(memberDeleteBusy)return;memberFilter=value;el('memberAdminMsg').textContent='';renderMembers();}
@@ -2566,7 +2658,7 @@ function renderRegistrationRows(t,rows){
     if(termsStatus)n.append(textNode('span',termsStatus,'meta'));
    if(r.approval_status==='pending'){if(manualTourAvailable(t)){const b=button('Anmeldung bestätigen',()=>decideTourRequest(r.user_id,true));b.classList.add('approve-request');n.append(b);}const reject=button('Anmeldung ablehnen',()=>decideTourRequest(r.user_id,false));reject.classList.add('reject-request');n.append(reject);root.append(n);continue;}
    if(manualTourAvailable(t)&&!r.attended){const b=button('Abmelden',()=>removeSelectedRegistration(r.user_id));b.classList.add('remove-registration');n.append(b);}
-   if(!t.cancelled_at&&r.status==='registered'&&t.ends_on<=today())n.append(button(r.attended?'Teilnahme zurücknehmen':'Teilnahme bestätigen',()=>adminAction('admin_confirm_attendance',{p_tour:t.id,p_user:r.user_id,p_attended:!r.attended})));
+   if(!t.cancelled_at&&r.status==='registered'&&r.approval_status==='approved'&&t.starts_on<=today())n.append(button(r.attended?'Teilnahme zurücknehmen':'Teilnahme bestätigen',()=>adminAction('admin_confirm_attendance',{p_tour:t.id,p_user:r.user_id,p_attended:!r.attended})));
    root.append(n);
   }
  }
@@ -2907,7 +2999,7 @@ if(androidBackEnabled){
  });
 }
 setupBroadcast();el('notifyTourParticipants').onclick=()=>openBroadcast('tour',selectedTourId);
-renderTours();renderDetail();loadCommunityCount();renderCommunity();if(!db){publicTourState='error';renderHomeTour();}if(recoveryPending){showPage('profile');authVisible();authMsg('Link zum Zurücksetzen wird geprüft …');}
+setupRideFeatures();renderTours();renderDetail();loadCommunityCount();renderCommunity();if(!db){publicTourState='error';renderHomeTour();}if(recoveryPending){showPage('profile');authVisible();authMsg('Link zum Zurücksetzen wird geprüft …');}
 if(db){db.auth.onAuthStateChange((event)=>{
  if(event==='PASSWORD_RECOVERY'){setTimeout(beginPasswordRecovery,0);return;}
  if(event==='SIGNED_OUT'){endPasswordRecovery();revision++;resetSession();renderTours();renderDetail();if(!recoveryBusy)authMsg('Du bist abgemeldet.');return;}
